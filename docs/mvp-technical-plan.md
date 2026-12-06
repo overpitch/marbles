@@ -608,3 +608,47 @@ and the user is independent. Requirements §10.1–10.5 and this plan are revise
   each survey) plus GDIM/WCDE cohort marginals; these years stay the least certain.
 - **Not pursued:** an academic collaborator or a non-profit to qualify for IPUMS. Either adds a
   lot of overhead, and the microdata would have to stay with the collaborator.
+
+### M4, first pass (2026-12-06): birth hands from MICS
+
+Built on the 8 MICS surveys with birth histories (Algeria, Iraq, Kyrgyzstan, Laos, Mongolia,
+Tunisia, Turkmenistan, Viet Nam); DHS countries follow when access arrives.
+
+- **MICS household rosters** (`hl.sav`) now read into `persons`, for all 11 surveys. Parents'
+  education comes from each parent's own roster entry (`ED4`/`ED5A`, joined by `HL14`/`HL18`),
+  not MICS's derived `felevel`: in Viet Nam, Laos and Kyrgyzstan its "father not in the
+  household" code is the same as the top level's, and Tunisia's has an unlabeled code. Mothers'
+  education in `births` also comes from the roster, for the same coding as fathers' (Iraq's
+  women's file folds higher education into "Upper secondary +"). Mongolia's and Turkmenistan's
+  single general school is split into primary and secondary by grade. Roster labels in English,
+  French and Spanish are pinned in tests; "NON REPONSE" no longer reads as "no education".
+- **Wealth deciles** (`windex10`) added to the schema; Tunisia 2018 publishes only quintiles, so
+  deciles are cut from its wealth score, with household members weighted, oriented by the
+  published quintiles (its score runs from richest to poorest).
+- **Places:** MICS publishes no region boundaries, so each survey's regions are listed by hand
+  (`geo/mics_regions.py`) with display names. Province-level surveys (Iraq, Laos, Kyrgyzstan,
+  Turkmenistan; Ulaanbaatar) map 1:1 to the stable admin-1 set; grouped regions (Viet Nam's six,
+  Algeria's seven programming regions, Tunisia's seven, Mongolia's four) stay as regions until
+  a population grid lets them split into provinces.
+- **Deviation from §4.3: a chain of conditional tables, not one joint table.** P(place × urban),
+  P(wealth decile | place, urban), P(mother | wealth quintile, urban, place), P(father | mother,
+  wealth quintile, urban). Each table is small enough that few groups fall below the 25-person
+  threshold (none were suppressed; fallbacks are in `data/interim/hands/report.json`), and the
+  main dependencies are kept. Fathers' table comes from children under 15 living with both
+  parents.
+- **Window:** births in the 15 years before the interview; a survey's hand applies from 15 years
+  before it through the reference year. Other years have tier "none" (uniform rank, no place or
+  parents shown). Raking to period marginals (WCDE, GDIM, WUP) will extend hands back in time.
+- **Uncertainty:** each distribution carries an effective sample size (Kish, divided by an
+  assumed design effect of 2). The engine perturbs shares per world as p·e^(σz), σ = 1/√(ess·p),
+  capped at 1.5: a first-order Dirichlet, exact at the central world (`survey-sampling-v1`).
+- **Shards: schema v4.** Country shards carry `hands` (surveys, each with `places`, `place`,
+  `wealth`, `motherEdu`, `fatherEdu`, `fromYear`), or null. The draw samples the hand, then the
+  within-country rank inside its wealth decile, then the global percentile. The story adds
+  "You were born in a rural area of the Red River Delta." and "Your mother had been to secondary
+  school, and your father had never been to school.", and the wealth number's details say
+  whether the rank came from a survey. The committed fixture has no hands (no tables derived
+  from registered microdata are committed); engine tests use a synthetic survey.
+- **Not yet:** DHS hands, donor countries, raking, a context number for parents' schooling,
+  splitting grouped regions, and survival by circumstances (M6). Publishing MICS-derived tables
+  in a data release waits on the U5 terms check.

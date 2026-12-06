@@ -183,6 +183,34 @@ SEEN_LABELS = {
     "Primary or secondary": "secondary", "Primary vocational": "secondary",
     "Secondary vocational": "secondary", "Vocational High school": "secondary",
     "University/College/Higher": "higher",
+    # Household roster (ED5A), all surveys so far
+    "ECE": "none", "PRIMARY": "primary", "INTERMEDIATE/LOWER SECONDARY": "secondary",
+    "DIPLOMA (5 YEARS AFTER INTERMEDIATE)": "secondary", "SECONDARY/ UPPER SECONDARY": "secondary",
+    "DIPLOMA": "higher", "BACHELORS DEGREE": "higher", "HIGHER EDUCATION": "higher",
+    "PRE-SCHOOL": "none", "BASIC SECONDARY": "secondary", "COMPLETE SECONDARY": "secondary",
+    "PROFESSIONAL PRIMARY/MIDDLE": "secondary", "HIGHER": "higher", "DK": None,
+    "NO RESPONSE": None, "LOWER SECONDARY": "secondary", "UPPER SECONDARY": "secondary",
+    "POST SECONDARY NON TERTIARY": "secondary", "TERTIARY EDU": "higher",
+    "EARLY CHILDHOOD EDUCATION": "none", "GENERAL SECONDARY - GYMNASIUM": "secondary",
+    "VOCATIONAL SECONDARY ? 3-YEAR PROGRAM": "secondary", "SECONDARY SCHOOL": "secondary",
+    "VOCATIONAL TRAINING CENTERS, TECHNICUM": "secondary",
+    "UNIVERSITY, INSTITUTE, COLLEGE": "higher", "ECE / KINDERGARTEN": "none",
+    "CERTIFICATE (VCE / TCE)": "secondary", "DIPLOMA (HVC / CTV / HTC)": "higher",
+    "BACHELOR DEGREE": "higher", "MASTER DEGREE": "higher", "DOCTORAL DEGREE": "higher",
+    "PRE-SCHOOL/KINDERGARTEN": "none", "SECONDARY(1-11)": "secondary",
+    "PRIMARY VOCATIONAL": "secondary", "SECONDARY VOCATIONAL": "secondary",
+    "ADULT EDUCATION": "primary", "VOCATIONAL HIGH SCHOOL": "secondary",
+    "UNIVERSITY/COLLEGE/HIGHER": "higher",
+    "Father not in the household": None, "Biological father not in the household": None,
+    "No information": None,
+    # French roster (Algeria)
+    "ECOLE MATERNELLE/PRESCOLAIRE": "none", "PRIMAIRE": "primary", "MOYEN": "secondary",
+    "SECONDAIRE": "secondary", "SUPERIEUR": "higher", "NSP": None, "NON REPONSE": None,
+    "Père pas dans le ménage": None,
+    # Spanish roster (Cuba)
+    "EDUCACIÓN DE LA PRIMERA INFANCIA (PREESCOLAR)": "none", "PRIMARIA": "primary",
+    "SECUNDARIA/ESC. DE OFICIO": "secondary", "PREUNIVERSITARIO": "secondary",
+    "TÉCNICO MEDIO": "secondary", "SUPERIOR": "higher", "NO SABE": None, "NO RESPONDE": None,
     # French (Algeria, Tunisia)
     "Préscolaire ou Aucun": "none", "Primaire": "primary", "Moyen": "secondary",
     "Secondaire": "secondary", "Superieur": "higher", "NSP/Manquant": None,
@@ -247,3 +275,72 @@ def test_mics_folder_names() -> None:
     m = MICS_FOLDER.match("MNG_2018_MICS6_v01_M")
     assert m and (m["iso3"], m["year"], m["round"]) == ("MNG", "2018", "6")
     assert MICS_FOLDER.match("Mongolia 2018") is None
+
+
+def test_mics6_persons_parents_from_roster(tmp_path: Path) -> None:
+    # Household 1: father (line 1), mother (2), child (3). Household 2: a child whose father
+    # lives elsewhere. Mongolia's general school: grade 4 counts as primary.
+    write_sav(
+        tmp_path / "hl.sav",
+        {
+            "HH1": [1, 1, 1, 2, 2],
+            "HH2": [1, 1, 1, 1, 1],
+            "HL1": [1, 2, 3, 1, 2],
+            "HL4": [1, 2, 2, 2, 1],
+            "HL6": [40, 35, 6, 30, 3],
+            "HH6": [1, 1, 1, 2, 2],
+            "HH7": [1, 1, 1, 2, 2],
+            "hhweight": [2.0, 2.0, 2.0, 1.0, 1.0],
+            "HH5Y": [2018] * 5,
+            "HL14": [None, None, 2, None, 1],
+            "HL18": [None, None, 1, None, 0],
+            "ED4": [1, 1, 1, 2, 2],
+            "ED5A": [4, 1, 1, None, None],
+            "ED5B": [3, 4, 1, None, None],
+            "windex5": [5, 5, 5, 1, 1],
+            "windex10": [10, 10, 10, 1, 1],
+            "wscore": [1.2, 1.2, 1.2, -0.9, -0.9],
+        },
+        {
+            "ED5A": {0: "ECE", 1: "SECONDARY SCHOOL", 4: "UNIVERSITY, INSTITUTE, COLLEGE",
+                     8: "DK", 9: "NO RESPONSE"},
+            "HH7": {1: "Ulaanbaatar", 2: "Western"},
+        },
+    )  # fmt: skip
+    df = mics.read_persons(tmp_path, mics.MicsSurvey("MNG2018MICS6", "MNG", (2018, 2018)))
+    assert df.schema == pl.Schema(PERSONS)
+    rows = {r["person_id"]: r for r in df.to_dicts()}
+    assert rows["1:1:1"]["edu"] == "higher"
+    assert rows["1:1:2"]["edu"] == "primary"  # general school, grade 4
+    assert (rows["1:1:3"]["mother_edu"], rows["1:1:3"]["father_edu"]) == ("primary", "higher")
+    assert rows["1:1:3"]["birth_year"] == 2012
+    assert rows["2:1:1"]["edu"] == "none"  # never attended
+    assert (rows["2:1:2"]["mother_edu"], rows["2:1:2"]["father_edu"]) == ("none", None)
+    assert rows["1:1:1"]["wealth_decile"] == 10
+
+
+def _births(scores: list[float], quintiles: list[int]) -> pl.DataFrame:
+    return pl.DataFrame(
+        {"mother_id": [f"1:{i}:2" for i in range(len(scores))], "wealth_score": scores,
+         "wealth_quintile": quintiles, "wealth_decile": [None] * len(scores),
+         "mother_edu": ["primary"] * len(scores)},
+        schema_overrides={"wealth_decile": pl.Int8},
+    )  # fmt: skip
+
+
+def test_wealth_deciles_follow_the_published_quintiles() -> None:
+    # A survey that scores the poorest highest: the score runs against the quintiles.
+    scores = [float(-i) for i in range(100)]
+    persons = pl.DataFrame(
+        {"wealth_score": scores, "wealth_quintile": [1 + i // 20 for i in range(100)],
+         "weight": [1.0] * 100},
+    )  # fmt: skip
+    births = mics.add_wealth_deciles(_births([0.0, -55.0, -99.0], [1, 3, 5]), persons)
+    assert births["wealth_decile"].to_list() == [1, 6, 10]
+
+
+def test_mother_education_comes_from_her_roster_entry() -> None:
+    births = _births([0.0, 1.0], [1, 2])
+    persons = pl.DataFrame({"person_id": ["1:0:2"], "edu": ["higher"]})
+    out = mics.mother_edu_from_roster(births, persons)
+    assert out["mother_edu"].to_list() == ["higher", "primary"]

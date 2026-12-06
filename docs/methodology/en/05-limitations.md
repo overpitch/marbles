@@ -1,15 +1,26 @@
 ## Data quality {#fidelity}
 
-When Marbles adds family circumstances from household surveys and censuses, the data behind
-each country will be graded by how directly it was observed. This section will list those
-grades.
+Each country and birth year is graded by how directly its family circumstances were observed:
+
+- **Survey:** a household survey covers the country and the birth year (see
+  [The family you are born into](#birth-hand)). Place, household wealth and parents' schooling
+  are drawn from it.
+- **Not yet covered:** no survey is in this build for the country or the birth year. The
+  household's place within its country is drawn at random, and no place or parents' schooling
+  is shown.
+
+Later builds will add more surveys, and for countries without any, tables borrowed from a
+similar country and adjusted to the country's own published totals. Those will form a third
+grade.
 
 ## Limitations of this build {#limitations}
 
 - Only the country of birth, sex at birth, the household's place on the world's income scale
-  and survival are simulated.
-- The household's place within its country is drawn at random, not yet from household surveys,
-  and it does not yet affect survival.
+  and survival are simulated everywhere; place and parents' schooling only where a survey
+  covers the birth year (8 countries so far).
+- Family circumstances do not yet affect survival.
+- A mother's place, household and schooling are those she reported at the survey interview,
+  up to 15 years after the birth.
 - A death is dated to the calendar year of the year of life in which it happens, which can be
   off by up to a year.
 - The margins of error are assumed (see [Uncertainty](#uncertainty) and

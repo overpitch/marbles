@@ -2,6 +2,8 @@ export * from './types.ts';
 export { Stream, hash32, hashString, freshSeed } from './prng.ts';
 export { dexp, shiftLogit } from './dmath.ts';
 export { World } from './world.ts';
+export { sampleHand, surveyFor } from './hand.ts';
+export { perturbDist, pickWeighted } from './sample.ts';
 export {
   drawPerson,
   walkLife,

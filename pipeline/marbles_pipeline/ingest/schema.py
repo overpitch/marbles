@@ -39,6 +39,7 @@ _COMMON: dict[str, pl.DataType] = {
     "region_label": pl.String(),
     "urban": pl.Boolean(),
     "wealth_quintile": pl.Int8(),  # 1 = poorest fifth within the survey
+    "wealth_decile": pl.Int8(),  # 1 = poorest tenth of household members within the survey
     "wealth_score": pl.Float64(),
 }
 

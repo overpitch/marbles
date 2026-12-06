@@ -162,5 +162,20 @@ SOURCES: dict[str, Source] = {
                 RemoteFile("wid_all_data.zip", "https://wid.world/bulk_download/wid_all_data.zip"),
             ),
         ),
+        # Registered microdata: downloaded by hand (README), never redistributed. Only tables
+        # that passed the disclosure stage are derived from it.
+        Source(
+            id="unicef-mics",
+            title="Multiple Indicator Cluster Surveys (MICS6): birth histories and household "
+            "rosters, as aggregated tables",
+            publisher="UNICEF and national statistical offices",
+            edition="per survey (listed in each country's data)",
+            url="https://mics.unicef.org/surveys",
+            license="UNICEF MICS terms of use (registered access; aggregated results only)",
+            citation=(
+                "UNICEF and the national statistical offices of each survey country. Multiple "
+                "Indicator Cluster Surveys, round 6. https://mics.unicef.org/surveys"
+            ),
+        ),
     ]
 }

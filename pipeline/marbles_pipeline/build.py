@@ -17,7 +17,7 @@ from .paths import BUILD_DIR, INTERIM_DIR
 from .sources import SOURCES
 from .uncertainty import BIRTHS_LOG_SD, Q_LOGIT_SD, basis
 
-SCHEMA_VERSION = 3  # keep in step with packages/engine/src/types.ts
+SCHEMA_VERSION = 4  # keep in step with packages/engine/src/types.ts
 MIN_BIRTH_YEAR = 1950
 REPLICATES = 200
 Q_SCALE = 10_000_000  # probabilities stored as integers per 10 million
@@ -30,6 +30,23 @@ SRC_LIFETABLES = "wpp2024-lifetables"
 SRC_WEALTH = ["pip-lineup", "pip-percentiles", "wid", "maddison-2023", SRC_INDICATORS]
 BASIS_ASSUMED_WEALTH_V1 = "assumed-wealth-v1"
 WEALTH_TABLE = INTERIM_DIR / "wealth" / "global_percentiles.parquet"
+HANDS_DIR = INTERIM_DIR / "hands"
+SRC_HANDS = {"mics": "unicef-mics"}
+BASIS_SURVEY_SAMPLING_V1 = "survey-sampling-v1"
+
+
+def load_hands(iso3: str) -> dict[str, Any] | None:
+    """Disclosed birth hands from `marbles-pipeline hands`, or None for countries without."""
+    path = HANDS_DIR / f"{iso3}.json"
+    if not path.exists():
+        return None
+    hands: dict[str, Any] = json.loads(path.read_text())
+    sources = sorted({SRC_HANDS[s["source"]] for s in hands["surveys"]})
+    return {
+        **hands,
+        "uncertainty": basis(basis_id=BASIS_SURVEY_SAMPLING_V1),
+        "src": sources,
+    }
 
 
 def load_wealth(start: int, end: int) -> pl.DataFrame:
@@ -153,6 +170,7 @@ def build(
         lt = lt.filter(pl.col("iso3").is_in(countries))
 
     core_countries = []
+    hand_sources: set[str] = set()
     for (iso3,), g in ind.group_by("iso3", maintain_order=True):
         g = g.sort("year")
         years = g["year"].to_list()
@@ -186,8 +204,11 @@ def build(
             "qLogitSd": Q_LOGIT_SD.series(start, end),
             "qUncertainty": basis(),
             "wealth": _wealth_block(wealth.filter(pl.col("iso3") == iso3), start, end, iso3),
+            "hands": (hands := load_hands(iso3)),
             "src": {"srb": [SRC_INDICATORS], "q": [SRC_LIFETABLES]},
         }
+        if hands:
+            hand_sources.update(hands["src"])
         _write_json(out_dir / "country" / f"{iso3}.json", shard)
 
     _write_json(
@@ -219,7 +240,8 @@ def build(
             {**SOURCES[s].manifest_entry(), "projectedFrom": WPP_PROJECTED_FROM}
             for s in (SRC_INDICATORS, SRC_LIFETABLES)
         ]
-        + [SOURCES[s].manifest_entry() for s in SRC_WEALTH if s != SRC_INDICATORS],
+        + [SOURCES[s].manifest_entry() for s in SRC_WEALTH if s != SRC_INDICATORS]
+        + [SOURCES[s].manifest_entry() for s in sorted(hand_sources)],
         "shards": shards,
     }
     _write_json(out_dir / "manifest.json", manifest)

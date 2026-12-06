@@ -6,13 +6,18 @@
  * the global wealth scale, and a year-by-year survival walk on the cohort diagonal of WPP life
  * tables. No circumstance-adjusted mortality or migration yet (M6, M7).
  *
- * Until birth hands (M4) tie the household's rank to region and parents' education, the rank is
- * uniform within the country, which is its correct marginal distribution.
+ * Where a household survey covers the country and birth year, the birth hand (region, urban,
+ * household wealth decile, parents' schooling) comes from it, and the within-country rank is
+ * drawn inside the hand's wealth decile. Elsewhere the rank is uniform within the country, its
+ * correct marginal distribution.
  */
 
 import { dexp, shiftLogit } from './dmath.ts';
+import { sampleHand } from './hand.ts';
 import { Stream } from './prng.ts';
+import { pickWeighted } from './sample.ts';
 import type {
+  BirthHand,
   BirthWealth,
   CoreShard,
   CountryShard,
@@ -39,18 +44,6 @@ export interface DrawOptions {
   birthYear: number;
   /** Propagate parameter uncertainty (default true). Tests switch it off. */
   uncertainty?: boolean;
-}
-
-/** Samples an index proportionally to non-negative weights. */
-function pickWeighted(weights: number[], stream: Stream): number {
-  let total = 0;
-  for (const w of weights) total += w;
-  let u = stream.uniform() * total;
-  for (let i = 0; i < weights.length; i++) {
-    u -= weights[i]!;
-    if (u < 0) return i;
-  }
-  return weights.length - 1;
 }
 
 /** Births per country in `birthYear`, with this world's uncertainty shocks applied. */
@@ -103,13 +96,19 @@ export function globalPercentile(
   return Math.min(100, Math.max(0, value));
 }
 
+/**
+ * The household's place on the world scale. Within a hand's wealth decile the rank is uniform;
+ * without a hand it is uniform over the whole country.
+ */
 export function sampleBirthWealth(
   country: CountryShard,
   birthYear: number,
   world: World,
   stream: Stream,
+  hand: BirthHand = { tier: 'none' },
 ): BirthWealth {
-  const rank = stream.uniform();
+  const u = stream.uniform();
+  const rank = hand.tier === 'survey' ? (hand.wealthDecile - 1 + u) / 10 : u;
   const basis = country.wealth.basis[birthYear - country.startYear];
   if (basis === undefined) throw new Error(`${country.iso3}: no wealth basis for ${birthYear}`);
   return { rank, globalPercentile: globalPercentile(country, birthYear, rank, world), basis };
@@ -169,7 +168,14 @@ export async function drawPerson(data: DataSource, opts: DrawOptions): Promise<D
   const entry = core.countries[ci]!;
   const country = await data.country(entry.iso3);
   const sex = sampleSex(country, birthYear, new Stream(seed, 'birth.sex'));
-  const wealth = sampleBirthWealth(country, birthYear, world, new Stream(seed, 'birth.wealth'));
+  const hand = sampleHand(country, birthYear, world, seed);
+  const wealth = sampleBirthWealth(
+    country,
+    birthYear,
+    world,
+    new Stream(seed, 'birth.wealth'),
+    hand,
+  );
   const life = walkLife(
     country,
     sex,
@@ -191,10 +197,17 @@ export async function drawPerson(data: DataSource, opts: DrawOptions): Promise<D
       countryNameIn: entry.nameIn,
       sex,
       wealth,
+      hand,
     },
     life,
     sources: [
-      ...new Set([...entry.src, ...country.src.srb, ...country.wealth.src, ...country.src.q]),
+      ...new Set([
+        ...entry.src,
+        ...country.src.srb,
+        ...(hand.tier === 'survey' ? (country.hands?.src ?? []) : []),
+        ...country.wealth.src,
+        ...country.src.q,
+      ]),
     ],
   };
 }

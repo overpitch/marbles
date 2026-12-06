@@ -8,12 +8,14 @@ and see the life it carried, as far as the data can tell it. The idea comes from
 - MVP technical plan: [docs/mvp-technical-plan.md](docs/mvp-technical-plan.md)
 
 **Status:** M0 (foundations), M1 (thin vertical slice), M2 (traceability) and M5 (global
-wealth scale) are done. M3 (microdata ingest and geography) is built and tested, and runs on
-the MICS files so far; DHS waits on registered access. IPUMS International refused access
-(it requires an institutional affiliation), so the plan uses public-use files and donor countries
-instead.
+wealth scale) are done. M3 (microdata ingest and geography) runs on the MICS files so far; DHS
+waits on registered access. IPUMS International refused access (it requires an institutional
+affiliation), so the plan uses public-use files and donor countries instead. M4 (birth hands)
+has a first pass for the 8 MICS countries with birth histories.
 Birth-year mode draws a birth country (weighted by births), a sex (by sex ratio at birth), the
-household's global income percentile in the birth year, and a year-by-year survival walk on the cohort diagonal of UN WPP 2024 life tables, for births from 1950
+household's global income percentile in the birth year (and, where a MICS survey covers the
+birth year, the region, urban or rural, household wealth decile and parents' schooling), and a
+year-by-year survival walk on the cohort diagonal of UN WPP 2024 life tables, for births from 1950
 to 2026. Each context number in the story can be opened to show its 90% range, the data years and
 the source, and links to the [methodology](docs/methodology/en/) page.
 
@@ -46,6 +48,7 @@ uv sync
 uv run marbles-pipeline fetch wpp2024-indicators wpp2024-lifetables pip-lineup pip-percentiles maddison-2023 wid
                                                    # ~1.6 GB into pipeline/data/raw (WPP life tables and WID ~785 MB each)
 uv run marbles-pipeline wealth                     # → data/interim/wealth/ (global percentiles, report.json; ~20 s)
+uv run marbles-pipeline hands                      # → data/interim/hands/ (needs ingested MICS; optional)
 uv run marbles-pipeline build --build 2026.0-m5    # → pipeline/data/build/2026.0-m5 (237 countries)
 cd ..
 node tools/link-data.mjs 2026.0-m5                 # copy into apps/web/static/data/

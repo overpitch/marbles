@@ -22,6 +22,9 @@ def main() -> None:
     p_geo.add_argument("action", choices=["fetch", "build"])
     p_geo.add_argument("--countries", nargs="*", help="ISO3 subset")
 
+    p_h = sub.add_parser("hands", help="birth hands from harmonized microdata (disclosed)")
+    p_h.add_argument("surveys", nargs="*", help="survey ids or ISO3 codes (default: all)")
+
     p_w = sub.add_parser("wealth", help="global wealth scale (PIP, WID, Maddison)")
     p_w.add_argument("--reference-year", type=int, default=2026)
 
@@ -54,6 +57,10 @@ def main() -> None:
         from .geo import run as geo
 
         (geo.fetch if args.action == "fetch" else geo.build)(args.countries or None)
+    elif args.stage == "hands":
+        from .hands import run as hands
+
+        hands.build(args.surveys or None)
     elif args.stage == "wealth":
         from .wealth import run as wealth
 

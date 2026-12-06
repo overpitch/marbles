@@ -3,7 +3,7 @@
 Inputs and outputs both stay under ``data/restricted`` (gitignored, never shipped):
 
 - ``restricted/dhs/<SurveyId>/``   → ``restricted/harmonized/{births,persons}/<SurveyId>.parquet``
-- ``restricted/mics/<SurveyId>/``  → ``restricted/harmonized/births/<SurveyId>.parquet``
+- ``restricted/mics/<UNICEF id>/`` → ``restricted/harmonized/{births,persons}/<SurveyId>.parquet``
 - ``restricted/ipums/<extract>/``  → ``restricted/harmonized/persons/IPUMS-<sample>.parquet``
 """
 
@@ -80,10 +80,21 @@ def ingest_mics(
         survey_id = f"{code}{year}MICS{m['round']}" if m else folder.name
         survey = mics.MicsSurvey(survey_id, code, fieldwork or (year - 1, year + 1))
         print(f"{folder.name} → {survey_id}")
+        persons = None
         try:
-            _write(mics.read_births(folder, survey), "births", survey_id)
+            persons = mics.read_persons(folder, survey)
+            _write(persons, "persons", survey_id)
+        except FileNotFoundError as e:
+            print(f"  skip persons: {e}")
+        try:
+            births = mics.read_births(folder, survey)
         except FileNotFoundError:
             print("  skip births: no birth history (bh.sav); this survey did not run that module")
+            continue
+        if persons is not None:
+            births = mics.add_wealth_deciles(births, persons)
+            births = mics.mother_edu_from_roster(births, persons)
+        _write(births, "births", survey_id)
 
 
 def iso3_by_numeric() -> dict[int, str]:

@@ -23,7 +23,14 @@ export interface NumberRef {
 export type Segment = string | NumberRef;
 
 export type BlockId =
-  'birth' | 'birthContext' | 'wealthContext' | 'death' | 'alive' | 'lifeContext';
+  | 'birth'
+  | 'place'
+  | 'parents'
+  | 'birthContext'
+  | 'wealthContext'
+  | 'death'
+  | 'alive'
+  | 'lifeContext';
 
 export interface StoryBlock {
   id: BlockId;
@@ -60,7 +67,14 @@ function numberRef(key: string, stat: ContextStat, manifest: Manifest, t: Transl
       details.push(t('num.basedOn.birthShare', { birthYear }));
       break;
     case 'livedOnLess':
-      details.push(t('num.basedOn.livedOnLess', { birthYear, country }));
+      details.push(
+        t('num.basedOn.livedOnLess', {
+          birthYear,
+          country,
+          tier: stat.rankFrom.tier,
+          surveyYear: stat.rankFrom.tier === 'survey' ? String(stat.rankFrom.surveyYear) : '',
+        }),
+      );
       details.push(t('num.wealthBasis', { basis: stat.basis, country }));
       break;
     default:
@@ -119,6 +133,22 @@ export function renderStory(
       ],
     },
   ];
+
+  const { hand } = p.birth;
+  if (hand.tier === 'survey') {
+    blocks.push(
+      {
+        id: 'place',
+        segments: [
+          t('story.place', { urban: hand.urban ? 'yes' : 'no', place: hand.place.nameIn }),
+        ],
+      },
+      {
+        id: 'parents',
+        segments: [t('story.parents', { mother: hand.motherEdu, father: hand.fatherEdu })],
+      },
+    );
+  }
 
   const share = stats.find((s) => s.kind === 'birthShare');
   if (share) {

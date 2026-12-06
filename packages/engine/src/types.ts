@@ -3,7 +3,7 @@
  * Bump SCHEMA_VERSION on any breaking change, in both places.
  */
 
-export const SCHEMA_VERSION = 3;
+export const SCHEMA_VERSION = 4;
 
 export interface SourceRef {
   id: string;
@@ -89,6 +89,52 @@ export interface WealthScale {
   src: string[];
 }
 
+export const EDU_LEVELS = ['none', 'primary', 'secondary', 'higher'] as const;
+/** Highest level of schooling attended (DHS/MICS basis). */
+export type EduLevel = (typeof EDU_LEVELS)[number];
+
+/** A distribution over categories, with the effective sample size behind it. */
+export interface Dist {
+  p: number[];
+  /** Effective sample size: how many independent respondents the shares are worth. */
+  ess: number;
+}
+
+export interface HandPlace {
+  name: string;
+  /** As used after "in"/"of", e.g. "the Red River Delta". */
+  nameIn: string;
+  /** Stable admin-1 id where the survey region is one admin-1 unit, else null. */
+  admin1: string | null;
+}
+
+/**
+ * Birth hand estimated from one survey: a chain of conditional distributions.
+ * Indexes: place p, urban u (0 rural, 1 urban), wealth quintile q (0–4), mother's level m.
+ */
+export interface HandSurvey {
+  id: string;
+  source: string;
+  year: number;
+  /** First birth year the hand applies to; it applies through the reference year. */
+  fromYear: number;
+  places: HandPlace[];
+  /** Over cells place × 2 + urban. */
+  place: Dist;
+  /** [p][u] over wealth deciles 1–10. */
+  wealth: Dist[][];
+  /** [p][u][q] over EDU_LEVELS. */
+  motherEdu: Dist[][][];
+  /** [u][q][m] over EDU_LEVELS. */
+  fatherEdu: Dist[][][];
+}
+
+export interface BirthHands {
+  surveys: HandSurvey[];
+  uncertainty: UncertaintyBasis;
+  src: string[];
+}
+
 export interface CountryShard {
   schema: number;
   iso3: string;
@@ -103,6 +149,8 @@ export interface CountryShard {
   qLogitSd: number[];
   qUncertainty: UncertaintyBasis;
   wealth: WealthScale;
+  /** Birth hands from household surveys, or null where none is available yet. */
+  hands: BirthHands | null;
   src: { srb: string[]; q: string[] };
 }
 
@@ -122,6 +170,24 @@ export interface BirthWealth {
   basis: WealthBasis;
 }
 
+/**
+ * The circumstances a drawn person is born into. "survey": drawn from a household survey's
+ * tables; "none": no survey covers this country and birth year yet.
+ */
+export type BirthHand =
+  | { tier: 'none' }
+  | {
+      tier: 'survey';
+      survey: string;
+      surveyYear: number;
+      place: HandPlace;
+      urban: boolean;
+      /** Household wealth decile within the country (1 = poorest tenth). */
+      wealthDecile: number;
+      motherEdu: EduLevel;
+      fatherEdu: EduLevel;
+    };
+
 export type LifeOutcome =
   { status: 'alive'; ageToday: number } | { status: 'dead'; deathYear: number; ageAtDeath: number };
 
@@ -137,6 +203,7 @@ export interface DrawnPerson {
     countryNameIn: string;
     sex: Sex;
     wealth: BirthWealth;
+    hand: BirthHand;
   };
   life: LifeOutcome;
   /** Source ids used for this draw, in the order they matter to the narrative. */

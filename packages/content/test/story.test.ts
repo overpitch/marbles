@@ -89,6 +89,7 @@ describe('story harness (fixture data)', () => {
         countryNameIn: 'Nigeria',
         sex: 'female',
         wealth: { rank: 0.5, globalPercentile: 50, basis: 'survey' },
+        hand: { tier: 'none' },
       },
       life: { status: 'dead', deathYear: 2002, ageAtDeath: 40 },
       sources: [],
@@ -132,6 +133,7 @@ describe('story harness (fixture data)', () => {
         countryNameIn: 'the United States',
         sex: 'male',
         wealth: { rank: 0.5, globalPercentile: 50, basis: 'survey' },
+        hand: { tier: 'none' },
       },
       life: { status: 'dead', deathYear: 1990, ageAtDeath: 0 },
       sources: [],
@@ -155,5 +157,48 @@ describe('story harness (fixture data)', () => {
       });
       expect(s).toContain(`before their ${word} birthday`);
     }
+  });
+
+  it('tells the place and the parents when a survey hand applies', () => {
+    const p: DrawnPerson = {
+      seed: 1,
+      replicate: 0,
+      build: 'x',
+      referenceYear: 2026,
+      birthYear: 2010,
+      birth: {
+        iso3: 'VNM',
+        countryName: 'Viet Nam',
+        countryNameIn: 'Viet Nam',
+        sex: 'female',
+        wealth: { rank: 0.15, globalPercentile: 30, basis: 'survey' },
+        hand: {
+          tier: 'survey',
+          survey: 'VNM2020MICS6',
+          surveyYear: 2020,
+          place: { name: 'Red River Delta', nameIn: 'the Red River Delta', admin1: null },
+          urban: false,
+          wealthDecile: 2,
+          motherEdu: 'secondary',
+          fatherEdu: 'none',
+        },
+      },
+      life: { status: 'alive', ageToday: 16 },
+      sources: [],
+    };
+    const text = renderStory(p, [], manifest, t).map(blockText);
+    expect(text.slice(0, 3)).toEqual([
+      'You were born a girl in Viet Nam, in 2010.',
+      'You were born in a rural area of the Red River Delta.',
+      'Your mother had been to secondary school, and your father had never been to school.',
+    ]);
+    const urban = {
+      ...p,
+      birth: { ...p.birth, hand: { ...p.birth.hand, urban: true, motherEdu: 'higher' as const } },
+    };
+    expect(renderStory(urban, [], manifest, t).map(blockText).slice(1, 3)).toEqual([
+      'You were born in a town or city in the Red River Delta.',
+      'Your mother had studied beyond secondary school, and your father had never been to school.',
+    ]);
   });
 });

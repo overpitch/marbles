@@ -86,6 +86,9 @@ test('the methodology page explains uncertainty and lists sources', async ({ pag
     'numbers',
     'wealth',
     'assumed-wealth-v1',
+    'birth-hand',
+    'survey-sampling-v1',
+    'fidelity',
     'sources',
     'privacy',
   ]) {

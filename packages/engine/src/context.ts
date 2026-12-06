@@ -53,7 +53,13 @@ export type ContextStat =
    * Share of everyone alive in the world in `birthYear` living on less than the household the
    * drawn person was born into, at its within-country `rank`.
    */
-  | (ContextBase & { kind: 'livedOnLess'; rank: number; basis: WealthBasis });
+  | (ContextBase & {
+      kind: 'livedOnLess';
+      rank: number;
+      basis: WealthBasis;
+      /** Where the household's rank came from: a survey's wealth decile, or uniform. */
+      rankFrom: { tier: 'none' } | { tier: 'survey'; surveyYear: number };
+    });
 
 export const INTERVAL = 0.9;
 
@@ -122,6 +128,7 @@ export async function contextFor(data: DataSource, person: DrawnPerson): Promise
   ];
 
   const { rank } = person.birth.wealth;
+  const { hand } = person.birth;
   const basis = country.wealth.basis[Y - country.startYear];
   if (basis === undefined) throw new Error(`${country.iso3}: no wealth basis for ${Y}`);
   stats.push({
@@ -129,9 +136,11 @@ export async function contextFor(data: DataSource, person: DrawnPerson): Promise
     kind: 'livedOnLess',
     rank,
     basis,
+    rankFrom:
+      hand.tier === 'survey' ? { tier: 'survey', surveyYear: hand.surveyYear } : { tier: 'none' },
     estimate: estimateAcross(R, (w) => globalPercentile(country, Y, rank, w) / 100),
     dataYears: [Y, Y],
-    sources: country.wealth.src,
+    sources: [...(hand.tier === 'survey' ? (country.hands?.src ?? []) : []), ...country.wealth.src],
     uncertainty: country.wealth.uncertainty,
   });
 
