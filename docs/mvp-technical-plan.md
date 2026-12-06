@@ -660,6 +660,8 @@ The access conditions in all 11 MICS readmes were checked and recorded in
 passed disclosure, as the registration described, with obligations: cite each survey (done:
 `mics-<SurveyId>` manifest sources with producer, reference id and download date, replacing the
 generic MICS source in shards), send UNICEF an update to the described objectives before the
-first release with MICS tables (household wealth and child survival were not named), label
+first release with MICS tables (household wealth and child survival were not named; sent with
+the M6 survival work, not as a same-day amendment to the registration, and until then MICS
+tables stay in local builds), label
 MICS-derived tables in release notes as results under the MICS conditions rather than openly
 licensed, and send the site and release links to each survey's contacts at launch.

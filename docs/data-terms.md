@@ -56,8 +56,11 @@ entries add a citation format and, for some surveys, a confidentiality declarati
 
 **Verdict.** The MICS conditions allow the shards and the data release to include
 MICS-derived shares, as the registration described, provided the obligations above are kept.
-Before the first release that includes them: send UNICEF the updated objectives. At launch:
-send the links to each survey's contacts.
+Before the first release that includes them: send UNICEF the updated objectives. The data were
+approved and downloaded the day of registration, so the update waits until the work has moved
+on, with the child-survival tables (M6), and goes out as one considered note rather than a
+same-day amendment. Until it is sent, no data release or deploy carries MICS-derived tables;
+they stay in local builds. At launch: send the links to each survey's contacts.
 
 ## DHS Program
 
