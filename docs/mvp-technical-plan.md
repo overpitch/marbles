@@ -529,6 +529,17 @@ file formats and tested on synthetic files. It runs on real surveys once access 
   respondents behind every published proportion. Groups below that take their nearest passing
   parent's distribution (admin-1 × urban → admin-1 → country), recorded per row; groups with no
   passing parent are suppressed. An export gate refuses tables with counts or small bases.
+- **First real MICS files (2026-12-06):** 11 MICS downloads, 8 with birth histories, read
+  into 248,000 births: Algeria, Iraq, Kyrgyzstan, Lao PDR, Mongolia, Turkmenistan, Tunisia,
+  Viet Nam. Cuba 2019, Thailand 2022 and Montenegro 2025 (MICS7) did not run the birth-history
+  module, so they will feed only the persons table. Real files needed three changes: searching
+  nested download folders, falling back to Windows code pages for non-UTF-8 SPSS files
+  (Mongolia: Cyrillic), and education labels in French and Spanish. Labels that join two levels
+  ("Pre-school or none/Primary") are decided explicitly in `EDU_OVERRIDES`, and every label
+  seen so far is pinned in a test. Iraq's top category, "Upper secondary +", folds higher
+  education into secondary, so Iraq shows no higher-educated mothers. Infant deaths in birth
+  histories come out below UN IGME for several surveys (Viet Nam, Mongolia, Lao), as expected
+  from under-reporting; levels will come from WPP, with surveys used for relative gradients.
 - **Not yet:** MICS persons and other MICS rounds, IPUMS USA/CPS, DHS women's file (children ever
   born), MICS region crosswalks (no public boundary API; need per-survey tables), and the
   terms-of-use checklist for publishing derived tables (U5).

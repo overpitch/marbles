@@ -35,8 +35,8 @@ _LEVELS: list[tuple[str, re.Pattern[str]]] = [
                         r"prescolar|\bECE\b|aucun|ningun|pre-?primary", re.I)),
     ("higher", re.compile(r"higher|(?<!non )tertiary|(?<!pre)universit|post-?secondary|college|"
                           r"sup[ée]rieur|superior", re.I)),
-    ("secondary", re.compile(r"second(?:a|ai)r|secundari|vocational|technical|t[ée]c\b|professional|"
-                             r"moyen|preuniversit", re.I)),
+    ("secondary", re.compile(r"second(?:a|ai)r|secundari|vocational|technical|t[ée]c\b|"
+                             r"professional|moyen|preuniversit", re.I)),
     ("primary", re.compile(r"(?<!pre-)(?<!pre)prim(?:a|ai)r|\bbasic\b", re.I)),
 ]  # fmt: skip
 # A label joining two levels ("Pre-school or none/Primary") can't be split; it needs a decision.
