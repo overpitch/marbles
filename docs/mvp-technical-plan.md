@@ -45,7 +45,7 @@ re-implements sampling. It only estimates the tables the engine reads.
 | U3  | Register with **IPUMS International**, **IPUMS USA**, **IPUMS CPS** (project description required).                                                                                                    | Joint structure for non-DHS countries and older cohorts | Days                   |
 | U4  | Create an **IHME GBD** account (Results Tool download).                                                                                                                                                | Causes of death                                         | Same day               |
 | U5  | Read each source's terms on **publishing derived tables** (DHS, MICS, IPUMS, GBD) and confirm they allow our open-data release with min-cell rules. I'll prepare a checklist.                          | Requirements §11 open data                              | —                      |
-| U6  | Choose the code license: MIT or Apache-2.0.                                                                                                                                                            | Repo setup                                              | —                      |
+| U6  | ~~Choose the code license~~ Done: MIT.                                                                                                                                                                 | Repo setup                                              | —                      |
 
 Raw downloads go in `pipeline/data/restricted/` (gitignored). Credentials go in a local
 `.env` (gitignored) or the OS keychain.

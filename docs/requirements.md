@@ -286,7 +286,7 @@ the methodology page: survey microdata → older/donor structure + raking → ma
 
 ## 11. Openness and data governance
 
-- **Open code:** public repository, permissive license (MIT or Apache-2.0, chosen at repo setup).
+- **Open code:** public repository under the **MIT license** (decided 2026-12-05).
 - **Open data:** derived tables published as datasets under each source's terms (e.g. CC BY-NC
   for GBD-derived data), with required citations.
 - **Never committed:** raw microdata and credentials (gitignore + pre-commit check).
@@ -328,6 +328,5 @@ the methodology page: survey microdata → older/donor structure + raking → ma
 ## 14. Deferred decisions
 
 - Order of releases after the MVP (decide once the MVP ships).
-- Code license: MIT or Apache-2.0 (at repo setup).
 - Admin-1 boundary source (at pipeline setup).
 - Survey-age cutoff for donor-tier downgrade (default ~15 years; tune during the build).

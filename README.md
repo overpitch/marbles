@@ -79,5 +79,5 @@ The `deploy.yml` workflow builds the site against the release named by the repos
 
 ## License
 
-To be decided (MIT or Apache-2.0). Data derived from sources keeps each source's license;
-see the manifest of each data build.
+Code: [MIT](LICENSE). Data derived from sources keeps each source's license (for example
+CC BY 3.0 IGO for UN WPP); see the manifest of each data build.

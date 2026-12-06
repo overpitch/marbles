@@ -2,6 +2,7 @@
   "name": "@marbles/content",
   "version": "0.1.0",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "description": "User-facing text: ICU message files, story templates and the tone lint.",
   "exports": {

@@ -1,6 +1,7 @@
 [project]
 name = "marbles-pipeline"
 version = "0.1.0"
+license = "MIT"
 description = "Offline data pipeline for Marbles: builds the probability shards the web app samples from."
 requires-python = ">=3.12,<3.14"
 dependencies = [
