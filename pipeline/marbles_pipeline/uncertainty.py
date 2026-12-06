@@ -69,6 +69,14 @@ SCHOOLING_BORROWED_SD = 0.4
 SCHOOLING_BASE_YEAR_SD = 0.15
 BASIS_SCHOOLING_V1 = "schooling-v1"
 
+# Completed fertility of a birth cohort (WPP), by birth country: log-scale SD for the years WPP
+# estimates, by the year the cohort is aged 30 (WPP's projected years carry its own 80%
+# interval). The relative fertility by schooling (WIC2023, 2020-2025) is held for every cohort:
+# its log ratios are scaled by 1 + FERTILITY_GRADIENT_SD * z in each world (assumed).
+FERTILITY_LOG_SD = Schedule(start=0.10, settled=0.04, projected=0.04)
+FERTILITY_GRADIENT_SD = 0.25
+BASIS_FERTILITY_V1 = "fertility-v1"
+
 
 def basis(kind: str = "assumed", basis_id: str = BASIS_ASSUMED_WPP_V1) -> dict[str, str]:
     return {"kind": kind, "basis": basis_id}

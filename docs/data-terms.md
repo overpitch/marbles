@@ -93,6 +93,15 @@ Every number built on them cites the record it uses, with the citation each reco
 (The IIASA SSP database's adapted CC BY 4.0, which forbids reproducing a substantial part of the
 data, applies to its own 2025-rebased product, not to these records.)
 
+The fertility ratios by schooling (M8) come from the projections record's
+`ASFR_AE_SSPs_V15.csv`, under the same license and citation.
+
+## DHS STATcompiler: children ever born
+
+The children-ever-born distributions of women aged 45-49 (indicators FE_CEBA_W_*) are published
+aggregates from the DHS Program API, under the same terms as the mortality rates: free, with
+citation. Shards carry only 20 fitted coefficients (one line per parity), not the survey tables.
+
 ## IHME GBD
 
 To review before causes of death are added (M8). Expected: non-commercial use with attribution

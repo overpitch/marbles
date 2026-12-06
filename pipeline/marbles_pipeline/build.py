@@ -20,8 +20,10 @@ from .paths import BUILD_DIR, INTERIM_DIR
 from .sources import SOURCES
 from .uncertainty import (
     BASIS_ASSUMED_MIGRATION_V1,
+    BASIS_FERTILITY_V1,
     BASIS_SCHOOLING_V1,
     BIRTHS_LOG_SD,
+    FERTILITY_GRADIENT_SD,
     MIGRATION_LOGIT_SD,
     Q_LOGIT_SD,
     SCHOOLING_BASE_YEAR_SD,
@@ -30,7 +32,7 @@ from .uncertainty import (
     basis,
 )
 
-SCHEMA_VERSION = 7  # keep in step with packages/engine/src/types.ts
+SCHEMA_VERSION = 8  # keep in step with packages/engine/src/types.ts
 MIN_BIRTH_YEAR = 1950
 REPLICATES = 200
 Q_SCALE = 10_000_000  # probabilities stored as integers per 10 million
@@ -55,6 +57,8 @@ SRC_MIGRATION = ["un-ims2024", "un-ims2020-age", "wpp2024-population"]
 SCHOOLING_TABLE = INTERIM_DIR / "schooling" / "schooling.json"
 SRC_WIC_BPJ, SRC_WIC_PROJ, SRC_GDIM = ("wic2023-backprojection", "wic2023-projections", "gdim-2023")
 SRC_SCHOOLING = [SRC_WIC_BPJ, SRC_WIC_PROJ, SRC_GDIM]
+FERTILITY_TABLE = INTERIM_DIR / "fertility" / "fertility.json"
+SRC_WPP_FERTILITY, SRC_CEB = "wpp2024-fertility", "dhs-statcompiler-ceb"
 
 
 def load_hands(iso3: str) -> tuple[dict[str, Any] | None, list[dict[str, str]]]:
@@ -150,6 +154,41 @@ def _migration_block(entry: dict[str, Any] | None, available: set[str], start: i
         "logitSd": MIGRATION_LOGIT_SD.series(start, end),
         "uncertainty": basis(basis_id=BASIS_ASSUMED_MIGRATION_V1),
         "src": SRC_MIGRATION,
+    }
+
+
+def load_fertility() -> dict[str, Any]:
+    if not FERTILITY_TABLE.exists():
+        raise FileNotFoundError(f"{FERTILITY_TABLE} is missing: run `marbles-pipeline fertility`")
+    data: dict[str, Any] = json.loads(FERTILITY_TABLE.read_text())
+    return data
+
+
+def _fertility_block(table: dict[str, Any], iso3: str, start: int, end: int) -> dict[str, Any]:
+    """Cohort completed fertility (per birth year), its margin and age profile, relative
+    fertility by schooling, and the parity progression model."""
+    entry = table["countries"][iso3]
+    lo, hi = start - table["start"], end - table["start"] + 1
+    if lo < 0 or end > table["end"]:
+        raise ValueError(f"fertility table covers {table['start']}-{table['end']}")
+    return {
+        "mean": entry["mean"][lo:hi],
+        "logSd": entry["logSd"][lo:hi],
+        "projected": entry["projected"][lo:hi],
+        "minAge": table["minAge"],
+        "lastEstimate": table["lastEstimate"],
+        "profile": entry["profile"][lo:hi],
+        "logRelative": entry["logRelative"],
+        "gradientSd": FERTILITY_GRADIENT_SD,
+        "ppr": table["ppr"],
+        "basis": {"relative": entry["relativeBasis"]},
+        "uncertainty": basis("mixed", BASIS_FERTILITY_V1),
+        "meanUncertainty": basis("mixed", BASIS_FERTILITY_V1),
+        "src": {
+            "mean": [SRC_WPP_FERTILITY],
+            "relative": [SRC_WIC_PROJ],
+            "shape": [SRC_CEB],
+        },
     }
 
 
@@ -337,6 +376,7 @@ def build(
     joint = None if public else load_mics_joint()
     migration = load_migration()
     schooling = load_schooling()
+    fertility = load_fertility()
     if countries:
         ind = ind.filter(pl.col("iso3").is_in(countries))
         lt = lt.filter(pl.col("iso3").is_in(countries))
@@ -395,6 +435,7 @@ def build(
             "mortality": mortality,
             "migration": _migration_block(migration.get(iso3), available, start, end),
             "schooling": _schooling_block(schooling, iso3, start, end),
+            "fertility": _fertility_block(fertility, iso3, start, end),
             "src": {"srb": [SRC_INDICATORS], "q": [SRC_LIFETABLES]},
         }
         hand_sources.update({c["id"]: c for c in cites})
@@ -433,6 +474,10 @@ def build(
         + [SOURCES[s].manifest_entry() for s in SRC_GRADIENTS]
         + [SOURCES[s].manifest_entry() for s in SRC_MIGRATION]
         + [SOURCES[s].manifest_entry() for s in SRC_SCHOOLING]
+        + [
+            {**SOURCES[SRC_WPP_FERTILITY].manifest_entry(), "projectedFrom": WPP_PROJECTED_FROM},
+            SOURCES[SRC_CEB].manifest_entry(),
+        ]
         + [hand_sources[k] for k in sorted(hand_sources)],
         "shards": shards,
     }

@@ -47,6 +47,35 @@ export function dexp(x: number): number {
 }
 
 /**
+ * Deterministic natural log. Scales x by powers of 2 (exact) into [√½, √2), then sums the
+ * series ln m = 2·atanh(t), t = (m − 1)/(m + 1), |t| < 0.172, to t^29.
+ */
+export function dlog(x: number): number {
+  if (Number.isNaN(x) || x < 0) return NaN;
+  if (x === 0) return -Infinity;
+  if (x === Infinity) return Infinity;
+  let m = x;
+  let e = 0;
+  while (m >= 2) {
+    m /= 2;
+    e++;
+  }
+  while (m < 1) {
+    m *= 2;
+    e--;
+  }
+  if (m > Math.SQRT2) {
+    m /= 2;
+    e++;
+  }
+  const t = (m - 1) / (m + 1);
+  const t2 = t * t;
+  let s = 1 / 29;
+  for (let k = 27; k >= 1; k -= 2) s = s * t2 + 1 / k;
+  return e * LN2_HI + e * LN2_LO + 2 * t * s;
+}
+
+/**
  * Applies a logit-scale shock to a probability: logit(p') = logit(p) + shift.
  * Computed as p·m / (1 − p + p·m) with m = e^shift, so no log is needed.
  */

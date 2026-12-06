@@ -5,7 +5,8 @@
  * Current scope: birth country (by births), sex (by sex ratio at birth), the household's place on
  * the global wealth scale, and a year-by-year survival walk on the cohort diagonal of WPP life
  * tables, with death risk adjusted for the household (see mortality.ts), moves to other countries
- * (see migration.ts), and the schooling completed by those who reached 25 (see schooling.ts).
+ * (see migration.ts), the schooling completed by those who reached 25 (see schooling.ts), and
+ * children ever born (see fertility.ts).
  *
  * Where a household survey covers the country and birth year, the birth hand (region, urban,
  * household wealth decile, parents' schooling) comes from it, and the within-country rank is
@@ -14,6 +15,7 @@
  */
 
 import { dexp } from './dmath.ts';
+import { CHILDREN_MIN_AGE, fertilitySources, sampleChildren } from './fertility.ts';
 import { sampleHand } from './hand.ts';
 import { destinationWeights, moveProbability } from './migration.ts';
 import {
@@ -251,10 +253,15 @@ export async function drawPerson(data: DataSource, opts: DrawOptions): Promise<D
     (iso3) => data.country(iso3),
   );
   const reached = life.status === 'dead' ? life.ageAtDeath : life.ageToday;
-  const schooling =
-    reached >= SCHOOLING_MIN_AGE
-      ? { level: sampleSchooling(country, sex, birthYear, hand, wealth.rank, world, seed) }
+  // Schooling is drawn for everyone old enough to have had a child (children depend on it),
+  // and shown from SCHOOLING_MIN_AGE.
+  const level =
+    reached > country.fertility.minAge
+      ? sampleSchooling(country, sex, birthYear, hand, wealth.rank, world, seed)
       : null;
+  const schooling = level && reached >= SCHOOLING_MIN_AGE ? { level } : null;
+  const born = level ? sampleChildren(country, sex, birthYear, level, reached, world, seed) : 0;
+  const children = reached >= CHILDREN_MIN_AGE || born > 0 ? { count: born } : null;
 
   return {
     seed,
@@ -274,6 +281,7 @@ export async function drawPerson(data: DataSource, opts: DrawOptions): Promise<D
     moves,
     residence: placeOf(residence),
     schooling,
+    children,
     sources: [
       ...new Set([
         ...entry.src,
@@ -284,7 +292,8 @@ export async function drawPerson(data: DataSource, opts: DrawOptions): Promise<D
         ...country.mortality.src,
         ...(hand.tier === 'survey' ? (country.mortality.hand?.src ?? []) : []),
         ...(moves.length > 0 ? (country.migration?.src ?? []) : []),
-        ...(schooling ? schoolingSources(country, birthYear, true) : []),
+        ...(schooling || children ? schoolingSources(country, birthYear, true) : []),
+        ...(children ? fertilitySources(country) : []),
       ]),
     ],
   };

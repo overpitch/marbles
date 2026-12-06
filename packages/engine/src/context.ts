@@ -9,6 +9,7 @@
  */
 
 import { birthWeights, deathProbability, globalPercentile } from './draw.ts';
+import { cohortFertility } from './fertility.ts';
 import { shareAbroad } from './migration.ts';
 import { expectedAgeAtDeath, mortalityProfile, quintileOf } from './mortality.ts';
 import { schoolingSources, shareAtLeast, WIC_BASE_YEAR } from './schooling.ts';
@@ -24,7 +25,10 @@ import type {
 } from './types.ts';
 import { World } from './world.ts';
 
-/** A statistic's value: a share (0–1), or for "expectedAge" an age in years. */
+/**
+ * A statistic's value: a share (0–1), for "expectedAge" an age in years, for "children" a
+ * number of children per woman.
+ */
 export interface Estimate {
   /** Central estimate (no uncertainty shocks). */
   p: number;
@@ -87,6 +91,12 @@ export type ContextStat =
       readAtBase: boolean;
     })
   /**
+   * Completed fertility of the women born in `place` in `birthYear` (shown with the drawn
+   * person's children; `sex` is the drawn person's). `projected`: at least PROJECTED_SHARE of
+   * the cohort's births fall in WPP's projected years.
+   */
+  | (ContextBase & { kind: 'children'; sex: Sex; projected: boolean })
+  /**
    * Share of everyone alive in the world in `birthYear` living on less than the household the
    * drawn person was born into, at its within-country `rank`.
    */
@@ -99,6 +109,8 @@ export type ContextStat =
     });
 
 export const INTERVAL = 0.9;
+/** A cohort's fertility is called expected once this share of its births is projected. */
+const PROJECTED_SHARE = 0.01;
 
 /** Central estimate plus a percentile range across all replicates. */
 export function estimateAcross(replicates: number, f: (world: World) => number): Estimate {
@@ -204,6 +216,22 @@ export async function contextFor(data: DataSource, person: DrawnPerson): Promise
       dataYears: [read, read],
       sources: schoolingSources(country, Y, false),
       uncertainty: country.schooling.sharesUncertainty,
+    });
+  }
+
+  if (person.children) {
+    const f = country.fertility;
+    const projected = (f.projected[Y - country.startYear] ?? 0) >= PROJECTED_SHARE;
+    const lastAge = f.minAge + 5 * (f.profile[0]?.length ?? 0) - 1;
+    stats.push({
+      ...common,
+      kind: 'children',
+      sex,
+      projected,
+      estimate: estimateAcross(R, (w) => cohortFertility(country, Y, w)),
+      dataYears: [Y + f.minAge, Y + lastAge],
+      sources: f.src.mean,
+      uncertainty: f.meanUncertainty,
     });
   }
 

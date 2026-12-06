@@ -70,11 +70,25 @@ describe('story harness (fixture data)', () => {
       expect(ids.includes('schooling')).toBe(reached >= 25);
       expect(ids.includes('schoolingContext')).toBe(reached >= 25);
       if (p.schooling) seen.add(`school:${p.schooling.level}`);
+      // Children: shown from 25 or after a first child, with the cohort's average.
+      expect(ids.includes('children')).toBe(p.children !== null);
+      expect(ids.includes('childrenContext')).toBe(p.children !== null);
+      expect(p.children !== null).toBe(reached >= 25 || (p.children?.count ?? 0) > 0);
+      if (p.children) {
+        const n = p.children.count;
+        const tense = p.life.status === 'dead' ? 'past' : reached < 50 ? 'sofar' : 'now';
+        seen.add(`kids:${tense}:${n === 0 ? '0' : n === 1 ? '1' : 'n'}`);
+      }
 
       const age = p.life.status === 'dead' ? p.life.ageAtDeath : p.life.ageToday;
       seen.add(`${p.birth.sex}:${p.life.status}:${age === 0 ? '0' : age === 1 ? '1' : 'n'}`);
     }
-    expect([...seen].filter((k) => !k.startsWith('school:')).sort()).toEqual(
+    expect([...seen].filter((k) => k.startsWith('kids:')).sort()).toEqual(
+      ['now', 'past', 'sofar'].flatMap((te) => ['0', '1', 'n'].map((c) => `kids:${te}:${c}`)),
+    );
+    expect(
+      [...seen].filter((k) => !k.startsWith('school:') && !k.startsWith('kids:')).sort(),
+    ).toEqual(
       ['female', 'male'].flatMap((s) =>
         ['alive', 'dead'].flatMap((l) => ['0', '1', 'n'].map((a) => `${s}:${l}:${a}`)),
       ),
@@ -102,6 +116,7 @@ describe('story harness (fixture data)', () => {
       moves: [],
       residence: { iso3: 'NGA', name: 'Nigeria', nameIn: 'Nigeria' },
       schooling: null,
+      children: null,
       sources: [],
     };
     const story = renderStory(p, await contextFor(data, p), manifest, t);
@@ -149,6 +164,7 @@ describe('story harness (fixture data)', () => {
       moves: [],
       residence: { iso3: 'USA', name: 'United States', nameIn: 'the United States' },
       schooling: null,
+      children: null,
       sources: [],
     };
     expect(blockText(renderStory(p, [], manifest, t)[0]!)).toBe(
@@ -200,6 +216,7 @@ describe('story harness (fixture data)', () => {
       moves: [],
       residence: { iso3: 'VNM', name: 'Viet Nam', nameIn: 'Viet Nam' },
       schooling: null,
+      children: null,
       sources: [],
     };
     const text = renderStory(p, [], manifest, t).map(blockText);
@@ -239,6 +256,7 @@ describe('story harness (fixture data)', () => {
       moves: [{ year: 2004, age: 24, kind: 'abroad', to: usa }],
       residence: usa,
       schooling: null,
+      children: null,
       sources: [],
     };
     const text = renderStory(p, [], manifest, t).map(blockText);
@@ -287,6 +305,7 @@ describe('story harness (fixture data)', () => {
       moves: [],
       residence: { iso3: 'IND', name: 'India', nameIn: 'India' },
       schooling: { level: 'none' },
+      children: null,
       sources: [],
     };
     const text = renderStory(base, await contextFor(data, base), manifest, t).map(blockText);
@@ -325,5 +344,65 @@ describe('story harness (fixture data)', () => {
     expect(youngDetails).toContain('Projections - 2023');
     expect(youngDetails).not.toContain('back-projection');
     expect(details).toContain(t('num.assumed'));
+  });
+
+  it('tells the number of children with the cohort average', async () => {
+    const base: DrawnPerson = {
+      seed: 1,
+      replicate: 0,
+      build: 'x',
+      referenceYear: 2026,
+      birthYear: 1960,
+      birth: {
+        iso3: 'NGA',
+        countryName: 'Nigeria',
+        countryNameIn: 'Nigeria',
+        sex: 'female',
+        wealth: { rank: 0.3, globalPercentile: 20, basis: 'survey' },
+        hand: { tier: 'none' },
+      },
+      life: { status: 'dead', deathYear: 2015, ageAtDeath: 55 },
+      moves: [],
+      residence: { iso3: 'NGA', name: 'Nigeria', nameIn: 'Nigeria' },
+      schooling: { level: 'primary' },
+      children: { count: 6 },
+      sources: [],
+    };
+    const story = renderStory(base, await contextFor(data, base), manifest, t);
+    const texts = story.map(blockText);
+    expect(texts).toContain('You had 6 children.');
+    expect(texts.find((s) => s.startsWith('On average'))).toMatch(
+      /^On average, the women born in Nigeria in 1960 had about \d\.\d children\.$/,
+    );
+    const details = (b: ReturnType<typeof renderStory>) =>
+      b
+        .find((x) => x.id === 'childrenContext')!
+        .segments.flatMap((sg) => (typeof sg === 'string' ? [] : [sg.range, ...sg.details]))
+        .join(' ');
+    const d = details(story);
+    expect(d).toContain('World Population Prospects 2024: Fertility by 5-year age group');
+    expect(d).toMatch(/Range: \d\.\d to \d\.\d\./);
+    expect(d).not.toContain('same averages stand for men');
+    expect(d).not.toContain('STATcompiler');
+
+    // A young man, alive: "so far", projected cohort, and the note on men.
+    const young: DrawnPerson = {
+      ...base,
+      birthYear: 1998,
+      birth: { ...base.birth, sex: 'male' },
+      life: { status: 'alive', ageToday: 28, expectedAgeAtDeath: 70 },
+      children: { count: 1 },
+    };
+    const ys = renderStory(young, await contextFor(data, young), manifest, t);
+    const yt = ys.map(blockText);
+    expect(yt).toContain('So far, you have had one child.');
+    expect(yt.find((s) => s.startsWith('On average'))).toContain('are expected to have');
+    expect(details(ys)).toContain('same averages stand for men');
+    expect(details(ys)).toContain('projections');
+
+    const none = { ...young, children: { count: 0 } };
+    expect(renderStory(none, await contextFor(data, none), manifest, t).map(blockText)).toContain(
+      'You have no children so far.',
+    );
   });
 });

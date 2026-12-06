@@ -3,7 +3,7 @@
  * Bump SCHEMA_VERSION on any breaking change, in both places.
  */
 
-export const SCHEMA_VERSION = 7;
+export const SCHEMA_VERSION = 8;
 
 export interface SourceRef {
   id: string;
@@ -230,6 +230,38 @@ export interface SchoolingTables {
   src: { reconstruction: string[]; projection: string[]; rho: string[] };
 }
 
+/**
+ * Children ever born. A birth cohort's mean (WPP, women) is scaled by relative fertility at each
+ * level of schooling (WIC2023), and the number of children is drawn from a distribution with
+ * that mean (parity progression ratios fitted to DHS distributions of women aged 45-49).
+ */
+export interface FertilityTables {
+  /** [yearIndex] completed fertility of women born that year (births per woman). */
+  mean: number[];
+  /** [yearIndex] SD of the log-scale shock on the mean. */
+  logSd: number[];
+  /** [yearIndex] share of the cohort's births in WPP's projected years. */
+  projected: number[];
+  /** Youngest age of the profile's first group; groups are 5 years wide. */
+  minAge: number;
+  /** Last year WPP estimates (later years are projections). */
+  lastEstimate: number;
+  /** [yearIndex] share of the cohort's births by 5-year age group of mother, from minAge. */
+  profile: number[][];
+  /** Log of total fertility at each level of SCHOOL_LEVELS relative to lower secondary. */
+  logRelative: number[];
+  /** SD of the scale on logRelative (1 + gradientSd · z). */
+  gradientSd: number;
+  /** logit PPR_k = a[k] + b[k] · log(mean) + shift, k = 0..9; p0Sd: SD of a shock on PPR_0. */
+  ppr: { a: number[]; b: number[]; p0Sd: number };
+  basis: { relative: 'country' | 'region' };
+  /** Margins of the draw (mixed: WPP's intervals, assumed elsewhere). */
+  uncertainty: UncertaintyBasis;
+  /** Margins of the cohort mean alone. */
+  meanUncertainty: UncertaintyBasis;
+  src: { mean: string[]; relative: string[]; shape: string[] };
+}
+
 export interface CountryShard {
   schema: number;
   iso3: string;
@@ -251,6 +283,7 @@ export interface CountryShard {
   /** Null where the UN publishes no migrant stock for people born here. */
   migration: MigrationTables | null;
   schooling: SchoolingTables;
+  fertility: FertilityTables;
   src: { srb: string[]; q: string[] };
 }
 
@@ -333,6 +366,9 @@ export interface DrawnPerson {
   residence: Place;
   /** Schooling completed, for a drawn person who reached SCHOOLING_MIN_AGE; else null. */
   schooling: { level: SchoolLevel } | null;
+  /** Children born by the reference year (or death), for a drawn person who reached
+   * CHILDREN_MIN_AGE or had a child; else null. */
+  children: { count: number } | null;
   /** Source ids used for this draw, in the order they matter to the narrative. */
   sources: string[];
 }

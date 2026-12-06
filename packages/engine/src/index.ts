@@ -1,6 +1,6 @@
 export * from './types.ts';
 export { Stream, hash32, hashString, freshSeed } from './prng.ts';
-export { dexp, normCdf, probit, shiftLogit } from './dmath.ts';
+export { dexp, dlog, normCdf, probit, shiftLogit } from './dmath.ts';
 export { World } from './world.ts';
 export { sampleHand, surveyFor } from './hand.ts';
 export { perturbDist, pickWeighted } from './sample.ts';
@@ -37,6 +37,17 @@ export {
   shareAtLeast,
   SCHOOLING_MIN_AGE,
 } from './schooling.ts';
+export {
+  CHILDREN_MIN_AGE,
+  MALE_AGE_OFFSET,
+  cohortFertility,
+  fertilityByLevel,
+  parityProgression,
+  parityShares,
+  personPprs,
+  pprMean,
+  sampleChildren,
+} from './fertility.ts';
 export {
   contextFor,
   estimateAcross,

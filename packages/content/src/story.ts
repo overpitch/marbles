@@ -30,6 +30,8 @@ export type BlockId =
   | 'wealthContext'
   | 'schooling'
   | 'schoolingContext'
+  | 'children'
+  | 'childrenContext'
   | 'death'
   | 'alive'
   | 'lifeContext'
@@ -43,6 +45,8 @@ export interface StoryBlock {
 }
 
 const TOKEN = '\u0001';
+/** Before this age, a living person's children are counted "so far". */
+const CHILDBEARING_END = 50;
 
 export function formatFreq(f: Freq, t: Translate, bound = false): string {
   switch (f.kind) {
@@ -60,6 +64,10 @@ export function formatFreq(f: Freq, t: Translate, bound = false): string {
 /** The number's hedged display and its range sentence ('' when there is no range). */
 function displayAndRange(stat: ContextStat, t: Translate): [string, string] {
   const { p, lo, hi } = stat.estimate;
+  if (stat.kind === 'children') {
+    const [a, l, h] = [p, lo, hi].map((x) => Math.round(x * 10) / 10) as [number, number, number];
+    return [t('num.children', { n: a }), l === h ? '' : t('num.childrenRange', { lo: l, hi: h })];
+  }
   if (stat.kind === 'expectedAge') {
     const [a, l, h] = [p, lo, hi].map(Math.round) as [number, number, number];
     return [t('num.age', { age: a }), l === h ? '' : t('num.ageRange', { lo: l, hi: h })];
@@ -121,6 +129,12 @@ function numberRef(key: string, stat: ContextStat, manifest: Manifest, t: Transl
       if (stat.basis === 'region' || stat.readAtBase) {
         details.push(t('num.schoolingBasis', { basis: stat.basis, country }));
       }
+      break;
+    case 'children':
+      details.push(
+        t('num.basedOn.children', { country, birthYear, projected: stat.projected ? 'yes' : 'no' }),
+      );
+      if (stat.sex === 'male') details.push(t('num.childrenMen'));
       break;
     default:
       details.push(t('num.basedOn.byCountrySex', { sex: stat.sex, country, birthYear }));
@@ -270,6 +284,32 @@ export function renderStory(
           tense: abroadStat.year === p.referenceYear ? 'now' : 'past',
         },
         numberRef('livedAbroad', abroadStat, manifest, t),
+      ),
+    });
+  }
+
+  if (p.children) {
+    const { life } = p;
+    const tense =
+      life.status === 'dead' ? 'past' : life.ageToday < CHILDBEARING_END ? 'sofar' : 'now';
+    blocks.push({
+      id: 'children',
+      segments: [t('story.children', { count: p.children.count, tense })],
+    });
+  }
+  const kids = stats.find((s) => s.kind === 'children');
+  if (kids) {
+    blocks.push({
+      id: 'childrenContext',
+      segments: withNumber(
+        t,
+        'context.children',
+        {
+          country: kids.place.nameIn,
+          birthYear: String(kids.birthYear),
+          projected: kids.projected ? 'yes' : 'no',
+        },
+        numberRef('children', kids, manifest, t),
       ),
     });
   }

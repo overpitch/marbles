@@ -35,6 +35,7 @@ def main() -> None:
 
     sub.add_parser("migration", help="share living abroad by birth country (UN migrant stock)")
     sub.add_parser("schooling", help="schooling attained by cohort (WCDE) and persistence (GDIM)")
+    sub.add_parser("fertility", help="children ever born by cohort (WPP, WIC2023, DHS)")
     sub.add_parser("mortality", help="mortality gradients (DHS published rates, MICS, literature)")
 
     p_ing = sub.add_parser("ingest", help="read restricted microdata into harmonized parquet")
@@ -79,6 +80,11 @@ def main() -> None:
         from .migration import run as migration
 
         migration.build()
+    elif args.stage == "fertility":
+        from .fertility import run as fertility
+
+        for path in fertility.build():
+            print(path)
     elif args.stage == "schooling":
         from .schooling import run as schooling
 

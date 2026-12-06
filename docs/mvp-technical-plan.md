@@ -792,3 +792,34 @@ repository variable is not set. The local build with MICS tables is `2026.0-m7-m
 - **Not yet:** schooling's effect on adult mortality, adult wealth and children; schooling in
   the destination country for children who moved; a calibration check against DHS attainment
   by wealth quintile (§8).
+
+### M8, second part (2026-12-06): children ever born
+
+- **Cohort mean (WPP 2024, fertility by 5-year age group).** Completed fertility of each birth
+  cohort = Σ over single ages 10–54 of the age group's rate in birth year + age (medium variant;
+  projected from 2024). The same diagonal gives the age profile (shares by 5-year group).
+  Margin: assumed log-scale SD for estimated years (0.10 for cohorts aged 30 in 1950 → 0.04 by
+  1990), and for projected years WPP's 80% PI, summed along the lower and upper bounds (treats
+  a cohort's projected years as fully correlated, so wider than per-year).
+- **Schooling (WIC2023 V15, ASFR_AE_SSPs_V15.csv).** SSP2, 2020–2025: TFR by the mother's level
+  relative to lower secondary, per country (region mean for 37 small places). Held for all
+  cohorts (assumed), renormalized over the cohort's own schooling shares so the cohort mean is
+  kept; scaled in each world by 1 + 0.25 z (assumed).
+- **Shape (DHS STATcompiler, FE_CEBA_W_\*, women 45–49).** 366 surveys, 86 countries, means
+  2.4–8.8. logit PPR_k = a_k + b_k log μ for k = 0..9 (linear is enough: a quadratic term cuts
+  the residual SD by under 0.02); PPR_9 held beyond 9 (geometric tail); a common logit shift
+  matches the mean exactly. Against the surveys: RMSE 2.2 points for the share with no children
+  and for the share with two, 3.1 for 10+ (bias −1.2). World shock on PPR_0 with the residual SD
+  (0.58). Means below 2.4 are extrapolated.
+- **Engine.** `fertility.ts`: deterministic `dlog` (power-of-two scaling and an atanh series)
+  for log μ; bisection for the shift; count drawn parity by parity, each birth age from the
+  profile (men +4 years, assumed); only births before death or the reference year count.
+  Schooling is now drawn (not shown) from age 10 so children can depend on it. Stream
+  `life.children`. Shards: **schema v8** (`fertility`).
+- **Story.** "You had / have had / so far have had N children", shown from 25 or after a first
+  child, and the cohort's average ("had" / "are expected to have", one decimal, range). For men
+  a note that the averages are women's.
+- **Check:** 6,000 simulated Nigerian women born 1965 across levels average the cohort mean
+  within 4%; fixture women born 1960 alive in 2026: 6% with no children.
+- **Not yet:** fertility by household income or residence; men's own fertility; the children's
+  own lives.

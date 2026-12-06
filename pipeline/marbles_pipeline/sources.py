@@ -93,6 +93,22 @@ SOURCES: dict[str, Source] = {
             ),
         ),
         Source(
+            id="wpp2024-fertility",
+            title="World Population Prospects 2024: Fertility by 5-year age group of mother "
+            "(estimates 1950-2023, medium-variant projections 2024-2100)",
+            publisher="UN DESA Population Division",
+            edition="2024",
+            url="https://population.un.org/wpp/",
+            license="CC BY 3.0 IGO",
+            citation=WPP_CITATION,
+            files=(
+                RemoteFile(
+                    "WPP2024_Fertility_by_Age5.csv.gz",
+                    _WPP_CSV + "WPP2024_Fertility_by_Age5.csv.gz",
+                ),
+            ),
+        ),
+        Source(
             id="un-ims2024",
             title="International Migrant Stock 2024: migrants by destination, origin and sex "
             "(1990-2024)",
@@ -177,6 +193,10 @@ SOURCES: dict[str, Source] = {
                     "Recode dictionary.csv",
                     _ZENODO + "20447835/files/Recode%20dictionary.csv/content",
                 ),
+                RemoteFile(
+                    "ASFR_AE_SSPs_V15.csv",
+                    _ZENODO + "20447835/files/ASFR_AE_SSPs_V15.csv/content",
+                ),
             ),
         ),
         Source(
@@ -226,6 +246,20 @@ SOURCES: dict[str, Source] = {
             citation=(
                 "ICF. The DHS Program STATcompiler API and Spatial Data Repository. "
                 "Funded by USAID. https://api.dhsprogram.com/"
+            ),
+        ),
+        Source(
+            id="dhs-statcompiler-ceb",
+            title="The DHS Program STATcompiler: women aged 45-49 by number of children ever "
+            "born, all surveys",
+            publisher="ICF, The DHS Program",
+            edition="retrieved at fetch time (checksums in sources.lock.json)",
+            url="https://www.statcompiler.com/",
+            license="The DHS Program terms of use (free, with citation)",
+            citation=(
+                "ICF, 2026. The DHS Program STATcompiler. Funded by USAID. "
+                "http://www.statcompiler.com. Indicators FE_CEBA_W_CH0 to FE_CEBA_W_C10 and "
+                "FE_CEBA_W_MNC, women aged 45-49, all surveys."
             ),
         ),
         Source(

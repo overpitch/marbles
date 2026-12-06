@@ -1,4 +1,39 @@
 {
+  "dhs-api/children_ever_born_1.json": {
+    "url": "https://api.dhsprogram.com/rest/dhs/data?f=json&indicatorIds=FE_CEBA_W_CH0,FE_CEBA_W_CH1,FE_CEBA_W_CH2,FE_CEBA_W_CH3,FE_CEBA_W_CH4,FE_CEBA_W_CH5,FE_CEBA_W_CH6,FE_CEBA_W_CH7,FE_CEBA_W_CH8,FE_CEBA_W_CH9,FE_CEBA_W_C10,FE_CEBA_W_MNC,FE_CEBA_W_UNW&breakdown=all&characteristicCategory=age%20(5-year%20groups)&perpage=5000&page=1&returnFields=SurveyId,IndicatorId,CharacteristicCategory,CharacteristicLabel,Value,IsPreferred",
+    "sha256": "623699cb8fe2e6bd62f138d8deb4a14673d46153bb08419338a1f24455d0c9db",
+    "bytes": "800259"
+  },
+  "dhs-api/children_ever_born_2.json": {
+    "url": "https://api.dhsprogram.com/rest/dhs/data?f=json&indicatorIds=FE_CEBA_W_CH0,FE_CEBA_W_CH1,FE_CEBA_W_CH2,FE_CEBA_W_CH3,FE_CEBA_W_CH4,FE_CEBA_W_CH5,FE_CEBA_W_CH6,FE_CEBA_W_CH7,FE_CEBA_W_CH8,FE_CEBA_W_CH9,FE_CEBA_W_C10,FE_CEBA_W_MNC,FE_CEBA_W_UNW&breakdown=all&characteristicCategory=age%20(5-year%20groups)&perpage=5000&page=2&returnFields=SurveyId,IndicatorId,CharacteristicCategory,CharacteristicLabel,Value,IsPreferred",
+    "sha256": "44e1e3f2d3746ad33cabdc0f0faaf986b0d79ec58c4ae3d8d1e390e5000fa8e2",
+    "bytes": "800370"
+  },
+  "dhs-api/children_ever_born_3.json": {
+    "url": "https://api.dhsprogram.com/rest/dhs/data?f=json&indicatorIds=FE_CEBA_W_CH0,FE_CEBA_W_CH1,FE_CEBA_W_CH2,FE_CEBA_W_CH3,FE_CEBA_W_CH4,FE_CEBA_W_CH5,FE_CEBA_W_CH6,FE_CEBA_W_CH7,FE_CEBA_W_CH8,FE_CEBA_W_CH9,FE_CEBA_W_C10,FE_CEBA_W_MNC,FE_CEBA_W_UNW&breakdown=all&characteristicCategory=age%20(5-year%20groups)&perpage=5000&page=3&returnFields=SurveyId,IndicatorId,CharacteristicCategory,CharacteristicLabel,Value,IsPreferred",
+    "sha256": "5a7a926d16ad6cd0757e71a4a5e0a274fc9eac1a0a912e2fc556aab913f10061",
+    "bytes": "800196"
+  },
+  "dhs-api/children_ever_born_4.json": {
+    "url": "https://api.dhsprogram.com/rest/dhs/data?f=json&indicatorIds=FE_CEBA_W_CH0,FE_CEBA_W_CH1,FE_CEBA_W_CH2,FE_CEBA_W_CH3,FE_CEBA_W_CH4,FE_CEBA_W_CH5,FE_CEBA_W_CH6,FE_CEBA_W_CH7,FE_CEBA_W_CH8,FE_CEBA_W_CH9,FE_CEBA_W_C10,FE_CEBA_W_MNC,FE_CEBA_W_UNW&breakdown=all&characteristicCategory=age%20(5-year%20groups)&perpage=5000&page=4&returnFields=SurveyId,IndicatorId,CharacteristicCategory,CharacteristicLabel,Value,IsPreferred",
+    "sha256": "000967e59b5c8c31416c5eafb5acf94aa7a536f75a6629c7c78746f25a312d6d",
+    "bytes": "800270"
+  },
+  "dhs-api/children_ever_born_5.json": {
+    "url": "https://api.dhsprogram.com/rest/dhs/data?f=json&indicatorIds=FE_CEBA_W_CH0,FE_CEBA_W_CH1,FE_CEBA_W_CH2,FE_CEBA_W_CH3,FE_CEBA_W_CH4,FE_CEBA_W_CH5,FE_CEBA_W_CH6,FE_CEBA_W_CH7,FE_CEBA_W_CH8,FE_CEBA_W_CH9,FE_CEBA_W_C10,FE_CEBA_W_MNC,FE_CEBA_W_UNW&breakdown=all&characteristicCategory=age%20(5-year%20groups)&perpage=5000&page=5&returnFields=SurveyId,IndicatorId,CharacteristicCategory,CharacteristicLabel,Value,IsPreferred",
+    "sha256": "66251698ab4606a9b3cc57ddf5cc166918386b41e6d3c9f28bdf093e3bf23247",
+    "bytes": "800446"
+  },
+  "dhs-api/children_ever_born_6.json": {
+    "url": "https://api.dhsprogram.com/rest/dhs/data?f=json&indicatorIds=FE_CEBA_W_CH0,FE_CEBA_W_CH1,FE_CEBA_W_CH2,FE_CEBA_W_CH3,FE_CEBA_W_CH4,FE_CEBA_W_CH5,FE_CEBA_W_CH6,FE_CEBA_W_CH7,FE_CEBA_W_CH8,FE_CEBA_W_CH9,FE_CEBA_W_C10,FE_CEBA_W_MNC,FE_CEBA_W_UNW&breakdown=all&characteristicCategory=age%20(5-year%20groups)&perpage=5000&page=6&returnFields=SurveyId,IndicatorId,CharacteristicCategory,CharacteristicLabel,Value,IsPreferred",
+    "sha256": "807a5a298ac8fa94554ecc425a312bf7c25bb9a7c8b45c7db545d406179ec251",
+    "bytes": "800269"
+  },
+  "dhs-api/children_ever_born_7.json": {
+    "url": "https://api.dhsprogram.com/rest/dhs/data?f=json&indicatorIds=FE_CEBA_W_CH0,FE_CEBA_W_CH1,FE_CEBA_W_CH2,FE_CEBA_W_CH3,FE_CEBA_W_CH4,FE_CEBA_W_CH5,FE_CEBA_W_CH6,FE_CEBA_W_CH7,FE_CEBA_W_CH8,FE_CEBA_W_CH9,FE_CEBA_W_C10,FE_CEBA_W_MNC,FE_CEBA_W_UNW&breakdown=all&characteristicCategory=age%20(5-year%20groups)&perpage=5000&page=7&returnFields=SurveyId,IndicatorId,CharacteristicCategory,CharacteristicLabel,Value,IsPreferred",
+    "sha256": "78a3ab18e6c899fb54cce8d2b5e7bafb8b95ef3551b08118519362051499289b",
+    "bytes": "597518"
+  },
   "dhs-api/countries.json": {
     "url": "https://api.dhsprogram.com/rest/dhs/countries?f=json&perpage=1000&returnFields=DHS_CountryCode,ISO3_CountryCode",
     "sha256": "4d7381408eea7ee4b9322a6c04e85bcaff3f65d1d8ba47c5f020e3f9745d1108",
@@ -5649,6 +5684,11 @@
     "sha256": "086d96e874d2703e3c646c7fce35a1ce031222d681f6cffe979e84aeaf3a972e",
     "bytes": "35666250"
   },
+  "wic2023-projections/ASFR_AE_SSPs_V15.csv": {
+    "url": "https://zenodo.org/api/records/20447835/files/ASFR_AE_SSPs_V15.csv/content",
+    "sha256": "2d149d3c550c89f05c44940db80e40759b127e58bea5c9a9055ceb53cab3dc87",
+    "bytes": "18842537"
+  },
   "wic2023-projections/PROJresult_AGE_SSP2_V15.csv": {
     "url": "https://zenodo.org/api/records/20447835/files/PROJresult_AGE_SSP2_V15.csv/content",
     "sha256": "f6fd11fc69cac6c279617d790a1e18da8a9084c6beecdca701441915d48ceeb3",
@@ -5663,6 +5703,11 @@
     "url": "https://wid.world/bulk_download/wid_all_data.zip",
     "sha256": "741278c1f67a0027f024d19a46525730e562ad3f2fb4b374ecde68b19543126e",
     "bytes": "819884070"
+  },
+  "wpp2024-fertility/WPP2024_Fertility_by_Age5.csv.gz": {
+    "url": "https://population.un.org/wpp/assets/Excel%20Files/1_Indicator%20(Standard)/CSV_FILES/WPP2024_Fertility_by_Age5.csv.gz",
+    "sha256": "c0d3b5b7e992902df3be1980cfa86c440c1cd673ecec9d4826142a03aece04ec",
+    "bytes": "82864610"
   },
   "wpp2024-indicators/WPP2024_Demographic_Indicators_Medium.csv.gz": {
     "url": "https://population.un.org/wpp/assets/Excel%20Files/1_Indicator%20(Standard)/CSV_FILES/WPP2024_Demographic_Indicators_Medium.csv.gz",
