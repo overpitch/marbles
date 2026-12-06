@@ -755,4 +755,4 @@ with MICS tables is `2026.0-m6-mics`; it stays local until the MICS objectives u
 
 Published as GitHub release `data-2026.0-m7` (schema v6, 15.7 MB), built from 912d5f9 with
 `build --public`: no birth hands or MICS mortality model. Not deployed; the `DATA_BUILD`
-variable still names an earlier build. The local build with MICS tables is `2026.0-m7-mics`.
+repository variable is not set. The local build with MICS tables is `2026.0-m7-mics`.
