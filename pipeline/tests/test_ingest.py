@@ -1,0 +1,215 @@
+"""Readers run on small synthetic files written here; no real microdata is used or committed."""
+
+import zipfile
+from pathlib import Path
+
+import pandas as pd
+import polars as pl
+import pyreadstat
+import pytest
+
+from marbles_pipeline.ingest import dhs, ipums, mics
+from marbles_pipeline.ingest.schema import BIRTHS, PERSONS
+
+
+def cmc(year: int, month: int) -> int:
+    return (year - 1900) * 12 + month
+
+
+def write_dta(path: Path, data: dict[str, list[object]], labels: dict[str, dict[int, str]]) -> None:
+    pd.DataFrame(data).to_stata(path, write_index=False, value_labels=labels, version=118)
+
+
+def dhs_br(year: int, offset: int = 0) -> dict[str, list[object]]:
+    return {
+        "caseid": ["  1  1  2", "  1  1  2", "  2  4  1"],
+        "v001": [1, 1, 2],
+        "v005": [1_000_000, 1_000_000, 4_000_000],
+        "v008": [cmc(year, 3) - offset] * 3,
+        "v011": [cmc(1985, 6) - offset] * 3,
+        "v021": [1, 1, 2],
+        "v022": [7, 7, 8],
+        "v024": [1, 1, 2],
+        "v025": [1, 1, 2],
+        "v106": [2, 2, 8],
+        "v190": [5, 5, 1],
+        "v191": [123456, 123456, -98765],
+        "v701": [3, 3, 0],
+        "b3": [cmc(year - 2, 1) - offset, cmc(year - 6, 12) - offset, cmc(2001, 7) - offset],
+        "b4": [1, 2, 2],
+        "b5": [1, 0, 1],
+        "b7": [None, 14, None],
+    }
+
+
+REGIONS = {"v024": {1: "north central", 2: "south west"}}
+
+
+def test_dhs_births(tmp_path: Path) -> None:
+    write_dta(tmp_path / "NGBR7BFL.DTA", dhs_br(2018), REGIONS)
+    df = dhs.read_births(tmp_path, dhs.DhsSurvey("NG2018DHS", "NGA", (2018, 2018)))
+    assert df.schema == pl.Schema(BIRTHS)
+    assert df["child_birth_year"].to_list() == [2016, 2012, 2001]
+    assert df["child_birth_month"].to_list() == [1, 12, 7]
+    assert df["child_sex"].cast(pl.String).to_list() == ["male", "female", "female"]
+    assert df["alive"].to_list() == [True, False, True]
+    assert df["age_at_death_months"].to_list() == [None, 14, None]
+    assert df["region_label"].to_list() == ["north central", "north central", "south west"]
+    assert df["urban"].to_list() == [True, True, False]
+    assert df["mother_edu"].cast(pl.String).to_list() == ["secondary", "secondary", None]
+    assert df["partner_edu"].cast(pl.String).to_list() == ["higher", "higher", "none"]
+    assert df["mother_id"].to_list() == ["1  1  2", "1  1  2", "2  4  1"]
+    assert df["mother_birth_year"].unique().to_list() == [1985]
+    assert df["wealth_score"].to_list() == pytest.approx([1.23456, 1.23456, -0.98765])
+    assert df["weight"].mean() == pytest.approx(1.0)
+    assert df["weight"].to_list() == pytest.approx([0.5, 0.5, 2.0])
+
+
+def test_dhs_local_calendar_and_zip(tmp_path: Path) -> None:
+    # Nepal dates are recorded in Vikram Samvat: 681 months ahead of Gregorian.
+    src = tmp_path / "src"
+    src.mkdir()
+    write_dta(src / "NPBR7HFL.DTA", dhs_br(2022, offset=-681), {})
+    survey_dir = tmp_path / "NP2022DHS"
+    survey_dir.mkdir()
+    with zipfile.ZipFile(survey_dir / "NPBR7HDT.ZIP", "w") as z:
+        z.write(src / "NPBR7HFL.DTA", "NPBR7HFL.DTA")
+    df = dhs.read_births(survey_dir, dhs.DhsSurvey("NP2022DHS", "NPL", (2022, 2022)))
+    assert df["child_birth_year"].to_list() == [2020, 2016, 2001]
+    assert df["interview_year"].unique().to_list() == [2022]
+
+
+def test_dhs_unknown_calendar_is_refused(tmp_path: Path) -> None:
+    write_dta(tmp_path / "AFBR71FL.DTA", dhs_br(2015, offset=-7452), {})
+    with pytest.raises(ValueError, match="local calendar"):
+        dhs.read_births(tmp_path, dhs.DhsSurvey("AF2015DHS", "AFG", (2015, 2016)))
+
+
+def test_dhs_persons_with_parents(tmp_path: Path) -> None:
+    write_dta(
+        tmp_path / "NGPR7BFL.DTA",
+        {
+            "hhid": ["  1 1", "  1 1", "  1 1", "  2 3"],
+            "hvidx": [1, 2, 3, 1],
+            "hv001": [1, 1, 1, 2],
+            "hv005": [2_000_000] * 4,
+            "hv008": [cmc(2018, 5)] * 4,
+            "hv024": [1, 1, 1, 2],
+            "hv025": [2, 2, 2, 1],
+            "hv104": [1, 2, 2, 1],
+            "hv105": [40, 35, 8, 98],
+            "hv106": [3, 1, 1, 0],
+            "hv112": [0, 0, 2, 0],
+            "hv114": [0, 0, 1, 0],
+            "hv270": [3, 3, 3, 4],
+        },
+        {"hv024": {1: "north", 2: "south"}},
+    )
+    df = dhs.read_persons(tmp_path, dhs.DhsSurvey("NG2018DHS", "NGA"))
+    assert df.schema == pl.Schema(PERSONS)
+    child = df.filter(pl.col("person_id") == "1 1:3").row(0, named=True)
+    assert child["mother_edu"] == "primary"
+    assert child["father_edu"] == "higher"
+    assert child["birth_year"] == 2010
+    assert df["age"].to_list() == [40, 35, 8, None]
+    assert df["mother_edu"].null_count() == 3
+
+
+def write_sav(path: Path, data: dict[str, list[object]], labels: dict[str, dict[int, str]]) -> None:
+    pyreadstat.write_sav(pd.DataFrame(data), str(path), variable_value_labels=labels)
+
+
+def test_mics6_births(tmp_path: Path) -> None:
+    write_sav(
+        tmp_path / "wm.sav",
+        {
+            "HH1": [10, 11],
+            "HH2": [1, 1],
+            "LN": [2, 2],
+            "HH6": [1, 2],
+            "HH7": [3, 4],
+            "wmweight": [1.5, 0.5],
+            "stratum": [1, 2],
+            "WDOI": [cmc(2021, 9)] * 2,
+            "WDOB": [cmc(1990, 1), cmc(1995, 1)],
+            "welevel": [0, 3],
+            "windex5": [4, 1],
+            "wscore": [0.5, -1.0],
+        },
+        {
+            "welevel": {0: "Pre-primary or none", 1: "Primary", 2: "Lower secondary",
+                        3: "Upper secondary", 4: "Higher", 9: "Missing/DK"},
+            "HH7": {3: "Lagos", 4: "Kano"},
+        },
+    )  # fmt: skip
+    write_sav(
+        tmp_path / "bh.sav",
+        {
+            "HH1": [10, 10, 11],
+            "HH2": [1, 1, 1],
+            "LN": [2, 2, 2],
+            "BH3": [1, 2, 2],
+            "BH4C": [cmc(2015, 2), cmc(2019, 8), cmc(2016, 1)],
+            "BH5": [1, 2, 1],
+            "BH9C": [None, 3, None],
+        },
+        {},
+    )
+    df = mics.read_births(tmp_path, mics.MicsSurvey("NG2021MICS", "NGA", (2021, 2021)))
+    assert df.schema == pl.Schema(BIRTHS)
+    assert df.height == 3
+    rows = df.sort("child_birth_year").to_dicts()
+    assert [r["child_birth_year"] for r in rows] == [2015, 2016, 2019]
+    assert [r["mother_edu"] for r in rows] == ["none", "secondary", "none"]
+    assert [r["region_label"] for r in rows] == ["Lagos", "Kano", "Lagos"]
+    assert rows[2]["alive"] is False and rows[2]["age_at_death_months"] == 3
+
+
+def test_mics_education_labels() -> None:
+    assert mics.edu_from_label("Pre-primary or none") == "none"
+    assert mics.edu_from_label("Post-secondary / tertiary") == "higher"
+    assert mics.edu_from_label("Lower secondary") == "secondary"
+    assert mics.edu_from_label("Primary") == "primary"
+    assert mics.edu_from_label("DK/Missing") is None
+    with pytest.raises(ValueError, match="unrecognized"):
+        mics.edu_from_label("Koranic school")
+
+
+def test_ipums_persons(tmp_path: Path) -> None:
+    folder = tmp_path / "extract"
+    folder.mkdir()
+    pl.DataFrame(
+        {
+            "COUNTRY": [566, 566, 566, 76],
+            "YEAR": [2006, 2006, 2006, 2010],
+            "SAMPLE": [566200601, 566200601, 566200601, 76201001],
+            "SERIAL": [1, 1, 1, 9],
+            "PERNUM": [1, 2, 3, 1],
+            "PERWT": [10.0, 10.0, 10.0, 30.0],
+            "AGE": [45, 40, 12, 999],
+            "SEX": [1, 2, 1, 2],
+            "URBAN": [2, 2, 2, 1],
+            "GEOLEV1": [566001, 566001, 566001, 76011],
+            "EDATTAIN": [4, 2, 1, 9],
+            "BIRTHYR": [1961, 1966, 1994, 9999],
+            "CHBORN": [99, 3, 99, 98],
+            "NATIVITY": [1, 2, 1, 0],
+            "MOMLOC": [0, 0, 2, 0],
+            "POPLOC": [0, 0, 1, 0],
+        }
+    ).write_csv(folder / "ipumsi_00001.csv")
+    df = ipums.read_persons(ipums.find_extract(folder), {566: "NGA", 76: "BRA"})
+    assert df.schema == pl.Schema(PERSONS)
+    assert sorted(df["survey_id"].unique().to_list()) == ["IPUMS-566200601", "IPUMS-76201001"]
+    assert df["iso3"].to_list() == ["NGA", "NGA", "NGA", "BRA"]
+    child = df.row(2, named=True)
+    assert (child["mother_edu"], child["father_edu"]) == ("primary", "higher")
+    assert df["edu"].cast(pl.String).to_list() == ["higher", "primary", "none", None]
+    assert df["children_ever_born"].to_list() == [None, 3, None, None]
+    assert df["foreign_born"].to_list() == [False, True, False, None]
+    assert df["age"].to_list() == [45, 40, 12, None]
+    assert df["birth_year"].to_list() == [1961, 1966, 1994, None]
+    assert df["urban"].to_list() == [True, True, True, False]
+    assert df["edu_basis"].cast(pl.String).unique().to_list() == ["completed"]
+    with pytest.raises(ValueError, match="no ISO3"):
+        ipums.read_persons(ipums.find_extract(folder), {566: "NGA"})

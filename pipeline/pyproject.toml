@@ -5,7 +5,12 @@ license = "MIT"
 description = "Offline data pipeline for Marbles: builds the probability shards the web app samples from."
 requires-python = ">=3.12,<3.14"
 dependencies = [
+    "pandas>=3.1.2",
     "polars>=2.2.0",
+    "pyarrow>=26.0.1",
+    "pyproj>=3.8.0",
+    "pyreadstat>=1.3.8",
+    "shapely>=2.2.0",
 ]
 
 [project.scripts]
@@ -14,6 +19,7 @@ marbles-pipeline = "marbles_pipeline.cli:main"
 [dependency-groups]
 dev = [
     "mypy>=2.4.1",
+    "pandas-stubs>=3.1.2.261202",
     "pytest>=9.2.0",
     "ruff>=0.17.6",
 ]

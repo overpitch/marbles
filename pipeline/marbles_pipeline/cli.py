@@ -18,6 +18,21 @@ def main() -> None:
     p_build.add_argument("--countries", nargs="*", help="ISO3 subset (fixture builds)")
     p_build.add_argument("--out", help="output directory (default: data/build/<build>)")
 
+    p_geo = sub.add_parser("geo", help="admin-1 boundaries and survey-region crosswalks")
+    p_geo.add_argument("action", choices=["fetch", "build"])
+    p_geo.add_argument("--countries", nargs="*", help="ISO3 subset")
+
+    p_ing = sub.add_parser("ingest", help="read restricted microdata into harmonized parquet")
+    ing = p_ing.add_subparsers(dest="kind", required=True)
+    i_dhs = ing.add_parser("dhs", help="data/restricted/dhs/<SurveyId>/")
+    i_dhs.add_argument("surveys", nargs="*", help="SurveyIds (default: every folder)")
+    i_mics = ing.add_parser("mics", help="data/restricted/mics/<SurveyId>/ (MICS6)")
+    i_mics.add_argument("survey")
+    i_mics.add_argument("--iso3", required=True)
+    i_mics.add_argument("--fieldwork", nargs=2, type=int, required=True, metavar=("FROM", "TO"))
+    i_ipums = ing.add_parser("ipums", help="data/restricted/ipums/<extract>/ (CSV extract)")
+    i_ipums.add_argument("extract")
+
     args = parser.parse_args()
     if args.stage == "fetch":
         from .fetch import fetch_all
@@ -32,6 +47,19 @@ def main() -> None:
             countries=args.countries,
             out=args.out,
         )
+    elif args.stage == "geo":
+        from .geo import run as geo
+
+        (geo.fetch if args.action == "fetch" else geo.build)(args.countries or None)
+    elif args.stage == "ingest":
+        from .ingest import run as ingest
+
+        if args.kind == "dhs":
+            ingest.ingest_dhs(args.surveys or None)
+        elif args.kind == "mics":
+            ingest.ingest_mics(args.survey, args.iso3, tuple(args.fieldwork))
+        else:
+            ingest.ingest_ipums(args.extract)
 
 
 if __name__ == "__main__":

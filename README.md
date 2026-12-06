@@ -7,7 +7,9 @@ and see the life it carried, as far as the data can tell it. The idea comes from
 - Requirements: [docs/requirements.md](docs/requirements.md)
 - MVP technical plan: [docs/mvp-technical-plan.md](docs/mvp-technical-plan.md)
 
-**Status:** M0 (foundations), M1 (thin vertical slice) and M2 (traceability) are done.
+**Status:** M0 (foundations), M1 (thin vertical slice) and M2 (traceability) are done. M3
+(microdata ingest and geography) is built and tested; it waits on registered access to DHS, MICS
+and IPUMS data before it runs on real surveys.
 Birth-year mode draws a birth country (weighted by births), a sex (by sex ratio at birth) and a
 year-by-year survival walk on the cohort diagonal of UN WPP 2024 life tables, for births from 1950
 to 2026. Each context number in the story can be opened to show its 90% range, the data years and
@@ -51,6 +53,35 @@ Regenerate the fixture after changing the shard format:
 ```bash
 cd pipeline && uv run marbles-pipeline build --build fixture --countries IND NGA USA BRA --out ../fixtures/data/fixture
 ```
+
+### Geography (public data)
+
+```bash
+cd pipeline
+uv run marbles-pipeline geo fetch      # geoBoundaries admin-1 + DHS survey regions (~15 min)
+uv run marbles-pipeline geo build      # → data/interim/geo/{admin1,dhs_regions,dhs_crosswalk}.parquet
+```
+
+### Registered microdata (DHS, MICS, IPUMS)
+
+Put downloads under `pipeline/data/restricted/` (gitignored), one folder per survey, as
+delivered (zips are fine):
+
+| Source              | Folder                                          | Files                 |
+| ------------------- | ----------------------------------------------- | --------------------- |
+| DHS                 | `restricted/dhs/<SurveyId>/` e.g. `NG2018DHS`   | Stata recodes: BR, PR |
+| MICS6               | `restricted/mics/<SurveyId>/` e.g. `NG2021MICS` | `bh.sav`, `wm.sav`    |
+| IPUMS International | `restricted/ipums/<extract>/`                   | one CSV extract       |
+
+```bash
+uv run marbles-pipeline ingest dhs                       # every DHS folder
+uv run marbles-pipeline ingest mics NG2021MICS --iso3 NGA --fieldwork 2021 2021
+uv run marbles-pipeline ingest ipums extract-001
+```
+
+Harmonized tables go to `restricted/harmonized/` and never leave the machine. Anything derived
+from them passes the disclosure stage (at least 25 respondents behind every published number)
+before export.
 
 ## Checks
 

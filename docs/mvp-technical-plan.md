@@ -417,6 +417,10 @@ the critical path once access arrives.
   "conditional-table chain" interpretation of survey matching (§5.5).
 - **O3. GBD start year:** if the current release starts in 1990, accept modeled causes for all
   pre-1990 deaths?
+- **O4. Share-alike boundaries:** about half of geoBoundaries' countries are licensed ODbL or
+  CC BY-SA. Publishing admin-1 shapes or tables derived from them makes those files share-alike
+  too. Accept that for the geography files of the data release, or source those countries'
+  boundaries elsewhere?
 
 ---
 
@@ -484,3 +488,42 @@ Decisions and deviations:
   profile: a draw, an open number panel scanned with axe (WCAG 2.2 AA), Escape focus, input errors,
   methodology anchors, and a check that no request leaves the site. The cross-browser replay test
   stays in M9.
+
+### M3, first pass (2026-12-06): code and public geography; microdata pending
+
+No registered microdata is on this machine yet (U1–U3), so M3 was built against the documented
+file formats and tested on synthetic files. It runs on real surveys once access arrives.
+
+- **Harmonized schema** (`ingest/schema.py`): `births` (one row per child in a birth history) and
+  `persons` (household members, census persons). Codes are harmonized to small vocabularies.
+  Where sources measure differently the difference is kept as data: `edu_basis` is "attended"
+  for DHS/MICS and "completed" for IPUMS.
+- **Readers:** DHS BR and PR (Stata, from zips or unpacked), MICS6 births (SPSS), IPUMS
+  International CSV extracts. Parents' education comes from household links (DHS `hv112`/`hv114`,
+  IPUMS `MOMLOC`/`POPLOC`). Survey weights are normalized to mean 1 per survey.
+- **Local calendars:** Nepal (−681 months) and Ethiopia (+92) are converted. Any other survey
+  whose interview dates fall outside its fieldwork years (from the DHS API) is refused, rather
+  than read with wrong dates; Afghanistan 2015 is the known case to add when its files arrive.
+- **MICS education** is harmonized from value labels; an unrecognized label stops the read.
+  MICS3–5 layouts are refused until mapped.
+- **Stable admin-1 set:** geoBoundaries gbOpen ADM1 (simplified), 198 countries. The 39
+  territories it does not divide get one whole-territory unit. Ids are readable slugs
+  (`NGA-lagos`). Each unit keeps its country's license; see O4 for share-alike.
+- **Survey crosswalks:** DHS survey regions (level 1 and 2) and names come from the public DHS
+  API. Each region maps to admin-1 by **name** where it uniquely matches an overlapping unit,
+  by **nesting** where one unit holds ≥95% of it, and otherwise is **split** by area share.
+  Simplified boundaries from two sources disagree most on small units (Chandigarh came out 17%
+  Punjab by area), which is why names win. Area shares stand in for population shares in splits
+  (Nigeria's zones, Brazil's macro-regions); a population grid is a later refinement. Where a
+  survey has a finer region variable that nests (Nigeria's states), estimation should use it.
+- **Full public build:** 3,282 admin-1 units across all 237 WPP countries (1,468 under
+  share-alike licenses). 346 of 377 DHS Program surveys have usable region boundaries in the
+  API; their 3,403 level-1 regions map by name (65%), nest (15%) or split (20%). Low area
+  coverage (113 regions) is mostly islands, where the two sources draw coastlines differently.
+- **Disclosure stage** (`disclose.py`): DHS's reporting convention, at least 25 unweighted
+  respondents behind every published proportion. Groups below that take their nearest passing
+  parent's distribution (admin-1 × urban → admin-1 → country), recorded per row; groups with no
+  passing parent are suppressed. An export gate refuses tables with counts or small bases.
+- **Not yet:** MICS persons and other MICS rounds, IPUMS USA/CPS, DHS women's file (children ever
+  born), MICS region crosswalks (no public boundary API; need per-survey tables), and the
+  terms-of-use checklist for publishing derived tables (U5).

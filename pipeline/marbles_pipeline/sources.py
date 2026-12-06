@@ -74,5 +74,32 @@ SOURCES: dict[str, Source] = {
                 for span in ("1950-2023", "2024-2100")
             ),
         ),
+        Source(
+            id="geoboundaries-adm1",
+            title="geoBoundaries: first-level administrative boundaries (gbOpen ADM1)",
+            publisher="William & Mary geoLab",
+            edition="current release",
+            url="https://www.geoboundaries.org/",
+            # Each country's boundaries carry their own license, recorded per country in the
+            # admin-1 table; about half are share-alike (ODbL, CC BY-SA).
+            license="per country (see admin-1 table)",
+            citation=(
+                "Runfola, D. et al. (2020) geoBoundaries: A global database of political "
+                "administrative boundaries. PLoS ONE 15(4): e0231866."
+            ),
+        ),
+        Source(
+            id="dhs-api",
+            title="The DHS Program API and Spatial Data Repository: survey list and "
+            "subnational survey region boundaries",
+            publisher="ICF, The DHS Program",
+            edition="retrieved at fetch time (checksums in sources.lock.json)",
+            url="https://api.dhsprogram.com/",
+            license="The DHS Program terms of use (free, with citation)",
+            citation=(
+                "ICF. The DHS Program STATcompiler API and Spatial Data Repository. "
+                "Funded by USAID. https://api.dhsprogram.com/"
+            ),
+        ),
     ]
 }
