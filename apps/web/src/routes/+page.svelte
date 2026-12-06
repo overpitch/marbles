@@ -217,6 +217,12 @@
     background: transparent;
     color: inherit;
   }
+  /* A suggestion, not a value: clearly lighter than typed text and the hint below. */
+  input::placeholder {
+    color: color-mix(in srgb, var(--fg) 30%, var(--bg));
+    font-style: italic;
+    opacity: 1;
+  }
   input[aria-invalid='true'] {
     border-color: var(--error);
   }
