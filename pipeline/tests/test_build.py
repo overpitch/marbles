@@ -41,6 +41,8 @@ def test_fixture_build_is_consistent() -> None:
     assert manifest["schema"] == core["schema"] == SCHEMA_VERSION
     n_years = core["endYear"] - core["startYear"] + 1
     assert core["endYear"] == manifest["referenceYear"]
+    assert len(core["birthsLogSd"]) == n_years
+    assert core["birthsUncertainty"]["kind"] in ("assumed", "published")
     source_ids = {s["id"] for s in manifest["sources"]}
     for c in core["countries"]:
         assert len(c["births"]) == n_years
@@ -48,6 +50,8 @@ def test_fixture_build_is_consistent() -> None:
         assert set(c["src"]) <= source_ids
         shard = json.loads((FIXTURE / "country" / f"{c['iso3']}.json").read_text())
         assert len(shard["srb"]) == n_years
+        assert len(shard["qLogitSd"]) == n_years
+        assert all(sd > 0 for sd in shard["qLogitSd"])
         for sex in ("female", "male"):
             table = shard["q"][sex]
             assert len(table) == n_years
@@ -57,3 +61,12 @@ def test_fixture_build_is_consistent() -> None:
                 assert row[MAX_AGE] == Q_SCALE
     for path in manifest["shards"]:
         assert (FIXTURE / path).exists()
+
+
+def test_schedules_widen_for_early_and_projected_years() -> None:
+    from marbles_pipeline.uncertainty import BIRTHS_LOG_SD, Q_LOGIT_SD
+
+    for sched in (BIRTHS_LOG_SD, Q_LOGIT_SD):
+        assert sched.sd(1950) > sched.sd(1970) > sched.sd(1990) == sched.sd(2023)
+        assert sched.sd(2024) > sched.sd(2023)
+        assert sched.sd(1940) == sched.sd(1950)

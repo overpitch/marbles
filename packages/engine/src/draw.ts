@@ -2,8 +2,8 @@
  * Birth-year mode (MVP): draw a person born in the user's birth year and walk their life to the
  * reference year.
  *
- * M1 scope: birth country (by births), sex (by sex ratio at birth) and a year-by-year survival
- * walk on the cohort diagonal of WPP life tables. No circumstance-adjusted mortality or
+ * Current scope: birth country (by births), sex (by sex ratio at birth) and a year-by-year
+ * survival walk on the cohort diagonal of WPP life tables. No circumstance-adjusted mortality or
  * migration yet (M6, M7).
  */
 
@@ -49,17 +49,22 @@ function pickWeighted(weights: number[], stream: Stream): number {
   return weights.length - 1;
 }
 
+/** Births per country in `birthYear`, with this world's uncertainty shocks applied. */
+export function birthWeights(core: CoreShard, birthYear: number, world: World): number[] {
+  const yi = birthYear - core.startYear;
+  const sd = core.birthsLogSd[yi] ?? 0;
+  return core.countries.map(
+    (c) => (c.births[yi] ?? 0) * dexp(sd * world.shock(`births:${c.iso3}`)),
+  );
+}
+
 export function sampleBirthCountry(
   core: CoreShard,
   birthYear: number,
   world: World,
   stream: Stream,
 ): number {
-  const yi = birthYear - core.startYear;
-  const weights = core.countries.map(
-    (c) => (c.births[yi] ?? 0) * dexp(c.birthsLogSd * world.shock(`births:${c.iso3}`)),
-  );
-  return pickWeighted(weights, stream);
+  return pickWeighted(birthWeights(core, birthYear, world), stream);
 }
 
 export function sampleSex(country: CountryShard, birthYear: number, stream: Stream): Sex {
@@ -78,11 +83,13 @@ export function deathProbability(
 ): number {
   const { q } = country;
   if (age >= q.maxAge) return 1;
-  const row = q[sex][year - country.startYear];
+  const yi = year - country.startYear;
+  const row = q[sex][yi];
   const raw = row?.[age];
   if (raw === undefined) throw new Error(`${country.iso3}: no life table for ${year}, age ${age}`);
   const p = raw / q.scale;
-  return shiftLogit(p, country.qLogitSd * world.shock(`q:${country.iso3}:${sex}`));
+  const sd = country.qLogitSd[yi] ?? 0;
+  return shiftLogit(p, sd * world.shock(`q:${country.iso3}:${sex}`));
 }
 
 /** Walks survival year by year from birth to the reference year. */
@@ -114,7 +121,7 @@ export async function drawPerson(data: DataSource, opts: DrawOptions): Promise<D
     throw new UnsupportedBirthYearError(birthYear, manifest.minBirthYear, manifest.referenceYear);
   }
 
-  const world = new World(seed, manifest.replicates, opts.uncertainty ?? true);
+  const world = World.forDraw(seed, manifest.replicates, opts.uncertainty ?? true);
   const core = await data.core();
   const ci = sampleBirthCountry(core, birthYear, world, new Stream(seed, 'birth.country'));
   const entry = core.countries[ci]!;
@@ -135,7 +142,7 @@ export async function drawPerson(data: DataSource, opts: DrawOptions): Promise<D
     build: manifest.build,
     referenceYear: manifest.referenceYear,
     birthYear,
-    birth: { iso3: entry.iso3, countryName: entry.name, sex },
+    birth: { iso3: entry.iso3, countryName: entry.name, countryNameIn: entry.nameIn, sex },
     life,
     sources: [...new Set([...entry.src, ...country.src.srb, ...country.src.q])],
   };

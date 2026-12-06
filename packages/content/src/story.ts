@@ -1,37 +1,184 @@
 /**
- * Story: an ordered list of sentence blocks rendered from a drawn person.
- * Each block is one ICU message; the block list grows as the model gains attributes.
+ * Story: an ordered list of sentence blocks rendered from a drawn person and its context numbers.
+ *
+ * Blocks are made of segments: plain text, or a number reference the app renders as a tappable
+ * number with its range and source (requirements §9).
  */
 
-import type { DrawnPerson } from '@marbles/engine';
+import type { ContextStat, DrawnPerson, Manifest } from '@marbles/engine';
+import { boundLike, toFrequency, type Freq } from './frequency.ts';
 import type { Translate } from './translator.ts';
 
-export interface StoryBlock {
-  id: 'birth' | 'death' | 'alive';
-  text: string;
+export interface NumberRef {
+  key: string;
+  /** Hedged display, e.g. "about 1 in 7". */
+  display: string;
+  /** Range sentence, e.g. "Range: 1 in 9 to 1 in 6." (empty when there is no range). */
+  range: string;
+  /** Further popover lines: basis, source, data years, uncertainty note. */
+  details: string[];
+  stat: ContextStat;
 }
 
-export function renderStory(p: DrawnPerson, t: Translate): StoryBlock[] {
+export type Segment = string | NumberRef;
+
+export type BlockId = 'birth' | 'birthContext' | 'death' | 'alive' | 'lifeContext';
+
+export interface StoryBlock {
+  id: BlockId;
+  segments: Segment[];
+}
+
+const TOKEN = '\u0001';
+
+export function formatFreq(f: Freq, t: Translate, bound = false): string {
+  switch (f.kind) {
+    case 'none':
+    case 'all':
+    case 'nearlyAll':
+      return t(`freq.${f.kind}`);
+    case 'oneIn':
+      return t(bound ? 'freq.bound.oneIn' : 'freq.oneIn', { n: f.n });
+    case 'outOf':
+      return t(bound ? 'freq.bound.outOf' : 'freq.outOf', { k: f.k, of: f.of });
+  }
+}
+
+function numberRef(key: string, stat: ContextStat, manifest: Manifest, t: Translate): NumberRef {
+  const { p, lo, hi } = stat.estimate;
+  const point = toFrequency(p, lo, hi);
+  const loF = formatFreq(boundLike(point, lo), t, true);
+  const hiF = formatFreq(boundLike(point, hi), t, true);
+  const range = lo === hi || loF === hiF ? '' : t('num.range', { lo: loF, hi: hiF });
+
+  const details: string[] = [];
+  details.push(
+    stat.kind === 'birthShare'
+      ? t('num.basedOn.birthShare', { birthYear: String(stat.birthYear) })
+      : t('num.basedOn.byCountrySex', {
+          sex: stat.sex,
+          country: stat.place.nameIn,
+          birthYear: String(stat.birthYear),
+        }),
+  );
+  const [from, to] = stat.dataYears;
+  details.push(
+    t('num.dataYears', { same: from === to ? 'yes' : 'no', from: String(from), to: String(to) }),
+  );
+  const sources = manifest.sources.filter((s) => stat.sources.includes(s.id));
+  for (const s of sources) {
+    details.push(t('num.source', { title: s.title, publisher: s.publisher }));
+  }
+  const projectedFrom = Math.min(...sources.map((s) => s.projectedFrom ?? Infinity));
+  if (to >= projectedFrom)
+    details.push(t('num.projected', { projectedFrom: String(projectedFrom) }));
+  if (range) {
+    details.push(
+      t('num.rangeNote', { interval: stat.interval, replicates: stat.replicates }),
+      t(stat.uncertainty.kind === 'assumed' ? 'num.assumed' : 'num.published'),
+    );
+  } else {
+    details.push(t('num.pointOnly'));
+  }
+
+  return { key, display: formatFreq(point, t), range, details, stat };
+}
+
+/** Formats a message whose {freq} placeholder becomes a number segment. */
+function withNumber(
+  t: Translate,
+  messageKey: string,
+  values: Record<string, string | number>,
+  ref: NumberRef,
+): Segment[] {
+  const text = t(messageKey, { ...values, freq: TOKEN });
+  const [before = '', after = ''] = text.split(TOKEN);
+  return [before, ref, after].filter((s) => s !== '');
+}
+
+export function renderStory(
+  p: DrawnPerson,
+  stats: ContextStat[],
+  manifest: Manifest,
+  t: Translate,
+): StoryBlock[] {
   const blocks: StoryBlock[] = [
     {
       id: 'birth',
-      text: t('story.birth', {
-        sex: p.birth.sex,
-        country: p.birth.countryName,
-        birthYear: String(p.birthYear),
-      }),
+      segments: [
+        t('story.birth', {
+          sex: p.birth.sex,
+          country: p.birth.countryNameIn,
+          birthYear: String(p.birthYear),
+        }),
+      ],
     },
   ];
+
+  const share = stats.find((s) => s.kind === 'birthShare');
+  if (share) {
+    blocks.push({
+      id: 'birthContext',
+      segments: withNumber(
+        t,
+        'context.birthShare',
+        { birthYear: String(share.birthYear), country: share.place.nameIn },
+        numberRef('birthShare', share, manifest, t),
+      ),
+    });
+  }
+
   if (p.life.status === 'dead') {
     blocks.push({
       id: 'death',
-      text: t('story.death', { age: p.life.ageAtDeath, deathYear: String(p.life.deathYear) }),
+      segments: [t('story.death', { age: p.life.ageAtDeath, deathYear: String(p.life.deathYear) })],
     });
   } else {
     blocks.push({
       id: 'alive',
-      text: t('story.alive', { age: p.life.ageToday, referenceYear: String(p.referenceYear) }),
+      segments: [
+        t('story.alive', { age: p.life.ageToday, referenceYear: String(p.referenceYear) }),
+      ],
     });
   }
+
+  for (const s of stats) {
+    if (s.kind === 'diedBefore') {
+      blocks.push({
+        id: 'lifeContext',
+        segments: withNumber(
+          t,
+          'context.diedBefore',
+          {
+            sex: s.sex,
+            country: s.place.nameIn,
+            birthYear: String(s.birthYear),
+            birthday: s.birthday,
+          },
+          numberRef('diedBefore', s, manifest, t),
+        ),
+      });
+    } else if (s.kind === 'aliveIn') {
+      blocks.push({
+        id: 'lifeContext',
+        segments: withNumber(
+          t,
+          'context.aliveIn',
+          {
+            sex: s.sex,
+            country: s.place.nameIn,
+            birthYear: String(s.birthYear),
+            referenceYear: String(s.referenceYear),
+          },
+          numberRef('aliveIn', s, manifest, t),
+        ),
+      });
+    }
+  }
   return blocks;
+}
+
+/** Plain text of a block (numbers shown as their hedged display). */
+export function blockText(b: StoryBlock): string {
+  return b.segments.map((s) => (typeof s === 'string' ? s : s.display)).join('');
 }

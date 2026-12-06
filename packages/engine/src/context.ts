@@ -1,0 +1,145 @@
+/**
+ * Context numbers: how common a drawn person's facts were for people born then and there.
+ *
+ * Every context number is computed from the same tables the draw used (requirements §9,
+ * plan §5.7):
+ * - the **estimate** uses the central world (tables exactly as published);
+ * - the **range** is the 5th–95th percentile of the same statistic across all R replicates
+ *   ("plausible versions of the data").
+ */
+
+import { birthWeights, deathProbability } from './draw.ts';
+import type {
+  CoreShard,
+  CountryShard,
+  DataSource,
+  DrawnPerson,
+  Sex,
+  UncertaintyBasis,
+} from './types.ts';
+import { World } from './world.ts';
+
+export interface Estimate {
+  /** Central estimate (no uncertainty shocks). */
+  p: number;
+  /** 5th percentile across replicates. */
+  lo: number;
+  /** 95th percentile across replicates. */
+  hi: number;
+}
+
+interface ContextBase {
+  estimate: Estimate;
+  /** Share of replicates the range covers (0.9). */
+  interval: number;
+  replicates: number;
+  place: { iso3: string; name: string; nameIn: string };
+  birthYear: number;
+  /** Calendar years of data the statistic uses. */
+  dataYears: [number, number];
+  sources: string[];
+  uncertainty: UncertaintyBasis;
+}
+
+export type ContextStat =
+  /** Share of the world's births in `birthYear` that were in `place`. */
+  | (ContextBase & { kind: 'birthShare' })
+  /** Share of babies of `sex` born in `place` in `birthYear` who died before birthday `birthday`. */
+  | (ContextBase & { kind: 'diedBefore'; sex: Sex; birthday: number })
+  /** Share of babies of `sex` born in `place` in `birthYear` still alive in `referenceYear`. */
+  | (ContextBase & { kind: 'aliveIn'; sex: Sex; referenceYear: number; age: number });
+
+export const INTERVAL = 0.9;
+
+/** Central estimate plus a percentile range across all replicates. */
+export function estimateAcross(replicates: number, f: (world: World) => number): Estimate {
+  const values: number[] = [];
+  for (let r = 0; r < replicates; r++) values.push(f(World.forReplicate(r)));
+  values.sort((a, b) => a - b);
+  const tail = (1 - INTERVAL) / 2;
+  const lo = values[Math.floor(tail * replicates)]!;
+  const hi = values[Math.max(0, Math.ceil((1 - tail) * replicates) - 1)]!;
+  return { p: f(World.central()), lo, hi };
+}
+
+export function birthShare(core: CoreShard, iso3: string, birthYear: number, world: World): number {
+  const weights = birthWeights(core, birthYear, world);
+  const i = core.countries.findIndex((c) => c.iso3 === iso3);
+  let total = 0;
+  for (const w of weights) total += w;
+  return total > 0 ? weights[i]! / total : 0;
+}
+
+/** Probability of surviving from birth to exact age `ages`, on the cohort diagonal. */
+export function cohortSurvival(
+  country: CountryShard,
+  sex: Sex,
+  birthYear: number,
+  ages: number,
+  world: World,
+): number {
+  let s = 1;
+  for (let age = 0; age < ages; age++) {
+    s *= 1 - deathProbability(country, sex, birthYear + age, age, world);
+  }
+  return s;
+}
+
+/** The context numbers for a drawn person, in story order. */
+export async function contextFor(data: DataSource, person: DrawnPerson): Promise<ContextStat[]> {
+  const [manifest, core, country] = await Promise.all([
+    data.manifest(),
+    data.core(),
+    data.country(person.birth.iso3),
+  ]);
+  const R = manifest.replicates;
+  const Y = person.birthYear;
+  const { sex } = person.birth;
+  const coreEntry = core.countries.find((c) => c.iso3 === person.birth.iso3);
+  if (!coreEntry) throw new Error(`no core entry for ${person.birth.iso3}`);
+  const common = {
+    interval: INTERVAL,
+    replicates: R,
+    place: { iso3: country.iso3, name: country.name, nameIn: country.nameIn },
+    birthYear: Y,
+  };
+
+  const stats: ContextStat[] = [
+    {
+      ...common,
+      kind: 'birthShare',
+      estimate: estimateAcross(R, (w) => birthShare(core, country.iso3, Y, w)),
+      dataYears: [Y, Y],
+      sources: coreEntry.src,
+      uncertainty: core.birthsUncertainty,
+    },
+  ];
+
+  if (person.life.status === 'dead') {
+    const birthday = person.life.ageAtDeath + 1;
+    stats.push({
+      ...common,
+      kind: 'diedBefore',
+      sex,
+      birthday,
+      estimate: estimateAcross(R, (w) => 1 - cohortSurvival(country, sex, Y, birthday, w)),
+      dataYears: [Y, Y + birthday - 1],
+      sources: country.src.q,
+      uncertainty: country.qUncertainty,
+    });
+  } else if (person.life.ageToday > 0) {
+    const age = person.life.ageToday;
+    stats.push({
+      ...common,
+      kind: 'aliveIn',
+      sex,
+      age,
+      referenceYear: person.referenceYear,
+      estimate: estimateAcross(R, (w) => cohortSurvival(country, sex, Y, age, w)),
+      dataYears: [Y, Y + age - 1],
+      sources: country.src.q,
+      uncertainty: country.qUncertainty,
+    });
+  }
+  return stats;
+}

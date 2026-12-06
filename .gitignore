@@ -28,3 +28,7 @@ apps/web/static/data/
 .idea/
 .vscode/
 dist/
+
+# Playwright
+apps/web/test-results/
+apps/web/playwright-report/

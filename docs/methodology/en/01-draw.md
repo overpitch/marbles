@@ -1,0 +1,22 @@
+## What a draw is {#what-a-draw-is}
+
+You enter the year you were born. Marbles picks one baby born in that year, somewhere in the
+world, and follows that drawn person's life up to today. Every baby born that year has the same
+chance of being picked, so countries with more births come up more often.
+
+A drawn person is simulated, not real. The simulation is built from published population
+statistics, so across many draws, the drawn people look like the real people born that year.
+
+## How a life is simulated in this build {#simulation}
+
+This early build simulates three things:
+
+1. **Country of birth**, in proportion to the number of babies born in each country that year.
+2. **Sex at birth**, from each country's sex ratio at birth that year.
+3. **Survival**, year by year. In each year of life, the drawn person may die, with the chance
+   of dying at that age, in that country, in that calendar year. A baby born in 1962 uses the
+   1962 chance of dying in the first year of life, the 1963 chance of dying at age one, and so
+   on. This follows the life of one birth cohort through history, not today's conditions.
+
+Countries are today's countries, as defined by the UN for its population estimates. Family
+circumstances, migration and causes of death will be added in later builds.

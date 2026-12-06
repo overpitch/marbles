@@ -31,6 +31,10 @@ jobs:
           pnpm build
       - name: Privacy gate (no third-party requests)
         run: pnpm check:origins
+      - name: Install Playwright browser
+        run: pnpm --filter @marbles/web exec playwright install --with-deps chromium
+      - name: End-to-end and accessibility tests (WCAG 2.2 AA, axe)
+        run: pnpm --filter @marbles/web test:e2e
 
   pipeline:
     name: Data pipeline

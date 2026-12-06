@@ -6,9 +6,19 @@ export {
   drawPerson,
   walkLife,
   sampleBirthCountry,
+  birthWeights,
   sampleSex,
   deathProbability,
   UnsupportedBirthYearError,
   type DrawOptions,
 } from './draw.ts';
 export { httpDataSource, memoryDataSource } from './data-source.ts';
+export {
+  contextFor,
+  estimateAcross,
+  birthShare,
+  cohortSurvival,
+  INTERVAL,
+  type ContextStat,
+  type Estimate,
+} from './context.ts';

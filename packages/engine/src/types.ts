@@ -3,7 +3,7 @@
  * Bump SCHEMA_VERSION on any breaking change, in both places.
  */
 
-export const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 2;
 
 export interface SourceRef {
   id: string;
@@ -13,6 +13,16 @@ export interface SourceRef {
   url: string;
   license: string;
   citation: string;
+  /** First calendar year whose figures are projections rather than estimates, if any. */
+  projectedFrom?: number;
+}
+
+/** Where a table's uncertainty comes from. */
+export interface UncertaintyBasis {
+  /** "published": the source's own interval; "assumed": a documented default margin. */
+  kind: 'assumed' | 'published';
+  /** Methodology anchor that documents it, e.g. "assumed-wpp-v1". */
+  basis: string;
 }
 
 export interface Manifest {
@@ -29,11 +39,12 @@ export interface Manifest {
 
 export interface CoreCountry {
   iso3: string;
+  /** Short display name, e.g. "United States". */
   name: string;
+  /** Name as used after "in", e.g. "the United States". */
+  nameIn: string;
   /** Live births per calendar year, startYear..endYear. */
   births: number[];
-  /** SD of the multiplicative (log-scale) uncertainty on this country's births. */
-  birthsLogSd: number;
   src: string[];
 }
 
@@ -41,6 +52,9 @@ export interface CoreShard {
   schema: number;
   startYear: number;
   endYear: number;
+  /** SD of the multiplicative (log-scale) uncertainty on births, per year. */
+  birthsLogSd: number[];
+  birthsUncertainty: UncertaintyBasis;
   countries: CoreCountry[];
 }
 
@@ -58,13 +72,15 @@ export interface CountryShard {
   schema: number;
   iso3: string;
   name: string;
+  nameIn: string;
   startYear: number;
   endYear: number;
   /** Sex ratio at birth (males per 100 females), per year. */
   srb: number[];
   q: LifeTables;
-  /** SD of the logit-scale uncertainty shock on this country's mortality, per sex. */
-  qLogitSd: number;
+  /** SD of the logit-scale uncertainty shock on this country's mortality, per year. */
+  qLogitSd: number[];
+  qUncertainty: UncertaintyBasis;
   src: { srb: string[]; q: string[] };
 }
 
@@ -85,7 +101,7 @@ export interface DrawnPerson {
   build: string;
   referenceYear: number;
   birthYear: number;
-  birth: { iso3: string; countryName: string; sex: Sex };
+  birth: { iso3: string; countryName: string; countryNameIn: string; sex: Sex };
   life: LifeOutcome;
   /** Source ids used for this draw, in the order they matter to the narrative. */
   sources: string[];

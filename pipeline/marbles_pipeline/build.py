@@ -1,4 +1,4 @@
-"""Build the data shards the web app samples from (M1: WPP births, sex ratio, life tables)."""
+"""Build the data shards the web app samples from (WPP births, sex ratio, life tables)."""
 
 from __future__ import annotations
 
@@ -11,19 +11,18 @@ from typing import Any
 import polars as pl
 
 from .fetch import source_dir
+from .names import display_name
 from .paths import BUILD_DIR, INTERIM_DIR
 from .sources import SOURCES
+from .uncertainty import BIRTHS_LOG_SD, Q_LOGIT_SD, basis
 
-SCHEMA_VERSION = 1  # keep in step with packages/engine/src/types.ts
+SCHEMA_VERSION = 2  # keep in step with packages/engine/src/types.ts
 MIN_BIRTH_YEAR = 1950
 REPLICATES = 200
 Q_SCALE = 10_000_000  # probabilities stored as integers per 10 million
 MAX_AGE = 100  # WPP complete life tables: single ages 0..99 and an open 100+ row
 
-# Placeholder uncertainty until M2 derives it per source and fidelity tier.
-# WPP publishes no intervals for 1950-2023 estimates; these defaults are deliberately modest.
-DEFAULT_BIRTHS_LOG_SD = 0.03
-DEFAULT_Q_LOGIT_SD = 0.05
+WPP_PROJECTED_FROM = 2024  # first WPP 2024 year that is a projection, not an estimate
 
 SRC_INDICATORS = "wpp2024-indicators"
 SRC_LIFETABLES = "wpp2024-lifetables"
@@ -132,13 +131,12 @@ def build(
         years = g["year"].to_list()
         if years != list(range(start, end + 1)):
             raise ValueError(f"{iso3}: indicator years incomplete")
-        name = g["name"][0]
+        names = display_name(iso3, g["name"][0])
         core_countries.append(
             {
                 "iso3": iso3,
-                "name": name,
+                **names,
                 "births": g["births"].to_list(),
-                "birthsLogSd": DEFAULT_BIRTHS_LOG_SD,
                 "src": [SRC_INDICATORS],
             }
         )
@@ -146,7 +144,7 @@ def build(
         shard = {
             "schema": SCHEMA_VERSION,
             "iso3": iso3,
-            "name": name,
+            **names,
             "startYear": start,
             "endYear": end,
             "srb": [round(v, 2) for v in g["srb"].to_list()],
@@ -158,14 +156,22 @@ def build(
                 ),
                 "male": _q_matrix(rows.filter(pl.col("sex") == "male"), start, end, iso3, "male"),
             },
-            "qLogitSd": DEFAULT_Q_LOGIT_SD,
+            "qLogitSd": Q_LOGIT_SD.series(start, end),
+            "qUncertainty": basis(),
             "src": {"srb": [SRC_INDICATORS], "q": [SRC_LIFETABLES]},
         }
         _write_json(out_dir / "country" / f"{iso3}.json", shard)
 
     _write_json(
         out_dir / "core.json",
-        {"schema": SCHEMA_VERSION, "startYear": start, "endYear": end, "countries": core_countries},
+        {
+            "schema": SCHEMA_VERSION,
+            "startYear": start,
+            "endYear": end,
+            "birthsLogSd": BIRTHS_LOG_SD.series(start, end),
+            "birthsUncertainty": basis(),
+            "countries": core_countries,
+        },
     )
 
     shards = {}
@@ -181,7 +187,10 @@ def build(
         "referenceYear": reference_year,
         "minBirthYear": MIN_BIRTH_YEAR,
         "replicates": REPLICATES,
-        "sources": [SOURCES[s].manifest_entry() for s in (SRC_INDICATORS, SRC_LIFETABLES)],
+        "sources": [
+            {**SOURCES[s].manifest_entry(), "projectedFrom": WPP_PROJECTED_FROM}
+            for s in (SRC_INDICATORS, SRC_LIFETABLES)
+        ],
         "shards": shards,
     }
     _write_json(out_dir / "manifest.json", manifest)

@@ -447,5 +447,40 @@ Decisions and deviations made during the build:
   addition and so is bit-reproducible in every JS engine.
 - **Shard sizes (full build):** `core.json` 58 KB gzipped; country shards about 52 KB gzipped;
   the whole build is about 24 MB across 237 countries.
-- **Playwright/axe and the cross-browser replay test** are deferred to M2/M9; M1 was checked by
+- **Playwright/axe and the cross-browser replay test** were deferred to M2/M9; M1 was checked by
   hand in the browser (draw, validation, focus handling, mobile layout, no third-party requests).
+
+### M2 (2026-12-06)
+
+Done: source registry and manifest, natural-frequency formatting, uncertainty groups from the
+pipeline through to the screen, numbers that open to show their range and source, the
+methodology page, and Playwright + axe tests in CI.
+
+Decisions and deviations:
+
+- **Shard schema v2.** `core.json` gains `birthsLogSd` (one SD per year) and `birthsUncertainty`;
+  each country shard gains `qLogitSd`, `qUncertainty` and `nameIn`; sources carry
+  `projectedFrom`. v1 (m1) shards do not load in the v2 engine, so deploying needs a new data
+  release, `data-2026.0-m2`.
+- **Assumed margins depend on the period.** WPP still publishes no intervals for 1950–2023, so the
+  SDs are assumed and labelled as such (`assumed-wpp-v1`, documented in the methodology page). They
+  narrow from 1950 to 1990 and widen again for projected years (2024 on): births log-SD
+  0.10 → 0.03 → 0.04; mortality logit-SD 0.20 → 0.06 → 0.08.
+- **Context numbers show the central estimate, not the drawn replicate.** The estimate uses the
+  tables as published; the range is the 5th–95th percentile of the same statistic across all 200
+  replicates. The drawn person's own replicate only affects the draw.
+- **Rounding rule.** Candidates run coarse to fine. The first one inside the range _and_ within a
+  quarter of the range's width of the estimate is used. Without the second condition, an estimate
+  of 0.557 with range 0.50–0.61 showed as "about 60 out of 100". Below 1 in 5 the form is "1 in
+  N", falling back to "N out of 100" when no "1 in N" fits a narrow range.
+- **Inline disclosure, not a popover.** A tapped number opens a panel under its sentence (one at a
+  time, `aria-expanded`/`aria-controls`, Escape returns focus to the number). It works the same on
+  touch, keyboard and screen readers and needs no positioning code.
+- **Country names with articles** ("in the United States", "in the Philippines") come from a short
+  list in the pipeline (`names.py`), along with short names for long WPP names.
+- **Methodology is markdown** in `docs/methodology/en/`, rendered at build time (`marked`,
+  prerendered). The tone lint runs over it; "worse" was added to the banned words.
+- **Playwright + axe** run the built site against the fixture on desktop Chrome and a Pixel 7
+  profile: a draw, an open number panel scanned with axe (WCAG 2.2 AA), Escape focus, input errors,
+  methodology anchors, and a check that no request leaves the site. The cross-browser replay test
+  stays in M9.

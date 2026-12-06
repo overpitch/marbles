@@ -1,0 +1,105 @@
+import { describe, expect, it } from 'vitest';
+import { birthShare, cohortSurvival, contextFor, estimateAcross } from '../src/context.ts';
+import { drawPerson } from '../src/draw.ts';
+import type { DrawnPerson } from '../src/types.ts';
+import { World } from '../src/world.ts';
+import { core, countries, fixtureData, manifest } from './fixture.ts';
+
+const data = fixtureData();
+const nga = countries.find((c) => c.iso3 === 'NGA')!;
+
+function person(over: Partial<DrawnPerson>): DrawnPerson {
+  return {
+    seed: 1,
+    replicate: 0,
+    build: manifest.build,
+    referenceYear: manifest.referenceYear,
+    birthYear: 1962,
+    birth: { iso3: 'NGA', countryName: 'Nigeria', countryNameIn: 'Nigeria', sex: 'female' },
+    life: { status: 'dead', deathYear: 1962, ageAtDeath: 0 },
+    sources: [],
+    ...over,
+  };
+}
+
+describe('estimateAcross', () => {
+  it('brackets the central estimate with a 90% replicate range', () => {
+    const e = estimateAcross(200, (w) => cohortSurvival(nga, 'female', 1962, 30, w));
+    expect(e.lo).toBeLessThan(e.p);
+    expect(e.hi).toBeGreaterThan(e.p);
+    expect(e.hi - e.lo).toBeLessThan(0.3);
+  });
+
+  it('collapses to a point when nothing is uncertain', () => {
+    const e = estimateAcross(200, () => 0.25);
+    expect(e).toEqual({ p: 0.25, lo: 0.25, hi: 0.25 });
+  });
+});
+
+describe('statistics match the tables', () => {
+  it('central birth share equals the published births share', () => {
+    const yi = 1962 - core.startYear;
+    const total = core.countries.reduce((s, c) => s + c.births[yi]!, 0);
+    const ngaBirths = core.countries.find((c) => c.iso3 === 'NGA')!.births[yi]!;
+    expect(birthShare(core, 'NGA', 1962, World.central())).toBeCloseTo(ngaBirths / total, 12);
+  });
+
+  it('central infant mortality equals q0 for the birth year', () => {
+    const q0 = nga.q.female[1962 - nga.startYear]![0]! / nga.q.scale;
+    expect(1 - cohortSurvival(nga, 'female', 1962, 1, World.central())).toBeCloseTo(q0, 12);
+  });
+});
+
+describe('contextFor', () => {
+  it('gives birth share and infant death context for an infant death', async () => {
+    const stats = await contextFor(data, person({}));
+    expect(stats.map((s) => s.kind)).toEqual(['birthShare', 'diedBefore']);
+    const died = stats[1]!;
+    expect(died.kind === 'diedBefore' && died.birthday).toBe(1);
+    expect(died.dataYears).toEqual([1962, 1962]);
+    expect(died.uncertainty.kind).toBe('assumed');
+  });
+
+  it('gives survival context for a living person', async () => {
+    const stats = await contextFor(
+      data,
+      person({
+        birth: {
+          iso3: 'USA',
+          countryName: 'United States',
+          countryNameIn: 'the United States',
+          sex: 'male',
+        },
+        life: { status: 'alive', ageToday: 64 },
+      }),
+    );
+    const alive = stats[1]!;
+    expect(alive.kind).toBe('aliveIn');
+    expect(alive.dataYears).toEqual([1962, 2025]);
+    expect(alive.estimate.p).toBeGreaterThan(0.5);
+    expect(alive.estimate.p).toBeLessThan(0.95);
+  });
+
+  it('omits survival context for a baby born in the reference year', async () => {
+    const stats = await contextFor(
+      data,
+      person({ birthYear: manifest.referenceYear, life: { status: 'alive', ageToday: 0 } }),
+    );
+    expect(stats.map((s) => s.kind)).toEqual(['birthShare']);
+  });
+
+  it('agrees with what the simulation produces (uncertainty off)', async () => {
+    // Share of simulated US boys born 1962 alive in the reference year ≈ the context estimate.
+    let n = 0;
+    let alive = 0;
+    for (let seed = 0; n < 3000; seed++) {
+      const p = await drawPerson(data, { seed, birthYear: 1962, uncertainty: false });
+      if (p.birth.iso3 !== 'USA' || p.birth.sex !== 'male') continue;
+      n++;
+      if (p.life.status === 'alive') alive++;
+    }
+    const usa = countries.find((c) => c.iso3 === 'USA')!;
+    const s = cohortSurvival(usa, 'male', 1962, manifest.referenceYear - 1962, World.central());
+    expect(Math.abs(alive / n - s)).toBeLessThan(4 * Math.sqrt((s * (1 - s)) / n));
+  });
+});

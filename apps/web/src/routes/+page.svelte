@@ -1,6 +1,8 @@
 <script lang="ts">
   import { onMount, tick } from 'svelte';
+  import { resolve } from '$app/paths';
   import {
+    contextFor,
     drawPerson,
     freshSeed,
     UnsupportedBirthYearError,
@@ -9,6 +11,7 @@
   } from '@marbles/engine';
   import { renderStory, type StoryBlock } from '@marbles/content';
   import { getData } from '#lib/data.ts';
+  import Story from '#lib/Story.svelte';
   import { t } from '#lib/i18n.ts';
 
   let manifest = $state<Manifest | null>(null);
@@ -61,9 +64,11 @@
     busy = true;
     let drawn = false;
     try {
-      const p = await drawPerson(getData(), { seed: freshSeed(), birthYear });
+      const data = getData();
+      const p = await drawPerson(data, { seed: freshSeed(), birthYear });
+      const stats = await contextFor(data, p);
       person = p;
-      story = renderStory(p, t);
+      story = renderStory(p, stats, manifest, t);
       drawn = true;
     } catch (e) {
       if (e instanceof UnsupportedBirthYearError) {
@@ -133,9 +138,7 @@
     {:else if person}
       <article>
         <h2 tabindex="-1" bind:this={resultHeading}>{t('draw.heading')}</h2>
-        {#each story as block (block.id)}
-          <p class="story" data-block={block.id}>{block.text}</p>
-        {/each}
+        <Story blocks={story} />
         <details>
           <summary>{t('draw.sourcesHeading')}</summary>
           <ul>
@@ -150,6 +153,10 @@
       </article>
     {/if}
   </section>
+
+  <footer>
+    <a href={resolve('/methodology')}>{t('app.methodologyLink')}</a>
+  </footer>
 </main>
 
 <style>
@@ -235,9 +242,11 @@
   h2 {
     font-size: 1.25rem;
   }
-  .story {
-    font-size: 1.2rem;
-    line-height: 1.6;
+  footer {
+    margin-top: 3rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--line);
+    font-size: 0.9rem;
   }
   details {
     margin-top: 2rem;

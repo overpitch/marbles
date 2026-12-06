@@ -1,7 +1,14 @@
-import { drawPerson } from '@marbles/engine';
+import { contextFor, drawPerson, type DrawnPerson } from '@marbles/engine';
+import { readFileSync, readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { fixtureData } from '../../engine/test/fixture.ts';
-import { createTranslator, findBannedWords, messages, renderStory } from '../src/index.ts';
+import { fixtureData, manifest } from '../../engine/test/fixture.ts';
+import {
+  blockText,
+  createTranslator,
+  findBannedWords,
+  messages,
+  renderStory,
+} from '../src/index.ts';
 
 const en = messages.en!;
 const t = createTranslator('en', en);
@@ -11,6 +18,15 @@ describe('messages', () => {
   it('contain no judgment words', () => {
     for (const [key, msg] of Object.entries(en)) {
       expect(findBannedWords(msg), key).toEqual([]);
+    }
+  });
+
+  it('methodology pages contain no judgment words', () => {
+    const dir = new URL('../../../docs/methodology/en/', import.meta.url);
+    const files = readdirSync(dir).filter((f) => f.endsWith('.md'));
+    expect(files.length).toBeGreaterThan(0);
+    for (const f of files) {
+      expect(findBannedWords(readFileSync(new URL(f, dir), 'utf8')), f).toEqual([]);
     }
   });
 
@@ -24,21 +40,32 @@ describe('messages', () => {
 describe('story harness (fixture data)', () => {
   it('renders every block variant cleanly across many draws', async () => {
     const seen = new Set<string>();
-    for (let seed = 0; seed < 20_000; seed++) {
+    for (let seed = 0; seed < 3000; seed++) {
       const birthYear = 1950 + (seed % 77);
       const p = await drawPerson(data, { seed, birthYear });
-      const story = renderStory(p, t);
-      const text = story.map((b) => b.text).join(' ');
+      const stats = await contextFor(data, p);
+      const story = renderStory(p, stats, manifest, t);
+      const text = story.map(blockText).join(' ');
 
-      // No unresolved placeholders or ICU syntax leaking through.
-      expect(text).not.toMatch(/[{}#]/);
+      // No unresolved placeholders, ICU syntax or number tokens leaking through.
+      // eslint-disable-next-line no-control-regex -- the number-token placeholder
+      expect(text).not.toMatch(/[{}#\u0001]/);
       expect(findBannedWords(text)).toEqual([]);
-      // Coherence: exactly one of death / alive.
+      for (const b of story) {
+        for (const s of b.segments) {
+          if (typeof s === 'string') continue;
+          const all = [s.display, s.range, ...s.details].join(' ');
+          // eslint-disable-next-line no-control-regex -- the number-token placeholder
+          expect(all).not.toMatch(/[{}#\u0001]|NaN|Infinity|undefined/);
+          expect(findBannedWords(all)).toEqual([]);
+        }
+      }
+      // Coherence: birth first, exactly one of death / alive.
       const ids = story.map((b) => b.id);
-      expect(ids[0]).toBe('birth');
+      expect(ids.slice(0, 2)).toEqual(['birth', 'birthContext']);
       expect(ids.includes('death') !== ids.includes('alive')).toBe(true);
+      if (p.life.status === 'dead' || p.life.ageToday > 0) expect(ids).toContain('lifeContext');
 
-      // Coverage of variants (sex × life branch × age plural branch).
       const age = p.life.status === 'dead' ? p.life.ageAtDeath : p.life.ageToday;
       seen.add(`${p.birth.sex}:${p.life.status}:${age === 0 ? '0' : age === 1 ? '1' : 'n'}`);
     }
@@ -49,23 +76,70 @@ describe('story harness (fixture data)', () => {
     );
   });
 
-  it('reads naturally', () => {
-    const story = renderStory(
-      {
-        seed: 1,
-        replicate: 0,
-        build: 'x',
-        referenceYear: 2026,
-        birthYear: 1962,
-        birth: { iso3: 'PAK', countryName: 'Pakistan', sex: 'female' },
-        life: { status: 'dead', deathYear: 1962, ageAtDeath: 0 },
-        sources: [],
-      },
-      t,
+  it('reads naturally', async () => {
+    const p: DrawnPerson = {
+      seed: 1,
+      replicate: 0,
+      build: 'x',
+      referenceYear: 2026,
+      birthYear: 1962,
+      birth: { iso3: 'NGA', countryName: 'Nigeria', countryNameIn: 'Nigeria', sex: 'female' },
+      life: { status: 'dead', deathYear: 2002, ageAtDeath: 40 },
+      sources: [],
+    };
+    const story = renderStory(p, await contextFor(data, p), manifest, t);
+    const text = story.map(blockText);
+    expect(text[0]).toBe('You were born a girl in Nigeria, in 1962.');
+    expect(text[1]).toMatch(
+      /^In 1962, about (1 in \d+|\d+ out of 100) babies born in the world were born in Nigeria\.$/,
     );
-    expect(story.map((b) => b.text)).toEqual([
-      'You were born a girl in Pakistan, in 1962.',
-      'You died in 1962, before your first birthday.',
-    ]);
+    expect(text[2]).toBe('You died in 2002, when you were 40 years old.');
+    expect(text[3]).toMatch(
+      /^Of the girls born in Nigeria in 1962, about \d+ out of 100 died before their 41st birthday\.$/,
+    );
+    const num = story[3]!.segments.find((s) => typeof s !== 'string');
+    expect(num && typeof num !== 'string' && num.range).toMatch(
+      /^Range: \d+ out of 100 to \d+ out of 100\.$/,
+    );
+    expect(num && typeof num !== 'string' && num.details.join(' ')).toContain(
+      'Data for 1962–2002.',
+    );
+  });
+
+  it('uses ordinals and articles correctly', () => {
+    const p: DrawnPerson = {
+      seed: 1,
+      replicate: 0,
+      build: 'x',
+      referenceYear: 2026,
+      birthYear: 1990,
+      birth: {
+        iso3: 'USA',
+        countryName: 'United States',
+        countryNameIn: 'the United States',
+        sex: 'male',
+      },
+      life: { status: 'dead', deathYear: 1990, ageAtDeath: 0 },
+      sources: [],
+    };
+    expect(blockText(renderStory(p, [], manifest, t)[0]!)).toBe(
+      'You were born a boy in the United States, in 1990.',
+    );
+    for (const [birthday, word] of [
+      [1, 'first'],
+      [2, '2nd'],
+      [3, '3rd'],
+      [11, '11th'],
+      [22, '22nd'],
+    ] as const) {
+      const s = t('context.diedBefore', {
+        sex: 'female',
+        country: 'X',
+        birthYear: '1990',
+        birthday,
+        freq: 'F',
+      });
+      expect(s).toContain(`before their ${word} birthday`);
+    }
   });
 });

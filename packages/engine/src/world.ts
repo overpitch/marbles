@@ -12,17 +12,29 @@ import { Stream, hash32 } from './prng.ts';
 const REPLICATE_SALT = 0x5eed_0001;
 
 export class World {
-  readonly replicate: number;
   private readonly worldSeed: number;
   private readonly shocks = new Map<string, number>();
 
-  constructor(
-    drawSeed: number,
-    replicates: number,
-    private readonly enabled = true,
+  private constructor(
+    readonly replicate: number,
+    private readonly enabled: boolean,
   ) {
-    this.replicate = new Stream(drawSeed, 'replicate').int(replicates);
-    this.worldSeed = hash32(this.replicate, REPLICATE_SALT);
+    this.worldSeed = hash32(replicate, REPLICATE_SALT);
+  }
+
+  /** The world a draw lands in: replicate chosen from the draw seed. */
+  static forDraw(drawSeed: number, replicates: number, enabled = true): World {
+    return new World(new Stream(drawSeed, 'replicate').int(replicates), enabled);
+  }
+
+  /** A specific replicate, e.g. to compute a statistic's range across all of them. */
+  static forReplicate(replicate: number): World {
+    return new World(replicate, true);
+  }
+
+  /** The central world: every shock is zero, so tables are used exactly as published. */
+  static central(): World {
+    return new World(0, false);
   }
 
   /** Standard normal shock for a parameter group, e.g. "births:NGA" or "q:NGA:female". */

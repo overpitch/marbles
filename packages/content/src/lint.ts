@@ -14,6 +14,7 @@ export const BANNED_WORDS = [
   'fortunately',
   'better off',
   'worse off',
+  'worse',
   'privileged',
   'underprivileged',
   'blessed',
