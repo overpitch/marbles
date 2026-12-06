@@ -1,6 +1,6 @@
 export * from './types.ts';
 export { Stream, hash32, hashString, freshSeed } from './prng.ts';
-export { dexp, shiftLogit } from './dmath.ts';
+export { dexp, normCdf, probit, shiftLogit } from './dmath.ts';
 export { World } from './world.ts';
 export { sampleHand, surveyFor } from './hand.ts';
 export { perturbDist, pickWeighted } from './sample.ts';
@@ -28,6 +28,15 @@ export {
 } from './draw.ts';
 export { httpDataSource, memoryDataSource } from './data-source.ts';
 export { shareAbroad, destinationWeights, moveProbability } from './migration.ts';
+export {
+  cohortSchooling,
+  levelAt,
+  parentsSchooling,
+  sampleSchooling,
+  schoolingRho,
+  shareAtLeast,
+  SCHOOLING_MIN_AGE,
+} from './schooling.ts';
 export {
   contextFor,
   estimateAcross,

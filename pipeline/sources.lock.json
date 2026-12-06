@@ -4619,6 +4619,11 @@
     "sha256": "e5a1dc850bb1c7d1806449b2f6637fc4e4d73dcb441139345e492c3d8b00d316",
     "bytes": "311442"
   },
+  "gdim-2023/GDIM_2023_03.csv": {
+    "url": "https://datacatalogfiles.worldbank.org/ddh-published/0050771/3/DR0065670/GDIM_2023_03.csv",
+    "sha256": "3c7994f6f7a899f43a07225651b92a78a18d62ed9237efd1a784aedfcba5bf4f",
+    "bytes": "5675654"
+  },
   "geoboundaries-adm1/AFG.geojson": {
     "url": "https://www.geoboundaries.org/data/snapshots/1c423398df24ddf6e730b116567d2181c9782778d0459c3f3b76ca2f9f12b6bc/gbOpen/AFG/ADM1/geoBoundaries-AFG-ADM1_simplified.geojson",
     "sha256": "bcffb6a439a1ce21af573c9110e0f17c70d9026d6498d459a3897a3dba68c5e7",
@@ -5638,6 +5643,11 @@
     "url": "https://www.un.org/development/desa/pd/sites/www.un.org.development.desa.pd/files/undesa_pd_2024_ims_stock_by_sex_destination_and_origin.xlsx",
     "sha256": "0e10179d05186041a65cf5c6200943b2231701f9c1fd33cbbe21d23b8ea47316",
     "bytes": "6005287"
+  },
+  "wcde-v3/prop.rds": {
+    "url": "https://wicshiny2023.iiasa.ac.at/wcde-data/wcde-v3-batch/2/prop.rds",
+    "sha256": "02b3fcd9021d6eb94e8d154a422a5af91a716b3a47ca463c6fcd83dae9910340",
+    "bytes": "7475011"
   },
   "wid/wid_all_data.zip": {
     "url": "https://wid.world/bulk_download/wid_all_data.zip",

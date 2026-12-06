@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import shutil
 from pathlib import Path
 from typing import Any
@@ -19,13 +20,17 @@ from .paths import BUILD_DIR, INTERIM_DIR
 from .sources import SOURCES
 from .uncertainty import (
     BASIS_ASSUMED_MIGRATION_V1,
+    BASIS_SCHOOLING_V1,
     BIRTHS_LOG_SD,
     MIGRATION_LOGIT_SD,
     Q_LOGIT_SD,
+    SCHOOLING_BASE_YEAR_SD,
+    SCHOOLING_BORROWED_SD,
+    SCHOOLING_LOGIT_SD,
     basis,
 )
 
-SCHEMA_VERSION = 6  # keep in step with packages/engine/src/types.ts
+SCHEMA_VERSION = 7  # keep in step with packages/engine/src/types.ts
 MIN_BIRTH_YEAR = 1950
 REPLICATES = 200
 Q_SCALE = 10_000_000  # probabilities stored as integers per 10 million
@@ -47,6 +52,9 @@ SRC_GRADIENTS = ["dhs-statcompiler", "broadbent-2026"]
 BASIS_MORTALITY_V1 = "mortality-gradients-v1"
 MIGRATION_TABLE = INTERIM_DIR / "migration" / "migration.json"
 SRC_MIGRATION = ["un-ims2024", "un-ims2020-age", "wpp2024-population"]
+SCHOOLING_TABLE = INTERIM_DIR / "schooling" / "schooling.json"
+SRC_WCDE, SRC_GDIM = "wcde-v3", "gdim-2023"
+SRC_SCHOOLING = [SRC_WCDE, SRC_GDIM]
 
 
 def load_hands(iso3: str) -> tuple[dict[str, Any] | None, list[dict[str, str]]]:
@@ -142,6 +150,47 @@ def _migration_block(entry: dict[str, Any] | None, available: set[str], start: i
         "logitSd": MIGRATION_LOGIT_SD.series(start, end),
         "uncertainty": basis(basis_id=BASIS_ASSUMED_MIGRATION_V1),
         "src": SRC_MIGRATION,
+    }
+
+
+def load_schooling() -> dict[str, Any]:
+    if not SCHOOLING_TABLE.exists():
+        raise FileNotFoundError(f"{SCHOOLING_TABLE} is missing: run `marbles-pipeline schooling`")
+    data: dict[str, Any] = json.loads(SCHOOLING_TABLE.read_text())
+    return data
+
+
+def _schooling_block(table: dict[str, Any], iso3: str, start: int, end: int) -> dict[str, Any]:
+    """Cohort shares by level (per birth year and sex), their margin, and the parent-child
+    correlation (per birth year)."""
+    entry = table["countries"][iso3]
+    lo, hi = start - table["start"], end - table["start"] + 1
+    if lo < 0 or end > table["end"]:
+        raise ValueError(f"schooling table covers {table['start']}-{table['end']}")
+
+    def sd(year: int) -> float:
+        base = SCHOOLING_LOGIT_SD.sd(year)
+        if entry["sharesBasis"] == "region":
+            extra = SCHOOLING_BORROWED_SD
+        elif entry["sharesBasis"] == "base-year" and year + table["readOffset"] < 2020:
+            extra = SCHOOLING_BASE_YEAR_SD
+        else:
+            extra = 0.0
+        return round(math.sqrt(base * base + extra * extra), 4)
+
+    logit_sd = [sd(y) for y in range(start, end + 1)]
+    return {
+        "readOffset": table["readOffset"],
+        "firstProjected": table["firstProjected"],
+        "female": entry["female"][lo:hi],
+        "male": entry["male"][lo:hi],
+        "logitSd": logit_sd,
+        "rho": entry["rho"][lo:hi],
+        "rhoSd": entry["rhoSd"][lo:hi],
+        "basis": {"shares": entry["sharesBasis"], "rho": entry["rhoBasis"]},
+        "uncertainty": basis("mixed", BASIS_SCHOOLING_V1),
+        "sharesUncertainty": basis("assumed", BASIS_SCHOOLING_V1),
+        "src": {"shares": [SRC_WCDE], "rho": [SRC_GDIM]},
     }
 
 
@@ -283,6 +332,7 @@ def build(
     grads = {r["iso3"]: r for r in load_gradients().iter_rows(named=True)}
     joint = None if public else load_mics_joint()
     migration = load_migration()
+    schooling = load_schooling()
     if countries:
         ind = ind.filter(pl.col("iso3").is_in(countries))
         lt = lt.filter(pl.col("iso3").is_in(countries))
@@ -340,6 +390,7 @@ def build(
             "hands": hands,
             "mortality": mortality,
             "migration": _migration_block(migration.get(iso3), available, start, end),
+            "schooling": _schooling_block(schooling, iso3, start, end),
             "src": {"srb": [SRC_INDICATORS], "q": [SRC_LIFETABLES]},
         }
         hand_sources.update({c["id"]: c for c in cites})
@@ -377,6 +428,7 @@ def build(
         + [SOURCES[s].manifest_entry() for s in SRC_WEALTH if s != SRC_INDICATORS]
         + [SOURCES[s].manifest_entry() for s in SRC_GRADIENTS]
         + [SOURCES[s].manifest_entry() for s in SRC_MIGRATION]
+        + [SOURCES[s].manifest_entry() for s in SRC_SCHOOLING]
         + [hand_sources[k] for k in sorted(hand_sources)],
         "shards": shards,
     }

@@ -11,11 +11,13 @@
 import { birthWeights, deathProbability, globalPercentile } from './draw.ts';
 import { shareAbroad } from './migration.ts';
 import { expectedAgeAtDeath, mortalityProfile, quintileOf } from './mortality.ts';
+import { shareAtLeast } from './schooling.ts';
 import type {
   CoreShard,
   CountryShard,
   DataSource,
   DrawnPerson,
+  SchoolLevel,
   Sex,
   UncertaintyBasis,
   WealthBasis,
@@ -70,6 +72,20 @@ export type ContextStat =
    * that year (shown for drawn persons who moved).
    */
   | (ContextBase & { kind: 'livedAbroad'; sex: Sex; year: number })
+  /**
+   * Share of people of `sex` born in `place` in `birthYear` who completed `level` or more (for
+   * "none": who never went to school), as residents aged 30–34 in the data year.
+   */
+  | (ContextBase & {
+      kind: 'schooling';
+      sex: Sex;
+      level: SchoolLevel;
+      projected: boolean;
+      /** Where the cohort shares come from (see SchoolingTables.basis). */
+      basis: 'country' | 'region' | 'base-year';
+      /** True where the shares were read from 2020 at older ages (no reconstruction). */
+      readAtBase: boolean;
+    })
   /**
    * Share of everyone alive in the world in `birthYear` living on less than the household the
    * drawn person was born into, at its within-country `rank`.
@@ -169,6 +185,26 @@ export async function contextFor(data: DataSource, person: DrawnPerson): Promise
     sources: [...(hand.tier === 'survey' ? (country.hands?.src ?? []) : []), ...country.wealth.src],
     uncertainty: country.wealth.uncertainty,
   });
+
+  if (person.schooling) {
+    const { level } = person.schooling;
+    const readAtBase =
+      country.schooling.basis.shares === 'base-year' && Y + country.schooling.readOffset < 2020;
+    const read = readAtBase ? 2020 : Y + country.schooling.readOffset;
+    stats.push({
+      ...common,
+      kind: 'schooling',
+      sex,
+      level,
+      projected: Y >= country.schooling.firstProjected,
+      basis: country.schooling.basis.shares,
+      readAtBase,
+      estimate: estimateAcross(R, (w) => shareAtLeast(country, sex, Y, level, w)),
+      dataYears: [read, read],
+      sources: country.schooling.src.shares,
+      uncertainty: country.schooling.sharesUncertainty,
+    });
+  }
 
   if (person.life.status === 'dead') {
     const birthday = person.life.ageAtDeath + 1;

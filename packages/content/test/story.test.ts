@@ -66,15 +66,21 @@ describe('story harness (fixture data)', () => {
       expect(ids.includes('death') !== ids.includes('alive')).toBe(true);
       if (p.life.status === 'dead' || p.life.ageToday > 0) expect(ids).toContain('lifeContext');
       expect(ids.includes('lifespan')).toBe(p.life.status === 'alive');
+      const reached = p.life.status === 'dead' ? p.life.ageAtDeath : p.life.ageToday;
+      expect(ids.includes('schooling')).toBe(reached >= 25);
+      expect(ids.includes('schoolingContext')).toBe(reached >= 25);
+      if (p.schooling) seen.add(`school:${p.schooling.level}`);
 
       const age = p.life.status === 'dead' ? p.life.ageAtDeath : p.life.ageToday;
       seen.add(`${p.birth.sex}:${p.life.status}:${age === 0 ? '0' : age === 1 ? '1' : 'n'}`);
     }
-    expect([...seen].sort()).toEqual(
+    expect([...seen].filter((k) => !k.startsWith('school:')).sort()).toEqual(
       ['female', 'male'].flatMap((s) =>
         ['alive', 'dead'].flatMap((l) => ['0', '1', 'n'].map((a) => `${s}:${l}:${a}`)),
       ),
     );
+    // Every level of schooling turns up across the fixture's four countries.
+    expect([...seen].filter((k) => k.startsWith('school:')).length).toBe(6);
   }, 60_000);
 
   it('reads naturally', async () => {
@@ -95,6 +101,7 @@ describe('story harness (fixture data)', () => {
       life: { status: 'dead', deathYear: 2002, ageAtDeath: 40 },
       moves: [],
       residence: { iso3: 'NGA', name: 'Nigeria', nameIn: 'Nigeria' },
+      schooling: null,
       sources: [],
     };
     const story = renderStory(p, await contextFor(data, p), manifest, t);
@@ -141,6 +148,7 @@ describe('story harness (fixture data)', () => {
       life: { status: 'dead', deathYear: 1990, ageAtDeath: 0 },
       moves: [],
       residence: { iso3: 'USA', name: 'United States', nameIn: 'the United States' },
+      schooling: null,
       sources: [],
     };
     expect(blockText(renderStory(p, [], manifest, t)[0]!)).toBe(
@@ -191,6 +199,7 @@ describe('story harness (fixture data)', () => {
       life: { status: 'alive', ageToday: 16, expectedAgeAtDeath: 74 },
       moves: [],
       residence: { iso3: 'VNM', name: 'Viet Nam', nameIn: 'Viet Nam' },
+      schooling: null,
       sources: [],
     };
     const text = renderStory(p, [], manifest, t).map(blockText);
@@ -229,6 +238,7 @@ describe('story harness (fixture data)', () => {
       life: { status: 'alive', ageToday: 46, expectedAgeAtDeath: 82 },
       moves: [{ year: 2004, age: 24, kind: 'abroad', to: usa }],
       residence: usa,
+      schooling: null,
       sources: [],
     };
     const text = renderStory(p, [], manifest, t).map(blockText);
@@ -256,5 +266,49 @@ describe('story harness (fixture data)', () => {
     expect(renderStory(diedAbroad, [], manifest, t).map(blockText)).toContain(
       'You died in the United States in 2020, when you were 40 years old.',
     );
+  });
+
+  it('tells the schooling and how common it was', async () => {
+    const base: DrawnPerson = {
+      seed: 1,
+      replicate: 0,
+      build: 'x',
+      referenceYear: 2026,
+      birthYear: 1960,
+      birth: {
+        iso3: 'IND',
+        countryName: 'India',
+        countryNameIn: 'India',
+        sex: 'female',
+        wealth: { rank: 0.3, globalPercentile: 20, basis: 'survey' },
+        hand: { tier: 'none' },
+      },
+      life: { status: 'dead', deathYear: 2010, ageAtDeath: 50 },
+      moves: [],
+      residence: { iso3: 'IND', name: 'India', nameIn: 'India' },
+      schooling: { level: 'none' },
+      sources: [],
+    };
+    const text = renderStory(base, await contextFor(data, base), manifest, t).map(blockText);
+    expect(text).toContain('You never went to school.');
+    expect(text.find((s) => s.includes('never went to school') && s.startsWith('Of'))).toMatch(
+      /^Of the girls born in India in 1960, about \d+ out of 100 never went to school\.$/,
+    );
+    const more = { ...base, schooling: { level: 'upperSecondary' as const } };
+    const story = renderStory(more, await contextFor(data, more), manifest, t);
+    const texts = story.map(blockText);
+    expect(texts).toContain('You finished secondary school.');
+    expect(texts.find((s) => s.includes('as far in school'))).toMatch(
+      /^Of the girls born in India in 1960, about (1 in \d+|\d+ out of 100) went as far in school as you or further\.$/,
+    );
+    const ctx = story.find((b) => b.id === 'schoolingContext')!;
+    const num = ctx.segments.find((s) => typeof s !== 'string');
+    expect(num && typeof num !== 'string' && num.details.join(' ')).toContain(
+      'aged 30 to 34 living in India in 1992, as reconstructed by the Wittgenstein Centre',
+    );
+    // The share is the cohort's alone: no persistence source, and an assumed range.
+    const details = num && typeof num !== 'string' ? num.details.join(' ') : '';
+    expect(details).not.toContain('Intergenerational');
+    expect(details).toContain(t('num.assumed'));
   });
 });

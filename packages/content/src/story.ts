@@ -28,6 +28,8 @@ export type BlockId =
   | 'parents'
   | 'birthContext'
   | 'wealthContext'
+  | 'schooling'
+  | 'schoolingContext'
   | 'death'
   | 'alive'
   | 'lifeContext'
@@ -104,6 +106,21 @@ function numberRef(key: string, stat: ContextStat, manifest: Manifest, t: Transl
       break;
     case 'livedAbroad':
       details.push(t('num.basedOn.livedAbroad', { country }));
+      break;
+    case 'schooling':
+      details.push(
+        t('num.basedOn.schooling', {
+          sex: stat.sex,
+          country,
+          year: String(stat.dataYears[0]),
+          projected: stat.projected ? 'yes' : 'no',
+          readAtBase: stat.readAtBase ? 'yes' : 'no',
+          birthYear,
+        }),
+      );
+      if (stat.basis === 'region' || stat.readAtBase) {
+        details.push(t('num.schoolingBasis', { basis: stat.basis, country }));
+      }
       break;
     default:
       details.push(t('num.basedOn.byCountrySex', { sex: stat.sex, country, birthYear }));
@@ -200,6 +217,30 @@ export function renderStory(
         'context.livedOnLess',
         { birthYear: String(wealth.birthYear) },
         numberRef('livedOnLess', wealth, manifest, t),
+      ),
+    });
+  }
+
+  if (p.schooling) {
+    blocks.push({
+      id: 'schooling',
+      segments: [t('story.schooling', { level: p.schooling.level })],
+    });
+  }
+  const school = stats.find((s) => s.kind === 'schooling');
+  if (school) {
+    blocks.push({
+      id: 'schoolingContext',
+      segments: withNumber(
+        t,
+        'context.schooling',
+        {
+          sex: school.sex,
+          country: school.place.nameIn,
+          birthYear: String(school.birthYear),
+          level: school.level === 'none' ? 'none' : 'other',
+        },
+        numberRef('schooling', school, manifest, t),
       ),
     });
   }

@@ -95,12 +95,15 @@ test('the methodology page explains uncertainty and lists sources', async ({ pag
     'mortality-gradients-v1',
     'migration',
     'assumed-migration-v1',
+    'schooling',
+    'schooling-parents',
+    'schooling-v1',
     'sources',
     'privacy',
   ]) {
     await expect(page.locator(`#${id}`)).toBeVisible();
   }
-  await expect(page.locator('#sources + p + ul > li')).toHaveCount(11);
+  await expect(page.locator('#sources + p + ul > li')).toHaveCount(13);
   await expectAccessible(page);
   expect(offsite).toEqual([]);
 });

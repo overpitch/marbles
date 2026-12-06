@@ -3,7 +3,7 @@
  * Bump SCHEMA_VERSION on any breaking change, in both places.
  */
 
-export const SCHEMA_VERSION = 6;
+export const SCHEMA_VERSION = 7;
 
 export interface SourceRef {
   id: string;
@@ -193,6 +193,42 @@ export interface BirthHands {
   src: string[];
 }
 
+export const SCHOOL_LEVELS = [
+  'none',
+  'somePrimary',
+  'primary',
+  'lowerSecondary',
+  'upperSecondary',
+  'postSecondary',
+] as const;
+/** Highest level of schooling completed (WCDE basis), or some primary school for somePrimary. */
+export type SchoolLevel = (typeof SCHOOL_LEVELS)[number];
+
+/**
+ * Schooling a birth cohort completes, and how strongly it follows the parents'. Indexed by birth
+ * year (yearIndex = birthYear − startYear).
+ */
+export interface SchoolingTables {
+  /** Shares are those of residents aged 30–34 in birth year + readOffset. */
+  readOffset: number;
+  /** First birth year whose shares come from projected years. */
+  firstProjected: number;
+  /** [yearIndex] over SCHOOL_LEVELS. */
+  female: number[][];
+  male: number[][];
+  /** [yearIndex] SD of the logit-scale shock on the cumulative shares. */
+  logitSd: number[];
+  /** [yearIndex] correlation of parents' and child's positions (polychoric), and its SD. */
+  rho: number[];
+  rhoSd: number[];
+  basis: { shares: 'country' | 'region' | 'base-year'; rho: 'country' | 'region' | 'pooled' };
+  /** Margins of the draw: assumed for the shares, estimated for the correlation. */
+  uncertainty: UncertaintyBasis;
+  /** Margins of the cohort shares alone (assumed). */
+  sharesUncertainty: UncertaintyBasis;
+  src: { shares: string[]; rho: string[] };
+}
+
 export interface CountryShard {
   schema: number;
   iso3: string;
@@ -213,6 +249,7 @@ export interface CountryShard {
   mortality: MortalityGradients;
   /** Null where the UN publishes no migrant stock for people born here. */
   migration: MigrationTables | null;
+  schooling: SchoolingTables;
   src: { srb: string[]; q: string[] };
 }
 
@@ -293,6 +330,8 @@ export interface DrawnPerson {
   moves: Move[];
   /** Where the drawn person lives in the reference year, or lived when they died. */
   residence: Place;
+  /** Schooling completed, for a drawn person who reached SCHOOLING_MIN_AGE; else null. */
+  schooling: { level: SchoolLevel } | null;
   /** Source ids used for this draw, in the order they matter to the narrative. */
   sources: string[];
 }

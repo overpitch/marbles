@@ -756,3 +756,41 @@ with MICS tables is `2026.0-m6-mics`; it stays local until the MICS objectives u
 Published as GitHub release `data-2026.0-m7` (schema v6, 15.7 MB), built from 912d5f9 with
 `build --public`: no birth hands or MICS mortality model. Not deployed; the `DATA_BUILD`
 repository variable is not set. The local build with MICS tables is `2026.0-m7-mics`.
+
+### M8, first part (2026-12-06): schooling
+
+- **Cohort shares (WCDE v3, SSP2).** Six levels (none, some primary, primary, lower secondary,
+  upper secondary, post-secondary), by country and sex, for each birth year read at ages 30–34
+  in birth year + 32, interpolated between the 5-yearly tables (1950–2015 reconstruction, 2020
+  base, projections after; births from 1989 read projected years). Read in Python with `rdata`
+  from the IIASA server's batch file (the GitHub mirror lacks the reconstruction). 15 countries
+  have no reconstruction (LBY, ERI, PNG, UZB and others): cohorts past 30 in 2020 are read from
+  2020 at their age. 37 small places take their region's mean.
+- **Persistence (GDIM 2023).** Deviation from §5.5: not a table of P(own | parents), but one
+  polychoric correlation per country and decade cohort (1940s–1980s), fitted to GDIM's 5 × 5
+  higher-parent × child tables (all children). Rank measures (MU050 with random tie-breaking)
+  shrink toward zero where most parents had no schooling (Ethiopia 1950s: 0.03 by rank, 0.46
+  polychoric). Typical value about 0.5. Interpolated between decade midpoints, held after the
+  1980s with a growing margin; region or pooled means for the 84 places without GDIM.
+- **Engine.** Gaussian copula: the parents' position is the higher parent's level among the
+  cohort's parents (from the perturbed hand tables, random within ties) where a survey hand
+  applies, else the household's wealth rank (assumed proxy). Deterministic Φ and Φ⁻¹
+  (`normCdf`, `probit`: erfc fit with `dexp`, bisection). Drawn only for those who reached 25;
+  stream `life.schooling`. Shards: **schema v7** (`schooling`; +3 KB gzipped for India).
+- **Story.** A sentence for the level, and a context number: the share of the birth cohort
+  (same sex) who went as far or further (or, for none, who never went to school), with an
+  assumed range and the WCDE source.
+- **Check** (20,000 simulated women or men per row, uniform household ranks): shares by level
+  match WCDE within sampling error (India women 1960: 59.7% none vs 59.9%). Share finishing
+  upper secondary or more, poorest to richest fifth: India men 1990 15% → 86%; Nigeria women
+  1975 9% → 49%; US men 1960 67% → 99%; China women 1965 7% → 35%. On the local MICS hand
+  tables (births 2010, not yet reachable), schooling rises steeply with the parents' level.
+- **Not reachable yet:** the survey hands cover births from 2003–2008, too recent to reach 25,
+  so all schooling so far follows household wealth.
+- **Terms:** the WCDE Data Explorer states no license; the same data in the IIASA SSP database
+  is under an adapted CC BY 4.0 that allows derived tables in visualization tools but not
+  substantial reproduction. Marbles ships derived cohort shares only (data-terms.md). GDIM is
+  CC BY 4.0.
+- **Not yet:** schooling's effect on adult mortality, adult wealth and children; schooling in
+  the destination country for children who moved; a calibration check against DHS attainment
+  by wealth quintile (§8).

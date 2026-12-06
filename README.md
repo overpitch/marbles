@@ -12,13 +12,16 @@ wealth scale) are done. M3 (microdata ingest and geography) runs on the MICS fil
 waits on registered access. IPUMS International refused access (it requires an institutional
 affiliation), so the plan uses public-use files and donor countries instead. M4 (birth hands)
 has a first pass for the 8 MICS countries with birth histories. M6 (mortality gradients and
-expected lifespan) and M7 (moves to other countries) have a first pass.
+expected lifespan) and M7 (moves to other countries) have a first pass, and M8 has started with
+schooling.
 Birth-year mode draws a birth country (weighted by births), a sex (by sex ratio at birth), the
 household's global income percentile in the birth year (and, where a MICS survey covers the
 birth year, the region, urban or rural, household wealth decile and parents' schooling), and a
 year-by-year survival walk on the cohort diagonal of UN WPP 2024 life tables, with death risk
 adjusted for the household and calibrated so each birth cohort still matches its life table, and
-moves to and from other countries that follow the UN's migrant stocks, for births from 1950 to 2026. People alive today get an expected age at death from the UN projections. Each context number in the story can be opened to show its 90% range, the data years and
+moves to and from other countries that follow the UN's migrant stocks, for births from 1950 to 2026.
+Those who reach 25 get the schooling they completed, from their cohort's schooling and their
+family's place in it. People alive today get an expected age at death from the UN projections. Each context number in the story can be opened to show its 90% range, the data years and
 the source, and links to the [methodology](docs/methodology/en/) page.
 
 ## Layout
@@ -48,17 +51,18 @@ pnpm dev              # dev server against the fixture data (4 countries)
 cd pipeline
 uv sync
 uv run marbles-pipeline fetch wpp2024-indicators wpp2024-lifetables pip-lineup pip-percentiles maddison-2023 wid \
-    wpp2024-population un-ims2024 un-ims2020-age
+    wpp2024-population un-ims2024 un-ims2020-age wcde-v3 gdim-2023
                                                    # ~1.6 GB into pipeline/data/raw (WPP life tables and WID ~785 MB each)
 uv run marbles-pipeline wealth                     # → data/interim/wealth/ (global percentiles, report.json; ~20 s)
 uv run marbles-pipeline hands                      # → data/interim/hands/ (needs ingested MICS; optional)
 uv run marbles-pipeline mortality                  # → data/interim/mortality/ (DHS API rates; joint model if MICS ingested)
 uv run marbles-pipeline migration                  # → data/interim/migration/ (share abroad by age, destinations)
-uv run marbles-pipeline build --build 2026.0-m7 --public   # → pipeline/data/build/2026.0-m7 (237 countries)
+uv run marbles-pipeline schooling                  # → data/interim/schooling/ (cohort shares, parent-child correlation; ~1 min)
+uv run marbles-pipeline build --build 2026.0-m8 --public   # → pipeline/data/build/2026.0-m8 (237 countries)
                                                    # --public leaves out tables from registered microdata; releases use it
 cd ..
-node tools/link-data.mjs 2026.0-m7                 # copy into apps/web/static/data/
-VITE_DATA_BUILD=2026.0-m7 pnpm dev
+node tools/link-data.mjs 2026.0-m8                 # copy into apps/web/static/data/
+VITE_DATA_BUILD=2026.0-m8 pnpm dev
 ```
 
 Regenerate the fixture after changing the shard format:

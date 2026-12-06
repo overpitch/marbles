@@ -58,6 +58,17 @@ Q_LOGIT_SD = Schedule(start=0.20, settled=0.06, projected=0.08)
 MIGRATION_LOGIT_SD = Schedule(start=0.5, settled=0.15, projected=0.2, projected_from=2025)
 BASIS_ASSUMED_MIGRATION_V1 = "assumed-migration-v1"
 
+# Share of a birth cohort at each level of schooling (WCDE), by birth country: logit-scale SD on
+# the cumulative shares, by birth year. WCDE publishes no intervals for its reconstruction;
+# births from 1989 read projected years (age 30-34 after 2020). Places without their own WCDE
+# table add SCHOOLING_BORROWED_SD (region mean) or SCHOOLING_BASE_YEAR_SD (2020 table read at
+# older ages) in quadrature.
+SCHOOLING_LOGIT_SD = Schedule(start=0.3, settled=0.12, projected=0.25, settled_year=1975,
+                              projected_from=1989)  # fmt: skip
+SCHOOLING_BORROWED_SD = 0.4
+SCHOOLING_BASE_YEAR_SD = 0.15
+BASIS_SCHOOLING_V1 = "schooling-v1"
+
 
 def basis(kind: str = "assumed", basis_id: str = BASIS_ASSUMED_WPP_V1) -> dict[str, str]:
     return {"kind": kind, "basis": basis_id}

@@ -16,8 +16,8 @@ grade.
 ## Limitations of this build {#limitations}
 
 - Only the country of birth, sex at birth, the household's place on the world's income scale,
-  survival and moves to other countries are simulated everywhere; place and parents' schooling only where a survey
-  covers the birth year (8 countries so far).
+  survival, moves to other countries and schooling are simulated everywhere; place and parents'
+  schooling only where a survey covers the birth year (8 countries so far).
 - Survival depends on the household's wealth at every age, and under 5 also on rural or urban
   home and the mother's schooling where a survey covers the birth. Not yet on the region
   within the country, or on the drawn person's own schooling and income as an adult.
@@ -26,6 +26,10 @@ grade.
   between foreign countries are not simulated, and migrants are given their destination's
   immigrant ages. Before 1990 the 1990 shares are used. Moves within a country are not
   simulated yet.
+- A drawn person's schooling follows the household's income where no survey gives the parents'
+  schooling (so far, for everyone who reached 25), and it is the schooling of the country of birth, also for those who moved abroad
+  as children. It does not yet change their chance of dying, their income as an adult or their
+  children.
 - Migrants' chance of dying follows the life tables of the country they live in; the UN's
   tables do not separate migrants from people born there.
 - A mother's place, household and schooling are those she reported at the survey interview,

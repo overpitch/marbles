@@ -4,7 +4,8 @@
  *
  * Current scope: birth country (by births), sex (by sex ratio at birth), the household's place on
  * the global wealth scale, and a year-by-year survival walk on the cohort diagonal of WPP life
- * tables, with death risk adjusted for the household (see mortality.ts). No migration yet (M7).
+ * tables, with death risk adjusted for the household (see mortality.ts), moves to other countries
+ * (see migration.ts), and the schooling completed by those who reached 25 (see schooling.ts).
  *
  * Where a household survey covers the country and birth year, the birth hand (region, urban,
  * household wealth decile, parents' schooling) comes from it, and the within-country rank is
@@ -24,6 +25,7 @@ import {
 } from './mortality.ts';
 import { Stream } from './prng.ts';
 import { pickWeighted } from './sample.ts';
+import { sampleSchooling, SCHOOLING_MIN_AGE } from './schooling.ts';
 import type {
   BirthHand,
   BirthWealth,
@@ -248,6 +250,11 @@ export async function drawPerson(data: DataSource, opts: DrawOptions): Promise<D
     profile,
     (iso3) => data.country(iso3),
   );
+  const reached = life.status === 'dead' ? life.ageAtDeath : life.ageToday;
+  const schooling =
+    reached >= SCHOOLING_MIN_AGE
+      ? { level: sampleSchooling(country, sex, birthYear, hand, wealth.rank, world, seed) }
+      : null;
 
   return {
     seed,
@@ -266,6 +273,7 @@ export async function drawPerson(data: DataSource, opts: DrawOptions): Promise<D
     life,
     moves,
     residence: placeOf(residence),
+    schooling,
     sources: [
       ...new Set([
         ...entry.src,
@@ -276,6 +284,7 @@ export async function drawPerson(data: DataSource, opts: DrawOptions): Promise<D
         ...country.mortality.src,
         ...(hand.tier === 'survey' ? (country.mortality.hand?.src ?? []) : []),
         ...(moves.length > 0 ? (country.migration?.src ?? []) : []),
+        ...(schooling ? [...country.schooling.src.shares, ...country.schooling.src.rho] : []),
       ]),
     ],
   };

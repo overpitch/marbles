@@ -130,6 +130,54 @@ SOURCES: dict[str, Source] = {
             ),
         ),
         Source(
+            id="wcde-v3",
+            title="Wittgenstein Centre Human Capital Data Explorer, version 3: educational "
+            "attainment distribution by age and sex (reconstruction 1950-2015, SSP2 medium "
+            "projection 2020-2100)",
+            publisher="Wittgenstein Centre for Demography and Global Human Capital (IIASA, "
+            "OeAW, University of Vienna)",
+            edition="3.0 (2023 update)",
+            url="https://dataexplorer.wittgensteincentre.org/wcde-v3/",
+            license="No license stated on the Data Explorer; the same projections in the IIASA "
+            "SSP database are under an adapted CC BY 4.0 that allows derived tables in "
+            "visualization tools but not reproducing a substantial part of the data",
+            citation=(
+                "K.C., S., Dhakad, M., Potancokova, M., Adhikari, S., Yildiz, D., Mamolo, M., "
+                "Sobotka, T., Zeman, K., Abel, G., Lutz, W., and Goujon, A. (2024). Updating the "
+                "Shared Socioeconomic Pathways (SSPs) Global Population and Human Capital "
+                "Projections. IIASA Working Paper WP-24-003. Wittgenstein Centre Human Capital "
+                "Data Explorer."
+            ),
+            files=(
+                RemoteFile(
+                    "prop.rds",
+                    "https://wicshiny2023.iiasa.ac.at/wcde-data/wcde-v3-batch/2/prop.rds",
+                ),
+            ),
+        ),
+        Source(
+            id="gdim-2023",
+            title="Global Database on Intergenerational Mobility (GDIM), version 3",
+            publisher="World Bank",
+            edition="2023-03",
+            url="https://datacatalog.worldbank.org/search/dataset/0050771",
+            license="CC BY 4.0",
+            citation=(
+                "GDIM. 2023. Global Database on Intergenerational Mobility. Development Research "
+                "Group, World Bank. Washington, D.C.: World Bank Group. (van der Weide, R., "
+                "Lakner, C., Mahler, D. G., Narayan, A., and Gupta, R. (2024). "
+                "Intergenerational mobility around the world: A new database. Journal of "
+                "Development Economics 166.)"
+            ),
+            files=(
+                RemoteFile(
+                    "GDIM_2023_03.csv",
+                    "https://datacatalogfiles.worldbank.org/ddh-published/0050771/3/DR0065670/"
+                    "GDIM_2023_03.csv",
+                ),
+            ),
+        ),
+        Source(
             id="geoboundaries-adm1",
             title="geoBoundaries: first-level administrative boundaries (gbOpen ADM1)",
             publisher="William & Mary geoLab",

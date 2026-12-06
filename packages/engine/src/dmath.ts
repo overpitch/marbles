@@ -55,3 +55,45 @@ export function shiftLogit(p: number, shift: number): number {
   const m = dexp(shift);
   return (p * m) / (1 - p + p * m);
 }
+
+/**
+ * Deterministic standard normal CDF, Φ(x). Uses the Chebyshev fit to erfc from Numerical
+ * Recipes (fractional error below 1.2e-7) with dexp, so it is bit-reproducible.
+ */
+export function normCdf(x: number): number {
+  const z = Math.abs(x) / Math.SQRT2;
+  const t = 1 / (1 + 0.5 * z);
+  const poly =
+    -1.26551223 +
+    t *
+      (1.00002368 +
+        t *
+          (0.37409196 +
+            t *
+              (0.09678418 +
+                t *
+                  (-0.18628806 +
+                    t *
+                      (0.27886807 +
+                        t *
+                          (-1.13520398 +
+                            t * (1.48851587 + t * (-0.82215223 + t * 0.17087277))))))));
+  const erfc = t * dexp(-z * z + poly);
+  return x >= 0 ? 1 - 0.5 * erfc : 0.5 * erfc;
+}
+
+const PROBIT_BOUND = 8.3;
+
+/** Deterministic inverse of normCdf on (0, 1), by bisection (no log needed). */
+export function probit(u: number): number {
+  if (!(u > 0)) return -PROBIT_BOUND;
+  if (!(u < 1)) return PROBIT_BOUND;
+  let lo = -PROBIT_BOUND;
+  let hi = PROBIT_BOUND;
+  for (let i = 0; i < 56; i++) {
+    const mid = 0.5 * (lo + hi);
+    if (normCdf(mid) < u) lo = mid;
+    else hi = mid;
+  }
+  return 0.5 * (lo + hi);
+}

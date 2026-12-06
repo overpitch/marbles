@@ -29,7 +29,7 @@ function person(over: Partial<DrawnPerson>): DrawnPerson {
     ...over,
   };
   const { iso3, countryName: name, countryNameIn: nameIn } = base.birth;
-  return { residence: { iso3, name, nameIn }, ...base } as DrawnPerson;
+  return { residence: { iso3, name, nameIn }, schooling: null, ...base } as DrawnPerson;
 }
 
 describe('estimateAcross', () => {

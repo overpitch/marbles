@@ -34,6 +34,7 @@ def main() -> None:
     p_w.add_argument("--reference-year", type=int, default=2026)
 
     sub.add_parser("migration", help="share living abroad by birth country (UN migrant stock)")
+    sub.add_parser("schooling", help="schooling attained by cohort (WCDE) and persistence (GDIM)")
     sub.add_parser("mortality", help="mortality gradients (DHS published rates, MICS, literature)")
 
     p_ing = sub.add_parser("ingest", help="read restricted microdata into harmonized parquet")
@@ -78,6 +79,11 @@ def main() -> None:
         from .migration import run as migration
 
         migration.build()
+    elif args.stage == "schooling":
+        from .schooling import run as schooling
+
+        for path in schooling.build():
+            print(path)
     elif args.stage == "mortality":
         from .mortality import run as mortality
 
