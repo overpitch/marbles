@@ -52,7 +52,8 @@ uv run marbles-pipeline fetch wpp2024-indicators wpp2024-lifetables pip-lineup p
 uv run marbles-pipeline wealth                     # → data/interim/wealth/ (global percentiles, report.json; ~20 s)
 uv run marbles-pipeline hands                      # → data/interim/hands/ (needs ingested MICS; optional)
 uv run marbles-pipeline mortality                  # → data/interim/mortality/ (DHS API rates; joint model if MICS ingested)
-uv run marbles-pipeline build --build 2026.0-m6    # → pipeline/data/build/2026.0-m6 (237 countries)
+uv run marbles-pipeline build --build 2026.0-m6 --public   # → pipeline/data/build/2026.0-m6 (237 countries)
+                                                   # --public leaves out tables from registered microdata; releases use it
 cd ..
 node tools/link-data.mjs 2026.0-m6                 # copy into apps/web/static/data/
 VITE_DATA_BUILD=2026.0-m6 pnpm dev

@@ -205,12 +205,29 @@ def _write_json(path: Path, obj: Any) -> None:
     path.write_text(json.dumps(obj, separators=(",", ":"), ensure_ascii=False))
 
 
+RESTRICTED_SOURCES = ("mics-", "unicef-mics", "dhs-microdata", "ipums")
+
+
+def _check_public(out_dir: Path, manifest: dict[str, Any]) -> None:
+    """Refuse to finish a public build that cites or carries registered microdata."""
+    bad = [s["id"] for s in manifest["sources"] if s["id"].startswith(RESTRICTED_SOURCES)]
+    for p in sorted((out_dir / "country").glob("*.json")):
+        shard = json.loads(p.read_text())
+        if shard.get("hands") is not None or shard["mortality"].get("hand") is not None:
+            bad.append(p.name)
+    if bad:
+        raise RuntimeError(f"public build carries registered-microdata tables: {bad}")
+
+
 def build(
     build_id: str,
     reference_year: int,
     countries: list[str] | None = None,
     out: str | None = None,
+    public: bool = False,
 ) -> Path:
+    """Write a data build. ``public=True`` leaves out everything derived from registered
+    microdata (birth hands, the MICS mortality model), for builds that are released."""
     start, end = MIN_BIRTH_YEAR, reference_year
     out_dir = Path(out) if out else BUILD_DIR / build_id
     if out_dir.exists():
@@ -222,7 +239,7 @@ def build(
     proj_years = list(range(end - end % PROJ_STEP + PROJ_STEP, PROJ_LAST + 1, PROJ_STEP))
     lt_proj = load_life_tables(proj_years[0], PROJ_LAST).filter(pl.col("year").is_in(proj_years))
     grads = {r["iso3"]: r for r in load_gradients().iter_rows(named=True)}
-    joint = load_mics_joint()
+    joint = None if public else load_mics_joint()
     if countries:
         ind = ind.filter(pl.col("iso3").is_in(countries))
         lt = lt.filter(pl.col("iso3").is_in(countries))
@@ -245,7 +262,7 @@ def build(
         )
         rows = lt.filter(pl.col("iso3") == iso3)
         prows = lt_proj.filter(pl.col("iso3") == iso3)
-        hands, cites = load_hands(iso3)
+        hands, cites = (None, []) if public else load_hands(iso3)
         mortality = _mortality_block(grads[iso3], joint, hands is not None)
         if mortality["hand"] is not None:
             cites = cites + [mics_citation(s) for s in joint["surveys"]]  # type: ignore[index]
@@ -317,6 +334,8 @@ def build(
         + [hand_sources[k] for k in sorted(hand_sources)],
         "shards": shards,
     }
+    if public:
+        _check_public(out_dir, manifest)
     _write_json(out_dir / "manifest.json", manifest)
     print(f"built {build_id}: {len(core_countries)} countries → {out_dir}")
     return out_dir

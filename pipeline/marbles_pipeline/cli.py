@@ -17,6 +17,11 @@ def main() -> None:
     p_build.add_argument("--reference-year", type=int, default=2026)
     p_build.add_argument("--countries", nargs="*", help="ISO3 subset (fixture builds)")
     p_build.add_argument("--out", help="output directory (default: data/build/<build>)")
+    p_build.add_argument(
+        "--public",
+        action="store_true",
+        help="leave out tables from registered microdata (MICS, DHS, IPUMS): for releases",
+    )
 
     p_geo = sub.add_parser("geo", help="admin-1 boundaries and survey-region crosswalks")
     p_geo.add_argument("action", choices=["fetch", "build"])
@@ -54,6 +59,7 @@ def main() -> None:
             reference_year=args.reference_year,
             countries=args.countries,
             out=args.out,
+            public=args.public,
         )
     elif args.stage == "geo":
         from .geo import run as geo

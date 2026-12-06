@@ -89,3 +89,20 @@ def test_poisson_model_recovers_the_infant_gradients() -> None:
     rows = mics_model.exposure_rows(_synthetic_births(2000))
     assert rows.filter(pl.col("band") == "infant")["months"].max() <= 12
     assert rows.filter(pl.col("band") == "child")["months"].max() <= 48
+
+
+def test_public_builds_refuse_microdata_tables(tmp_path) -> None:  # type: ignore[no-untyped-def]
+    import json
+
+    from marbles_pipeline.build import _check_public
+
+    (tmp_path / "country").mkdir()
+    shard = {"hands": None, "mortality": {"hand": None}}
+    (tmp_path / "country" / "AAA.json").write_text(json.dumps(shard))
+    _check_public(tmp_path, {"sources": [{"id": "wpp2024-lifetables"}]})
+    with pytest.raises(RuntimeError, match="mics-AAA2020MICS6"):
+        _check_public(tmp_path, {"sources": [{"id": "mics-AAA2020MICS6"}]})
+    shard["mortality"] = {"hand": {"coef": []}}
+    (tmp_path / "country" / "BBB.json").write_text(json.dumps(shard))
+    with pytest.raises(RuntimeError, match="BBB.json"):
+        _check_public(tmp_path, {"sources": []})
