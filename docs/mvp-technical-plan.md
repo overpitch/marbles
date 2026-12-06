@@ -762,8 +762,9 @@ repository variable is not set. The local build with MICS tables is `2026.0-m7-m
 - **Cohort shares (WCDE v3, SSP2).** Six levels (none, some primary, primary, lower secondary,
   upper secondary, post-secondary), by country and sex, for each birth year read at ages 30–34
   in birth year + 32, interpolated between the 5-yearly tables (1950–2015 reconstruction, 2020
-  base, projections after; births from 1989 read projected years). Read in Python with `rdata`
-  from the IIASA server's batch file (the GitHub mirror lacks the reconstruction). 15 countries
+  base, projections after; births from 1989 read projected years). Read from the Centre's
+  CC BY 4.0 Zenodo records (back-projection V02, projections V15), not the Data Explorer,
+  which states no license. 15 countries
   have no reconstruction (LBY, ERI, PNG, UZB and others): cohorts past 30 in 2020 are read from
   2020 at their age. 37 small places take their region's mean.
 - **Persistence (GDIM 2023).** Deviation from §5.5: not a table of P(own | parents), but one
@@ -787,10 +788,7 @@ repository variable is not set. The local build with MICS tables is `2026.0-m7-m
   tables (births 2010, not yet reachable), schooling rises steeply with the parents' level.
 - **Not reachable yet:** the survey hands cover births from 2003–2008, too recent to reach 25,
   so all schooling so far follows household wealth.
-- **Terms:** the WCDE Data Explorer states no license; the same data in the IIASA SSP database
-  is under an adapted CC BY 4.0 that allows derived tables in visualization tools but not
-  substantial reproduction. Marbles ships derived cohort shares only (data-terms.md). GDIM is
-  CC BY 4.0.
+- **Terms:** both WIC2023 records and GDIM are CC BY 4.0 (data-terms.md).
 - **Not yet:** schooling's effect on adult mortality, adult wealth and children; schooling in
   the destination country for children who moved; a calibration check against DHS attainment
   by wealth quintile (§8).

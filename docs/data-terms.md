@@ -8,21 +8,21 @@ Marbles publishes data in two ways: the **shards** the website loads, and the sa
 
 ## Summary
 
-| Source                                     | Terms                                                                                                                                                                   | In shards and releases?                         | Status                  |
-| ------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- | ----------------------- |
-| UN WPP 2024                                | CC BY 3.0 IGO                                                                                                                                                           | Yes, with citation                              | Clear                   |
-| World Bank PIP (line-up, percentiles)      | CC BY 4.0                                                                                                                                                               | Yes, with citation                              | Clear                   |
-| World Inequality Database                  | CC BY 4.0                                                                                                                                                               | Yes, with citation                              | Clear                   |
-| Maddison Project Database 2023             | CC BY 4.0                                                                                                                                                               | Yes, with citation                              | Clear                   |
-| geoBoundaries ADM1                         | Per country; 1,468 of 3,282 units share-alike (ODbL/SA)                                                                                                                 | Not yet shipped                                 | Open question O4        |
-| DHS Program STATcompiler (published rates) | DHS Program terms of use: free, with citation                                                                                                                           | Yes, with citation                              | Clear                   |
-| Broadbent et al. 2026 (article)            | CC BY 4.0                                                                                                                                                               | One published estimate, cited                   | Clear                   |
-| UNICEF MICS (registered microdata)         | Per-survey access conditions, below                                                                                                                                     | Yes: disclosed shares only, cited per survey    | Clear, with obligations |
-| DHS Program (registered microdata)         | No redistribution of micro-level data in any tool                                                                                                                       | Disclosed shares only                           | Files not yet received  |
-| World Bank GDIM 2023                       | CC BY 4.0                                                                                                                                                               | One correlation per country and decade, cited   | Clear                   |
-| Wittgenstein Centre Data Explorer v3       | No license on the explorer; same data in the IIASA SSP database under an adapted CC BY 4.0 (derived tables in visualization tools allowed; no substantial reproduction) | Cohort shares derived from one age group, cited | Derived use; see below  |
-| IHME GBD                                   | Non-commercial, CC BY-NC style                                                                                                                                          | Not yet used                                    | To review (M8)          |
-| National statistics offices' census files  | Per office                                                                                                                                                              | Not yet used                                    | Case by case            |
+| Source                                     | Terms                                                   | In shards and releases?                       | Status                  |
+| ------------------------------------------ | ------------------------------------------------------- | --------------------------------------------- | ----------------------- |
+| UN WPP 2024                                | CC BY 3.0 IGO                                           | Yes, with citation                            | Clear                   |
+| World Bank PIP (line-up, percentiles)      | CC BY 4.0                                               | Yes, with citation                            | Clear                   |
+| World Inequality Database                  | CC BY 4.0                                               | Yes, with citation                            | Clear                   |
+| Maddison Project Database 2023             | CC BY 4.0                                               | Yes, with citation                            | Clear                   |
+| geoBoundaries ADM1                         | Per country; 1,468 of 3,282 units share-alike (ODbL/SA) | Not yet shipped                               | Open question O4        |
+| DHS Program STATcompiler (published rates) | DHS Program terms of use: free, with citation           | Yes, with citation                            | Clear                   |
+| Broadbent et al. 2026 (article)            | CC BY 4.0                                               | One published estimate, cited                 | Clear                   |
+| UNICEF MICS (registered microdata)         | Per-survey access conditions, below                     | Yes: disclosed shares only, cited per survey  | Clear, with obligations |
+| DHS Program (registered microdata)         | No redistribution of micro-level data in any tool       | Disclosed shares only                         | Files not yet received  |
+| World Bank GDIM 2023                       | CC BY 4.0                                               | One correlation per country and decade, cited | Clear                   |
+| Wittgenstein Centre WIC2023 (Zenodo)       | CC BY 4.0                                               | Yes, with citation                            | Clear                   |
+| IHME GBD                                   | Non-commercial, CC BY-NC style                          | Not yet used                                  | To review (M8)          |
+| National statistics offices' census files  | Per office                                              | Not yet used                                  | Case by case            |
 
 ## UNICEF MICS
 
@@ -79,19 +79,19 @@ within any tool/dashboard, is not permitted." Disclosed shares are not micro-lev
 full terms come with the files; review them when access arrives, before any DHS-derived table
 ships.
 
-## Wittgenstein Centre (WCDE v3)
+## Wittgenstein Centre (WIC2023)
 
-The Data Explorer gives a citation (K.C. et al. 2024) but states no license, and the Zenodo
-record of the same projections has none either. The same population and education projections
-are distributed in the IIASA SSP database under a license adapted from CC BY 4.0. It allows
-producing and sharing adapted material "for scientific research, science communication or
-policy consultancy", including online visualization tools and derived tables, but not
-reproducing a substantial portion of the data.
+Resolved 2026-12-06. The Data Explorer itself states no license, so Marbles does not read from
+it. It reads the two records the Centre's authors publish on Zenodo under **CC BY 4.0**:
 
-Marbles ships derived numbers only: for each country, sex and birth year, the shares of six
-schooling levels at ages 30 to 34, interpolated between the 5-yearly tables (one age group of
-one indicator, on one scenario). Every number built on it cites the source. If IIASA publishes
-a different license for the Data Explorer, revisit this before the next data release.
+- the back-projection 1950-2020, version 2 (doi:10.5281/zenodo.24003895), whose README states
+  the license;
+- the projections 2020-2100, version V15 (doi:10.5281/zenodo.20447835), the vintage the Data
+  Explorer serves.
+
+Every number built on them cites the record it uses, with the citation each record asks for.
+(The IIASA SSP database's adapted CC BY 4.0, which forbids reproducing a substantial part of the
+data, applies to its own 2025-rebased product, not to these records.)
 
 ## IHME GBD
 

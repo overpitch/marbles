@@ -25,7 +25,7 @@ import {
 } from './mortality.ts';
 import { Stream } from './prng.ts';
 import { pickWeighted } from './sample.ts';
-import { sampleSchooling, SCHOOLING_MIN_AGE } from './schooling.ts';
+import { sampleSchooling, SCHOOLING_MIN_AGE, schoolingSources } from './schooling.ts';
 import type {
   BirthHand,
   BirthWealth,
@@ -284,7 +284,7 @@ export async function drawPerson(data: DataSource, opts: DrawOptions): Promise<D
         ...country.mortality.src,
         ...(hand.tier === 'survey' ? (country.mortality.hand?.src ?? []) : []),
         ...(moves.length > 0 ? (country.migration?.src ?? []) : []),
-        ...(schooling ? [...country.schooling.src.shares, ...country.schooling.src.rho] : []),
+        ...(schooling ? schoolingSources(country, birthYear, true) : []),
       ]),
     ],
   };

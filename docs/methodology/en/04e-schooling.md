@@ -8,10 +8,10 @@ completed, and where the drawn person's family stood among the families of that 
 
 ### How much schooling a birth cohort completed {#schooling-sources}
 
-The Wittgenstein Centre for Demography and Global Human Capital publishes, for 200 countries,
-the share of residents at each level of schooling by sex and 5-year age group, every five years
-from 1950 (a reconstruction from censuses and surveys) to 2100 (projections, from 2020, on its
-medium scenario). Most people have finished their schooling by their early thirties, so Marbles
+The Wittgenstein Centre for Demography and Global Human Capital publishes the number of
+residents at each level of schooling by sex and 5-year age group, every five years: a
+reconstruction from censuses and surveys for 1950 to 2015 (185 countries), and projections from
+2020 to 2100 on its medium scenario (200 countries). Most people have finished their schooling by their early thirties, so Marbles
 takes a birth cohort's shares from the people aged 30 to 34 in the country 32 years after the
 birth year: for births in 1960, the people aged 30 to 34 in 1992. Births from 1989 on are read
 from projected years.

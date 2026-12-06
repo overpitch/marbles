@@ -309,6 +309,21 @@ describe('story harness (fixture data)', () => {
     // The share is the cohort's alone: no persistence source, and an assumed range.
     const details = num && typeof num !== 'string' ? num.details.join(' ') : '';
     expect(details).not.toContain('Intergenerational');
+    // Read in 1992: the reconstruction, not the projections.
+    expect(details).toContain('WIC2023 back-projection');
+    expect(details).not.toContain('Projections - 2023');
+    const young = {
+      ...more,
+      birthYear: 1995,
+      life: { ...base.life, deathYear: 2025, ageAtDeath: 30 },
+    };
+    const youngDetails = renderStory(young, await contextFor(data, young), manifest, t)
+      .find((b) => b.id === 'schoolingContext')!
+      .segments.flatMap((sg) => (typeof sg === 'string' ? [] : sg.details))
+      .join(' ');
+    // Read in 2027: the projections only.
+    expect(youngDetails).toContain('Projections - 2023');
+    expect(youngDetails).not.toContain('back-projection');
     expect(details).toContain(t('num.assumed'));
   });
 });

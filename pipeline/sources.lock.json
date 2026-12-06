@@ -5644,10 +5644,20 @@
     "sha256": "0e10179d05186041a65cf5c6200943b2231701f9c1fd33cbbe21d23b8ea47316",
     "bytes": "6005287"
   },
-  "wcde-v3/prop.rds": {
-    "url": "https://wicshiny2023.iiasa.ac.at/wcde-data/wcde-v3-batch/2/prop.rds",
-    "sha256": "02b3fcd9021d6eb94e8d154a422a5af91a716b3a47ca463c6fcd83dae9910340",
-    "bytes": "7475011"
+  "wic2023-backprojection/BPJresult_AGE_V02.csv": {
+    "url": "https://zenodo.org/api/records/24003895/files/BPJresult_AGE_V02.csv/content",
+    "sha256": "086d96e874d2703e3c646c7fce35a1ce031222d681f6cffe979e84aeaf3a972e",
+    "bytes": "35666250"
+  },
+  "wic2023-projections/PROJresult_AGE_SSP2_V15.csv": {
+    "url": "https://zenodo.org/api/records/20447835/files/PROJresult_AGE_SSP2_V15.csv/content",
+    "sha256": "f6fd11fc69cac6c279617d790a1e18da8a9084c6beecdca701441915d48ceeb3",
+    "bytes": "122623606"
+  },
+  "wic2023-projections/Recode dictionary.csv": {
+    "url": "https://zenodo.org/api/records/20447835/files/Recode%20dictionary.csv/content",
+    "sha256": "3a20a15688008e8d6c3a6aa00199ea39fa19d6ae8f2c2b4ae3646c03f0aa8ca7",
+    "bytes": "21942"
   },
   "wid/wid_all_data.zip": {
     "url": "https://wid.world/bulk_download/wid_all_data.zip",

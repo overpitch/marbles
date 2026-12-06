@@ -33,6 +33,9 @@ export const SCHOOLING_MIN_AGE = 25;
 const RHO_MIN = -0.2;
 const RHO_MAX = 0.97;
 const EDGE = 1e-12;
+/** WIC base year (projections from here) and last reconstructed year. */
+export const WIC_BASE_YEAR = 2020;
+const WIC_LAST_RECONSTRUCTED = 2015;
 
 function yearIndex(country: CountryShard, birthYear: number): number {
   const i = birthYear - country.startYear;
@@ -40,6 +43,26 @@ function yearIndex(country: CountryShard, birthYear: number): number {
     throw new Error(`${country.iso3}: no schooling table for ${birthYear}`);
   }
   return i;
+}
+
+/**
+ * Sources of a birth cohort's shares: the reconstruction for years read up to 2015, the
+ * projections from 2020 (and for countries read from 2020 at older ages), both in between; plus
+ * the parent-child source when `withRho`.
+ */
+export function schoolingSources(
+  country: CountryShard,
+  birthYear: number,
+  withRho: boolean,
+): string[] {
+  const s = country.schooling;
+  const read = birthYear + s.readOffset;
+  const fromBase = s.basis.shares === 'base-year' && read < WIC_BASE_YEAR;
+  const out = [
+    ...(read < WIC_BASE_YEAR && !fromBase ? s.src.reconstruction : []),
+    ...(read > WIC_LAST_RECONSTRUCTED || fromBase ? s.src.projection : []),
+  ];
+  return withRho ? [...out, ...s.src.rho] : out;
 }
 
 /** Shares of the birth cohort by level in this world: one logit shift on every cumulative share. */

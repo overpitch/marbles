@@ -226,7 +226,8 @@ export interface SchoolingTables {
   uncertainty: UncertaintyBasis;
   /** Margins of the cohort shares alone (assumed). */
   sharesUncertainty: UncertaintyBasis;
-  src: { shares: string[]; rho: string[] };
+  /** Sources of the shares read before 2020 (reconstruction) and from 2020 (projection). */
+  src: { reconstruction: string[]; projection: string[]; rho: string[] };
 }
 
 export interface CountryShard {

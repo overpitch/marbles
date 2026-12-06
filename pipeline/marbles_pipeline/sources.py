@@ -8,6 +8,7 @@ from __future__ import annotations
 from dataclasses import asdict, dataclass, field
 
 _WPP_CSV = "https://population.un.org/wpp/assets/Excel%20Files/1_Indicator%20(Standard)/CSV_FILES/"
+_ZENODO = "https://zenodo.org/api/records/"
 _IMS = "https://www.un.org/development/desa/pd/sites/www.un.org.development.desa.pd/files/"
 
 
@@ -130,28 +131,51 @@ SOURCES: dict[str, Source] = {
             ),
         ),
         Source(
-            id="wcde-v3",
-            title="Wittgenstein Centre Human Capital Data Explorer, version 3: educational "
-            "attainment distribution by age and sex (reconstruction 1950-2015, SSP2 medium "
-            "projection 2020-2100)",
+            id="wic2023-backprojection",
+            title="Reconstructed population by age, sex and educational attainment for 185 "
+            "countries and areas, 1950-2020 (WIC2023 back-projection), version 2",
             publisher="Wittgenstein Centre for Demography and Global Human Capital (IIASA, "
             "OeAW, University of Vienna)",
-            edition="3.0 (2023 update)",
-            url="https://dataexplorer.wittgensteincentre.org/wcde-v3/",
-            license="No license stated on the Data Explorer; the same projections in the IIASA "
-            "SSP database are under an adapted CC BY 4.0 that allows derived tables in "
-            "visualization tools but not reproducing a substantial part of the data",
+            edition="V02 (2026-11-06)",
+            url="https://doi.org/10.5281/zenodo.24003895",
+            license="CC BY 4.0",
             citation=(
-                "K.C., S., Dhakad, M., Potancokova, M., Adhikari, S., Yildiz, D., Mamolo, M., "
-                "Sobotka, T., Zeman, K., Abel, G., Lutz, W., and Goujon, A. (2024). Updating the "
-                "Shared Socioeconomic Pathways (SSPs) Global Population and Human Capital "
-                "Projections. IIASA Working Paper WP-24-003. Wittgenstein Centre Human Capital "
-                "Data Explorer."
+                "KC, S., Mamolo, M., Durowaa-Boateng, A., Potančoková, M. and Goujon, A. (2026). "
+                "Reconstructed population by age, sex and educational attainment for 185 "
+                "countries and areas, 1950-2020 (WIC2023 back-projection), version 2 [Data set]. "
+                "Zenodo. https://doi.org/10.5281/zenodo.24003895. Methods: IIASA Working Paper "
+                "WP-26-006."
             ),
             files=(
                 RemoteFile(
-                    "prop.rds",
-                    "https://wicshiny2023.iiasa.ac.at/wcde-data/wcde-v3-batch/2/prop.rds",
+                    "BPJresult_AGE_V02.csv",
+                    _ZENODO + "24003895/files/BPJresult_AGE_V02.csv/content",
+                ),
+            ),
+        ),
+        Source(
+            id="wic2023-projections",
+            title="Wittgenstein Center (WIC) Population and Human Capital Projections - 2023, "
+            "version V15: SSP2 (medium) projection by age, sex and education, 2020-2100",
+            publisher="Wittgenstein Centre for Demography and Global Human Capital (IIASA, "
+            "OeAW, University of Vienna)",
+            edition="V15 (WIC3.005)",
+            url="https://doi.org/10.5281/zenodo.20447835",
+            license="CC BY 4.0",
+            citation=(
+                "KC, S., Moradhvaj, Potančoková, M., Adhikari, S., Yildiz, D., Mamolo, M., "
+                "Sobotka, T., Zeman, K., Abel, G., Lutz, W. & Goujon, A. (2024). Wittgenstein "
+                "Center (WIC) Population and Human Capital Projections - 2023 (V15) [Data set]. "
+                "Zenodo. https://doi.org/10.5281/zenodo.14718294"
+            ),
+            files=(
+                RemoteFile(
+                    "PROJresult_AGE_SSP2_V15.csv",
+                    _ZENODO + "20447835/files/PROJresult_AGE_SSP2_V15.csv/content",
+                ),
+                RemoteFile(
+                    "Recode dictionary.csv",
+                    _ZENODO + "20447835/files/Recode%20dictionary.csv/content",
                 ),
             ),
         ),

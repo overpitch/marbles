@@ -11,7 +11,7 @@
 import { birthWeights, deathProbability, globalPercentile } from './draw.ts';
 import { shareAbroad } from './migration.ts';
 import { expectedAgeAtDeath, mortalityProfile, quintileOf } from './mortality.ts';
-import { shareAtLeast } from './schooling.ts';
+import { schoolingSources, shareAtLeast, WIC_BASE_YEAR } from './schooling.ts';
 import type {
   CoreShard,
   CountryShard,
@@ -189,8 +189,9 @@ export async function contextFor(data: DataSource, person: DrawnPerson): Promise
   if (person.schooling) {
     const { level } = person.schooling;
     const readAtBase =
-      country.schooling.basis.shares === 'base-year' && Y + country.schooling.readOffset < 2020;
-    const read = readAtBase ? 2020 : Y + country.schooling.readOffset;
+      country.schooling.basis.shares === 'base-year' &&
+      Y + country.schooling.readOffset < WIC_BASE_YEAR;
+    const read = readAtBase ? WIC_BASE_YEAR : Y + country.schooling.readOffset;
     stats.push({
       ...common,
       kind: 'schooling',
@@ -201,7 +202,7 @@ export async function contextFor(data: DataSource, person: DrawnPerson): Promise
       readAtBase,
       estimate: estimateAcross(R, (w) => shareAtLeast(country, sex, Y, level, w)),
       dataYears: [read, read],
-      sources: country.schooling.src.shares,
+      sources: schoolingSources(country, Y, false),
       uncertainty: country.schooling.sharesUncertainty,
     });
   }

@@ -51,13 +51,14 @@ pnpm dev              # dev server against the fixture data (4 countries)
 cd pipeline
 uv sync
 uv run marbles-pipeline fetch wpp2024-indicators wpp2024-lifetables pip-lineup pip-percentiles maddison-2023 wid \
-    wpp2024-population un-ims2024 un-ims2020-age wcde-v3 gdim-2023
+    wpp2024-population un-ims2024 un-ims2020-age \
+    wic2023-backprojection wic2023-projections gdim-2023
                                                    # ~1.6 GB into pipeline/data/raw (WPP life tables and WID ~785 MB each)
 uv run marbles-pipeline wealth                     # → data/interim/wealth/ (global percentiles, report.json; ~20 s)
 uv run marbles-pipeline hands                      # → data/interim/hands/ (needs ingested MICS; optional)
 uv run marbles-pipeline mortality                  # → data/interim/mortality/ (DHS API rates; joint model if MICS ingested)
 uv run marbles-pipeline migration                  # → data/interim/migration/ (share abroad by age, destinations)
-uv run marbles-pipeline schooling                  # → data/interim/schooling/ (cohort shares, parent-child correlation; ~1 min)
+uv run marbles-pipeline schooling                  # → data/interim/schooling/ (cohort shares, parent-child correlation)
 uv run marbles-pipeline build --build 2026.0-m8 --public   # → pipeline/data/build/2026.0-m8 (237 countries)
                                                    # --public leaves out tables from registered microdata; releases use it
 cd ..

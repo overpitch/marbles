@@ -53,8 +53,8 @@ BASIS_MORTALITY_V1 = "mortality-gradients-v1"
 MIGRATION_TABLE = INTERIM_DIR / "migration" / "migration.json"
 SRC_MIGRATION = ["un-ims2024", "un-ims2020-age", "wpp2024-population"]
 SCHOOLING_TABLE = INTERIM_DIR / "schooling" / "schooling.json"
-SRC_WCDE, SRC_GDIM = "wcde-v3", "gdim-2023"
-SRC_SCHOOLING = [SRC_WCDE, SRC_GDIM]
+SRC_WIC_BPJ, SRC_WIC_PROJ, SRC_GDIM = ("wic2023-backprojection", "wic2023-projections", "gdim-2023")
+SRC_SCHOOLING = [SRC_WIC_BPJ, SRC_WIC_PROJ, SRC_GDIM]
 
 
 def load_hands(iso3: str) -> tuple[dict[str, Any] | None, list[dict[str, str]]]:
@@ -190,7 +190,11 @@ def _schooling_block(table: dict[str, Any], iso3: str, start: int, end: int) -> 
         "basis": {"shares": entry["sharesBasis"], "rho": entry["rhoBasis"]},
         "uncertainty": basis("mixed", BASIS_SCHOOLING_V1),
         "sharesUncertainty": basis("assumed", BASIS_SCHOOLING_V1),
-        "src": {"shares": [SRC_WCDE], "rho": [SRC_GDIM]},
+        "src": {
+            "reconstruction": [SRC_WIC_BPJ],
+            "projection": [SRC_WIC_PROJ],
+            "rho": [SRC_GDIM],
+        },
     }
 
 

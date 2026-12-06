@@ -103,7 +103,7 @@ test('the methodology page explains uncertainty and lists sources', async ({ pag
   ]) {
     await expect(page.locator(`#${id}`)).toBeVisible();
   }
-  await expect(page.locator('#sources + p + ul > li')).toHaveCount(13);
+  await expect(page.locator('#sources + p + ul > li')).toHaveCount(14);
   await expectAccessible(page);
   expect(offsite).toEqual([]);
 });
