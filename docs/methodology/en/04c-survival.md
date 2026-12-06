@@ -68,7 +68,8 @@ For a drawn person alive today, Marbles gives the age they can expect to reach: 
 at death of people like them (same country, sex, birth year and wealth fifth, alive at their
 age today), following the same adjusted chances of dying year by year into the future. Future
 years use the UN's medium-variant projections of the life tables, to 2100, and the 2100 tables
-after that. It assumes the drawn person stays in their country of birth.
+after that, for the country where they live today (see
+[Moving to another country](#migration)). It assumes they stay there.
 
 ### Margins of error for the gaps {#mortality-gradients-v1}
 

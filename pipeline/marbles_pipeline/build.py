@@ -17,9 +17,15 @@ from .hands.run import mics_citation
 from .names import display_name
 from .paths import BUILD_DIR, INTERIM_DIR
 from .sources import SOURCES
-from .uncertainty import BIRTHS_LOG_SD, Q_LOGIT_SD, basis
+from .uncertainty import (
+    BASIS_ASSUMED_MIGRATION_V1,
+    BIRTHS_LOG_SD,
+    MIGRATION_LOGIT_SD,
+    Q_LOGIT_SD,
+    basis,
+)
 
-SCHEMA_VERSION = 5  # keep in step with packages/engine/src/types.ts
+SCHEMA_VERSION = 6  # keep in step with packages/engine/src/types.ts
 MIN_BIRTH_YEAR = 1950
 REPLICATES = 200
 Q_SCALE = 10_000_000  # probabilities stored as integers per 10 million
@@ -39,6 +45,8 @@ BASIS_SURVEY_SAMPLING_V1 = "survey-sampling-v1"
 MORTALITY_DIR = INTERIM_DIR / "mortality"
 SRC_GRADIENTS = ["dhs-statcompiler", "broadbent-2026"]
 BASIS_MORTALITY_V1 = "mortality-gradients-v1"
+MIGRATION_TABLE = INTERIM_DIR / "migration" / "migration.json"
+SRC_MIGRATION = ["un-ims2024", "un-ims2020-age", "wpp2024-population"]
 
 
 def load_hands(iso3: str) -> tuple[dict[str, Any] | None, list[dict[str, str]]]:
@@ -101,6 +109,40 @@ def _q_projection(rows: pl.DataFrame, years: list[int], iso3: str, sex: str) -> 
     for year in years:
         out.extend(_q_matrix(rows, year, year, iso3, sex))
     return out
+
+
+def load_migration() -> dict[str, Any]:
+    if not MIGRATION_TABLE.exists():
+        raise FileNotFoundError(f"{MIGRATION_TABLE} is missing: run `marbles-pipeline migration`")
+    data: dict[str, Any] = json.loads(MIGRATION_TABLE.read_text())
+    return data
+
+
+def _migration_block(entry: dict[str, Any] | None, available: set[str], start: int,
+                     end: int) -> dict[str, Any] | None:  # fmt: skip
+    """Share abroad by year × age group and sex, and destinations limited to the countries in
+    this build (renormalized), or None if the country has no migrant stock data."""
+    if entry is None:
+        return None
+    dest = entry["dest"]
+    keep = [i for i, d in enumerate(dest["iso3"]) if d in available]
+    if not keep:
+        return None
+    share = []
+    for row in dest["share"]:
+        vals = [row[i] for i in keep]
+        tot = sum(vals)
+        share.append([round(v / tot, 5) if tot > 0 else 0.0 for v in vals])
+    return {
+        "years": entry["years"],
+        "ageMid": entry["ageMid"],
+        "female": entry["female"],
+        "male": entry["male"],
+        "dest": {"iso3": [dest["iso3"][i] for i in keep], "share": share},
+        "logitSd": MIGRATION_LOGIT_SD.series(start, end),
+        "uncertainty": basis(basis_id=BASIS_ASSUMED_MIGRATION_V1),
+        "src": SRC_MIGRATION,
+    }
 
 
 def load_wealth(start: int, end: int) -> pl.DataFrame:
@@ -240,10 +282,12 @@ def build(
     lt_proj = load_life_tables(proj_years[0], PROJ_LAST).filter(pl.col("year").is_in(proj_years))
     grads = {r["iso3"]: r for r in load_gradients().iter_rows(named=True)}
     joint = None if public else load_mics_joint()
+    migration = load_migration()
     if countries:
         ind = ind.filter(pl.col("iso3").is_in(countries))
         lt = lt.filter(pl.col("iso3").is_in(countries))
 
+    available = set(ind["iso3"].unique().to_list())
     core_countries = []
     hand_sources: dict[str, dict[str, str]] = {}
     for (iso3,), g in ind.group_by("iso3", maintain_order=True):
@@ -295,6 +339,7 @@ def build(
             "wealth": _wealth_block(wealth.filter(pl.col("iso3") == iso3), start, end, iso3),
             "hands": hands,
             "mortality": mortality,
+            "migration": _migration_block(migration.get(iso3), available, start, end),
             "src": {"srb": [SRC_INDICATORS], "q": [SRC_LIFETABLES]},
         }
         hand_sources.update({c["id"]: c for c in cites})
@@ -331,6 +376,7 @@ def build(
         ]
         + [SOURCES[s].manifest_entry() for s in SRC_WEALTH if s != SRC_INDICATORS]
         + [SOURCES[s].manifest_entry() for s in SRC_GRADIENTS]
+        + [SOURCES[s].manifest_entry() for s in SRC_MIGRATION]
         + [hand_sources[k] for k in sorted(hand_sources)],
         "shards": shards,
     }

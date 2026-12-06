@@ -3,7 +3,7 @@
  * Bump SCHEMA_VERSION on any breaking change, in both places.
  */
 
-export const SCHEMA_VERSION = 5;
+export const SCHEMA_VERSION = 6;
 
 export interface SourceRef {
   id: string;
@@ -106,6 +106,26 @@ export interface MortalityGradients {
   src: string[];
 }
 
+/**
+ * Where people born in a country live: the share living abroad by sex, age and year, and their
+ * destinations (UN International Migrant Stock).
+ */
+export interface MigrationTables {
+  /** Stock years, ascending. */
+  years: number[];
+  /** Midpoint of each age group (the last is the open 75+ group). */
+  ageMid: number[];
+  /** [yearIndex][group] share of people born here living abroad. */
+  female: number[][];
+  male: number[][];
+  /** Destinations of people born here living abroad: [yearIndex][dest] shares. */
+  dest: { iso3: string[]; share: number[][] };
+  /** SD of the logit-scale shock on the shares abroad, per calendar year startYear..endYear. */
+  logitSd: number[];
+  uncertainty: UncertaintyBasis;
+  src: string[];
+}
+
 /** How a country-year's welfare level was obtained (methodology: global wealth scale). */
 export type WealthBasis =
   'survey' | 'interpolation' | 'extrapolation' | 'modeled' | 'backcast' | 'donor';
@@ -191,6 +211,8 @@ export interface CountryShard {
   /** Birth hands from household surveys, or null where none is available yet. */
   hands: BirthHands | null;
   mortality: MortalityGradients;
+  /** Null where the UN publishes no migrant stock for people born here. */
+  migration: MigrationTables | null;
   src: { srb: string[]; q: string[] };
 }
 
@@ -237,6 +259,21 @@ export type LifeOutcome =
     }
   | { status: 'dead'; deathYear: number; ageAtDeath: number };
 
+export interface Place {
+  iso3: string;
+  name: string;
+  nameIn: string;
+}
+
+/** A move between countries during the year the drawn person was `age`. */
+export interface Move {
+  year: number;
+  age: number;
+  /** "abroad": from the birth country; "home": back to it. */
+  kind: 'abroad' | 'home';
+  to: Place;
+}
+
 export interface DrawnPerson {
   seed: number;
   replicate: number;
@@ -252,6 +289,10 @@ export interface DrawnPerson {
     hand: BirthHand;
   };
   life: LifeOutcome;
+  /** Moves between countries, in order. */
+  moves: Move[];
+  /** Where the drawn person lives in the reference year, or lived when they died. */
+  residence: Place;
   /** Source ids used for this draw, in the order they matter to the narrative. */
   sources: string[];
 }

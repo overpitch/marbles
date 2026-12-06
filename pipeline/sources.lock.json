@@ -5629,6 +5629,16 @@
     "sha256": "6d35e14b8cbbb3effe53d52127d874d593eb0960810841368a9f6e83ce3943d1",
     "bytes": "25998833"
   },
+  "un-ims2020-age/undesa_pd_2020_ims_stock_by_age_sex_and_destination.xlsx": {
+    "url": "https://www.un.org/development/desa/pd/sites/www.un.org.development.desa.pd/files/undesa_pd_2020_ims_stock_by_age_sex_and_destination.xlsx",
+    "sha256": "d74f135d08cce0bf56f1118bdfb86ed0514e6ae16a733e899dabe8c888fb9dc1",
+    "bytes": "5956317"
+  },
+  "un-ims2024/undesa_pd_2024_ims_stock_by_sex_destination_and_origin.xlsx": {
+    "url": "https://www.un.org/development/desa/pd/sites/www.un.org.development.desa.pd/files/undesa_pd_2024_ims_stock_by_sex_destination_and_origin.xlsx",
+    "sha256": "0e10179d05186041a65cf5c6200943b2231701f9c1fd33cbbe21d23b8ea47316",
+    "bytes": "6005287"
+  },
   "wid/wid_all_data.zip": {
     "url": "https://wid.world/bulk_download/wid_all_data.zip",
     "sha256": "741278c1f67a0027f024d19a46525730e562ad3f2fb4b374ecde68b19543126e",
@@ -5658,5 +5668,10 @@
     "url": "https://population.un.org/wpp/assets/Excel%20Files/1_Indicator%20(Standard)/CSV_FILES/WPP2024_Life_Table_Complete_Medium_Male_2024-2100.csv.gz",
     "sha256": "0a7e3eceaef592a599ec2808dd43e5081b0b834e2a579a6fd886fcf6ede77a1b",
     "bytes": "204285181"
+  },
+  "wpp2024-population/WPP2024_PopulationByAge5GroupSex_Medium.csv.gz": {
+    "url": "https://population.un.org/wpp/assets/Excel%20Files/1_Indicator%20(Standard)/CSV_FILES/WPP2024_PopulationByAge5GroupSex_Medium.csv.gz",
+    "sha256": "a04d7d1486a5eb2832cc812d599448f0a71e8ac9e1e7e6fa4066673d6a2487cd",
+    "bytes": "29948947"
   }
 }

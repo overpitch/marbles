@@ -716,3 +716,37 @@ Published as GitHub release `data-2026.0-m6` (schema v5, 15.3 MB), built with th
 `build --public` option, which leaves out birth hands and the MICS mortality model and refuses to
 finish if any shard or manifest source still carries registered-microdata tables. The local build
 with MICS tables is `2026.0-m6-mics`; it stays local until the MICS objectives update is sent.
+
+### M7, first pass (2026-12-06): moves to other countries
+
+- **Deviation from §5: prevalence, not hazards.** No source gives emigration hazards by age for
+  every country and year, so moves follow the share of each birth cohort living abroad,
+  A(age, year, sex), and the engine moves people so that its walk reproduces it:
+  - From UN International Migrant Stock 2024 (origin × destination × sex, every 5 years 1990–2020,
+    and 2024), spread over age with each destination's foreign-born age profile (IMS
+    2020 by age; the world profile where a destination has none), divided by the birth
+    country's resident population by age from WPP 2024 (minus its own foreign-born, floored at
+    10% of the population). 232 places; MAF, GGY, XKX, BLM and JEY have no data and get no
+    moves.
+  - Each year, someone at home leaves with probability max(0, A(a+1, t+1) − A(a, t)) / (1 −
+    A(a, t)); someone abroad returns with probability max(0, A(a, t) − A(a+1, t+1)) / A(a, t).
+    Bilinear over age midpoints and stock years, held outside them (pre-1990 uses 1990). One
+    logit shock per birth country (`mig:ISO`), assumed sd 0.5 in 1950 falling to 0.15 by 1990,
+    0.2 from 2025 (`assumed-migration-v1`).
+  - Destination drawn from the birth country's stock shares in the year of the move
+    (destinations reaching 0.5% in any year, renormalized to the countries in the build).
+- **Survival abroad:** the residence's life table, with the birth cohort's calibration kept
+  (the relative risk is rescaled by the residence's q over the birth country's cohort mean).
+  Expected lifespan uses the residence. Shards: **schema v6** (`migration`; +1.5 KB gzipped for
+  India).
+- **Story:** a sentence per move ("In 1969, aged 9, you moved to Saudi Arabia."), where the
+  drawn person lives or died, and a context number: the share of the birth cohort alive in a
+  year that lived in another country, with its range and sources.
+- **Check** (20,000 simulated men per row, share living abroad in 2024 vs the UN-derived
+  share): Mexico 1980 14.8% vs 14.0%; Philippines 1985 8.4 vs 7.9; Syria 1995 36.7 vs 35.9;
+  Poland 1975 12.4 vs 11.9; India 1990 2.7 vs 2.6; Bosnia 1970 40.8 vs 39.3. Slightly high
+  because migrants mostly live where death rates are lower.
+- **Not yet:** rural → urban moves within a country (needs the DHS/MICS residence histories
+  or WUP); moves between foreign countries and short stays; destinations by age (Indian
+  emigrants include partition-era stocks in Pakistan, given to young movers too); migrant
+  mortality different from the destination's.

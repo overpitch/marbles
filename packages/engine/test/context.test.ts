@@ -9,7 +9,7 @@ const data = fixtureData();
 const nga = countries.find((c) => c.iso3 === 'NGA')!;
 
 function person(over: Partial<DrawnPerson>): DrawnPerson {
-  return {
+  const base = {
     seed: 1,
     replicate: 0,
     build: manifest.build,
@@ -24,9 +24,12 @@ function person(over: Partial<DrawnPerson>): DrawnPerson {
       hand: { tier: 'none' },
     },
     life: { status: 'dead', deathYear: 1962, ageAtDeath: 0 },
+    moves: [],
     sources: [],
     ...over,
   };
+  const { iso3, countryName: name, countryNameIn: nameIn } = base.birth;
+  return { residence: { iso3, name, nameIn }, ...base } as DrawnPerson;
 }
 
 describe('estimateAcross', () => {

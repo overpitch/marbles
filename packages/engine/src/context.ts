@@ -9,6 +9,7 @@
  */
 
 import { birthWeights, deathProbability, globalPercentile } from './draw.ts';
+import { shareAbroad } from './migration.ts';
 import { expectedAgeAtDeath, mortalityProfile, quintileOf } from './mortality.ts';
 import type {
   CoreShard,
@@ -56,7 +57,19 @@ export type ContextStat =
    * their sex, country, birth year and the household they were born into (its wealth `fifth`,
    * 1 = poorest, and under 5 the birth hand where there is one).
    */
-  | (ContextBase & { kind: 'expectedAge'; sex: Sex; age: number; fifth: number })
+  | (ContextBase & {
+      kind: 'expectedAge';
+      sex: Sex;
+      age: number;
+      fifth: number;
+      /** Where the drawn person lives (`place` is the birth country). */
+      residence: { iso3: string; name: string; nameIn: string };
+    })
+  /**
+   * Share of people of `sex` born in `place` in `birthYear`, alive in `year`, who lived abroad
+   * that year (shown for drawn persons who moved).
+   */
+  | (ContextBase & { kind: 'livedAbroad'; sex: Sex; year: number })
   /**
    * Share of everyone alive in the world in `birthYear` living on less than the household the
    * drawn person was born into, at its within-country `rank`.
@@ -105,12 +118,17 @@ export function cohortSurvival(
   return s;
 }
 
+function stockYear(years: number[], year: number): number {
+  return Math.min(Math.max(year, years[0]!), years[years.length - 1]!);
+}
+
 /** The context numbers for a drawn person, in story order. */
 export async function contextFor(data: DataSource, person: DrawnPerson): Promise<ContextStat[]> {
-  const [manifest, core, country] = await Promise.all([
+  const [manifest, core, country, residence] = await Promise.all([
     data.manifest(),
     data.core(),
     data.country(person.birth.iso3),
+    data.country(person.residence.iso3),
   ]);
   const R = manifest.replicates;
   const Y = person.birthYear;
@@ -178,6 +196,23 @@ export async function contextFor(data: DataSource, person: DrawnPerson): Promise
       uncertainty: country.qUncertainty,
     });
   }
+  if (person.moves.length > 0 && country.migration) {
+    const year = person.life.status === 'dead' ? person.life.deathYear : person.referenceYear;
+    stats.push({
+      ...common,
+      kind: 'livedAbroad',
+      sex,
+      year,
+      estimate: estimateAcross(R, (w) => shareAbroad(country, sex, year - Y, year, w)),
+      // The stock years the share is taken from (held before the first and after the last).
+      dataYears: [
+        stockYear(country.migration.years, year),
+        stockYear(country.migration.years, year),
+      ],
+      sources: country.migration.src,
+      uncertainty: country.migration.uncertainty,
+    });
+  }
   if (person.life.status === 'alive') {
     const age = person.life.ageToday;
     const usesHand = hand.tier === 'survey' && country.mortality.hand !== null;
@@ -187,12 +222,21 @@ export async function contextFor(data: DataSource, person: DrawnPerson): Promise
       sex,
       age,
       fifth: quintileOf(rank) + 1,
+      residence: { iso3: residence.iso3, name: residence.name, nameIn: residence.nameIn },
       estimate: estimateAcross(R, (w) =>
-        expectedAgeAtDeath(country, sex, Y, age, mortalityProfile(country, Y, rank, hand, w), w),
+        expectedAgeAtDeath(
+          country,
+          sex,
+          Y,
+          age,
+          mortalityProfile(country, Y, rank, hand, w),
+          w,
+          residence,
+        ),
       ),
       dataYears: [Y, Y + country.q.maxAge],
       sources: [
-        ...country.src.q,
+        ...residence.src.q,
         ...country.mortality.src,
         ...(usesHand ? (country.mortality.hand?.src ?? []) : []),
       ],

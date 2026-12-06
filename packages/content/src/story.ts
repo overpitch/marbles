@@ -31,7 +31,9 @@ export type BlockId =
   | 'death'
   | 'alive'
   | 'lifeContext'
-  | 'lifespan';
+  | 'lifespan'
+  | 'moves'
+  | 'migrationContext';
 
 export interface StoryBlock {
   id: BlockId;
@@ -91,7 +93,17 @@ function numberRef(key: string, stat: ContextStat, manifest: Manifest, t: Transl
       details.push(t('num.wealthBasis', { basis: stat.basis, country }));
       break;
     case 'expectedAge':
-      details.push(t('num.basedOn.expectedAge', { sex: stat.sex, country, fifth: stat.fifth }));
+      details.push(
+        t('num.basedOn.expectedAge', {
+          sex: stat.sex,
+          country: stat.residence.nameIn,
+          birthCountry: country,
+          fifth: stat.fifth,
+        }),
+      );
+      break;
+    case 'livedAbroad':
+      details.push(t('num.basedOn.livedAbroad', { country }));
       break;
     default:
       details.push(t('num.basedOn.byCountrySex', { sex: stat.sex, country, birthYear }));
@@ -192,16 +204,55 @@ export function renderStory(
     });
   }
 
+  if (p.moves.length > 0) {
+    blocks.push({
+      id: 'moves',
+      segments: p.moves.map(
+        (m, i) =>
+          (i > 0 ? ' ' : '') +
+          t('story.move', { kind: m.kind, year: String(m.year), age: m.age, country: m.to.nameIn }),
+      ),
+    });
+  }
+  const abroadStat = stats.find((s) => s.kind === 'livedAbroad');
+  if (abroadStat) {
+    blocks.push({
+      id: 'migrationContext',
+      segments: withNumber(
+        t,
+        'context.livedAbroad',
+        {
+          sex: abroadStat.sex,
+          country: abroadStat.place.nameIn,
+          birthYear: String(abroadStat.birthYear),
+          year: String(abroadStat.year),
+          tense: abroadStat.year === p.referenceYear ? 'now' : 'past',
+        },
+        numberRef('livedAbroad', abroadStat, manifest, t),
+      ),
+    });
+  }
+
+  const abroad = p.residence.iso3 !== p.birth.iso3;
   if (p.life.status === 'dead') {
+    const values = { age: p.life.ageAtDeath, deathYear: String(p.life.deathYear) };
     blocks.push({
       id: 'death',
-      segments: [t('story.death', { age: p.life.ageAtDeath, deathYear: String(p.life.deathYear) })],
+      segments: [
+        abroad
+          ? t('story.deathAbroad', { ...values, country: p.residence.nameIn })
+          : t('story.death', values),
+      ],
     });
   } else {
+    const alive = t('story.alive', {
+      age: p.life.ageToday,
+      referenceYear: String(p.referenceYear),
+    });
     blocks.push({
       id: 'alive',
       segments: [
-        t('story.alive', { age: p.life.ageToday, referenceYear: String(p.referenceYear) }),
+        abroad ? `${alive} ${t('story.livesIn', { country: p.residence.nameIn })}` : alive,
       ],
     });
   }
@@ -247,7 +298,7 @@ export function renderStory(
       segments: withNumber(
         t,
         'context.expectedAge',
-        { country: lifespan.place.nameIn },
+        { country: lifespan.residence.nameIn },
         numberRef('expectedAge', lifespan, manifest, t),
       ),
     });

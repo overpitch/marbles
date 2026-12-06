@@ -14,6 +14,7 @@
 
 import { dexp } from './dmath.ts';
 import { sampleHand } from './hand.ts';
+import { destinationWeights, moveProbability } from './migration.ts';
 import {
   baseDeathProbability,
   CohortCalibration,
@@ -31,6 +32,8 @@ import type {
   DataSource,
   DrawnPerson,
   LifeOutcome,
+  Move,
+  Place,
   Sex,
 } from './types.ts';
 import { World } from './world.ts';
@@ -135,31 +138,77 @@ export function deathProbability(
   return baseDeathProbability(country, sex, year, age, world);
 }
 
+/** Loads a country's shard (cached by the data source). */
+export type CountryLoader = (iso3: string) => Promise<CountryShard>;
+
+export interface Walk {
+  life: LifeOutcome;
+  moves: Move[];
+  residence: CountryShard;
+}
+
+const placeOf = (c: CountryShard): Place => ({ iso3: c.iso3, name: c.name, nameIn: c.nameIn });
+
 /**
- * Walks survival year by year from birth to the reference year, with death risk adjusted for
- * the drawn person's stratum and calibrated to the life table (see mortality.ts). For someone
- * alive at the reference year, the expected age at death follows from the projected tables.
+ * Walks the drawn person's life year by year from birth to the reference year. Each year they
+ * may die, with death risk adjusted for their stratum and calibrated to their birth cohort (see
+ * mortality.ts) and applied to the life table where they live; then they may move abroad or
+ * back home (see migration.ts). For someone alive at the reference year, the expected age at
+ * death follows from the projected tables where they live.
  */
-export function walkLife(
+export async function walkLife(
   country: CountryShard,
   sex: Sex,
   birthYear: number,
   referenceYear: number,
   world: World,
-  stream: Stream,
+  seed: number,
   profile: MortalityProfile,
-): LifeOutcome {
+  load: CountryLoader,
+): Promise<Walk> {
+  const survival = new Stream(seed, 'life.survival');
+  const migration = new Stream(seed, 'life.migration');
+  const destination = new Stream(seed, 'life.destination');
   const cohort = new CohortCalibration(profile);
+  const moves: Move[] = [];
+  let residence = country;
   let age = 0;
   for (; birthYear + age < referenceYear; age++) {
     const year = birthYear + age;
-    const q = cohort.next(baseDeathProbability(country, sex, year, age, world));
-    if (stream.bernoulli(q)) return { status: 'dead', deathYear: year, ageAtDeath: age };
+    const qBirth = baseDeathProbability(country, sex, year, age, world);
+    const qHere =
+      residence === country ? qBirth : baseDeathProbability(residence, sex, year, age, world);
+    if (survival.bernoulli(cohort.next(qBirth, qHere))) {
+      return { life: { status: 'dead', deathYear: year, ageAtDeath: age }, moves, residence };
+    }
+    const abroad = residence !== country;
+    if (!migration.bernoulli(moveProbability(country, sex, age, year, abroad, world))) continue;
+    if (abroad) {
+      residence = country;
+      moves.push({ year, age, kind: 'home', to: placeOf(country) });
+    } else {
+      const m = country.migration!;
+      const d = pickWeighted(destinationWeights(m, year + 1), destination);
+      residence = await load(m.dest.iso3[d]!);
+      moves.push({ year, age, kind: 'abroad', to: placeOf(residence) });
+    }
   }
   return {
-    status: 'alive',
-    ageToday: age,
-    expectedAgeAtDeath: expectedAgeAtDeath(country, sex, birthYear, age, profile, world),
+    life: {
+      status: 'alive',
+      ageToday: age,
+      expectedAgeAtDeath: expectedAgeAtDeath(
+        country,
+        sex,
+        birthYear,
+        age,
+        profile,
+        world,
+        residence,
+      ),
+    },
+    moves,
+    residence,
   };
 }
 
@@ -189,14 +238,15 @@ export async function drawPerson(data: DataSource, opts: DrawOptions): Promise<D
     hand,
   );
   const profile = mortalityProfile(country, birthYear, wealth.rank, hand, world);
-  const life = walkLife(
+  const { life, moves, residence } = await walkLife(
     country,
     sex,
     birthYear,
     manifest.referenceYear,
     world,
-    new Stream(seed, 'life.survival'),
+    seed,
     profile,
+    (iso3) => data.country(iso3),
   );
 
   return {
@@ -214,6 +264,8 @@ export async function drawPerson(data: DataSource, opts: DrawOptions): Promise<D
       hand,
     },
     life,
+    moves,
+    residence: placeOf(residence),
     sources: [
       ...new Set([
         ...entry.src,
@@ -223,6 +275,7 @@ export async function drawPerson(data: DataSource, opts: DrawOptions): Promise<D
         ...country.src.q,
         ...country.mortality.src,
         ...(hand.tier === 'survey' ? (country.mortality.hand?.src ?? []) : []),
+        ...(moves.length > 0 ? (country.migration?.src ?? []) : []),
       ]),
     ],
   };

@@ -9,7 +9,7 @@ statistics, so across many draws, the drawn people look like the real people bor
 
 ## How a life is simulated in this build {#simulation}
 
-This early build simulates four things:
+This early build simulates five things:
 
 1. **Country of birth**, in proportion to the number of babies born in each country that year.
 2. **Sex at birth**, from each country's sex ratio at birth that year.
@@ -24,5 +24,8 @@ This early build simulates four things:
    chance is adjusted for the household the drawn person was born into (see
    [Who survives](#survival)).
 
+5. **Moving abroad and back**, year by year, so that the share of each birth cohort living abroad
+   follows the UN's migrant figures (see [Moving to another country](#migration)).
+
 Countries are today's countries, as defined by the UN for its population estimates. More
-surveys, migration and causes of death will be added in later builds.
+surveys, moves within countries and causes of death will be added in later builds.

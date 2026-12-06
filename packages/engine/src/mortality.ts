@@ -195,9 +195,11 @@ export function baseDeathProbability(
 const SURVIVAL_EPS = 1e-9;
 
 /**
- * Expected age at death for someone of `profile`'s stratum still alive at exact age `ageToday`:
- * the cohort is followed from birth (so its mix at `ageToday` is right), then survival is summed
- * over the later years on the life tables and their projections, plus half a year.
+ * Expected age at death for someone of `profile`'s stratum still alive at exact age `ageToday`
+ * and living in `residence` (their birth country unless they moved): the birth cohort is
+ * followed from birth (so its mix at `ageToday` is right), then survival is summed over the
+ * later years on the residence's life tables and their projections, plus half a year. Assumes
+ * no further moves.
  */
 export function expectedAgeAtDeath(
   country: CountryShard,
@@ -206,6 +208,7 @@ export function expectedAgeAtDeath(
   ageToday: number,
   profile: MortalityProfile,
   world: World,
+  residence: CountryShard = country,
 ): number {
   const cohort = new CohortCalibration(profile);
   let age = 0;
@@ -215,7 +218,12 @@ export function expectedAgeAtDeath(
   let survival = 1;
   let years = 0;
   for (; survival > SURVIVAL_EPS; age++) {
-    const q = cohort.next(baseDeathProbability(country, sex, birthYear + age, age, world));
+    const year = birthYear + age;
+    const qBirth = baseDeathProbability(country, sex, year, age, world);
+    const q = cohort.next(
+      qBirth,
+      residence === country ? qBirth : baseDeathProbability(residence, sex, year, age, world),
+    );
     survival *= 1 - q;
     years += survival;
     if (q >= 1) break;
@@ -232,15 +240,19 @@ export class CohortCalibration {
     this.w = normalized(profile.weights);
   }
 
-  /** The person's death probability at the next age, given the life table's `qBase`. */
-  next(qBase: number): number {
+  /**
+   * The person's death probability at the next age. `qBase` is the birth country's life-table
+   * value, which moves the cohort; `qHere` is the life-table value where the person lives now
+   * (the same unless they have moved abroad), to which their relative risk is applied.
+   */
+  next(qBase: number, qHere: number = qBase): number {
     const { rr, bands, person } = this.profile;
     const r = rr[bandOf(bands, this.age)]!;
     this.age++;
-    if (qBase >= 1) return 1;
+    if (qBase >= 1 || qHere >= 1) return 1;
     let mean = 0;
     for (let s = 0; s < r.length; s++) mean += this.w[s]! * r[s]!;
-    if (!(mean > 0)) return qBase;
+    if (!(mean > 0)) return qHere;
     const k = qBase / mean;
     let total = 0;
     for (let s = 0; s < r.length; s++) {
@@ -249,6 +261,6 @@ export class CohortCalibration {
       total += ws;
     }
     if (total > 0) for (let s = 0; s < r.length; s++) this.w[s]! /= total;
-    return Math.min(1, k * r[person]!);
+    return Math.min(1, (qHere === qBase ? k : qHere / mean) * r[person]!);
   }
 }

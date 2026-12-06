@@ -93,6 +93,8 @@ describe('story harness (fixture data)', () => {
         hand: { tier: 'none' },
       },
       life: { status: 'dead', deathYear: 2002, ageAtDeath: 40 },
+      moves: [],
+      residence: { iso3: 'NGA', name: 'Nigeria', nameIn: 'Nigeria' },
       sources: [],
     };
     const story = renderStory(p, await contextFor(data, p), manifest, t);
@@ -137,6 +139,8 @@ describe('story harness (fixture data)', () => {
         hand: { tier: 'none' },
       },
       life: { status: 'dead', deathYear: 1990, ageAtDeath: 0 },
+      moves: [],
+      residence: { iso3: 'USA', name: 'United States', nameIn: 'the United States' },
       sources: [],
     };
     expect(blockText(renderStory(p, [], manifest, t)[0]!)).toBe(
@@ -185,6 +189,8 @@ describe('story harness (fixture data)', () => {
         },
       },
       life: { status: 'alive', ageToday: 16, expectedAgeAtDeath: 74 },
+      moves: [],
+      residence: { iso3: 'VNM', name: 'Viet Nam', nameIn: 'Viet Nam' },
       sources: [],
     };
     const text = renderStory(p, [], manifest, t).map(blockText);
@@ -201,5 +207,54 @@ describe('story harness (fixture data)', () => {
       'You were born in a town or city in the Red River Delta.',
       'Your mother had studied beyond secondary school, and your father had never been to school.',
     ]);
+  });
+
+  it('tells moves, and where the drawn person lives or died', () => {
+    const usa = { iso3: 'USA', name: 'United States', nameIn: 'the United States' };
+    const ind = { iso3: 'IND', name: 'India', nameIn: 'India' };
+    const p: DrawnPerson = {
+      seed: 1,
+      replicate: 0,
+      build: 'x',
+      referenceYear: 2026,
+      birthYear: 1980,
+      birth: {
+        iso3: 'IND',
+        countryName: 'India',
+        countryNameIn: 'India',
+        sex: 'male',
+        wealth: { rank: 0.9, globalPercentile: 70, basis: 'survey' },
+        hand: { tier: 'none' },
+      },
+      life: { status: 'alive', ageToday: 46, expectedAgeAtDeath: 82 },
+      moves: [{ year: 2004, age: 24, kind: 'abroad', to: usa }],
+      residence: usa,
+      sources: [],
+    };
+    const text = renderStory(p, [], manifest, t).map(blockText);
+    expect(text).toContain('In 2004, aged 24, you moved to the United States.');
+    expect(text).toContain(
+      'In 2026, you are alive and 46 years old. You live in the United States.',
+    );
+
+    const back: DrawnPerson = {
+      ...p,
+      life: { status: 'dead', deathYear: 2020, ageAtDeath: 40 },
+      moves: [...p.moves, { year: 2015, age: 35, kind: 'home', to: ind }],
+      residence: ind,
+    };
+    const text2 = renderStory(back, [], manifest, t).map(blockText);
+    expect(text2).toContain(
+      'In 2004, aged 24, you moved to the United States. In 2015, aged 35, you moved back to India.',
+    );
+    expect(text2).toContain('You died in 2020, when you were 40 years old.');
+
+    const diedAbroad: DrawnPerson = {
+      ...p,
+      life: { status: 'dead', deathYear: 2020, ageAtDeath: 40 },
+    };
+    expect(renderStory(diedAbroad, [], manifest, t).map(blockText)).toContain(
+      'You died in the United States in 2020, when you were 40 years old.',
+    );
   });
 });

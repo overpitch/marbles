@@ -8,6 +8,7 @@ from __future__ import annotations
 from dataclasses import asdict, dataclass, field
 
 _WPP_CSV = "https://population.un.org/wpp/assets/Excel%20Files/1_Indicator%20(Standard)/CSV_FILES/"
+_IMS = "https://www.un.org/development/desa/pd/sites/www.un.org.development.desa.pd/files/"
 
 
 @dataclass(frozen=True)
@@ -72,6 +73,60 @@ SOURCES: dict[str, Source] = {
                 )
                 for sex in ("Female", "Male")
                 for span in ("1950-2023", "2024-2100")
+            ),
+        ),
+        Source(
+            id="wpp2024-population",
+            title="World Population Prospects 2024: Population by 5-year age group and sex "
+            "(estimates 1950-2023, medium-variant projections 2024-2100)",
+            publisher="UN DESA Population Division",
+            edition="2024",
+            url="https://population.un.org/wpp/",
+            license="CC BY 3.0 IGO",
+            citation=WPP_CITATION,
+            files=(
+                RemoteFile(
+                    "WPP2024_PopulationByAge5GroupSex_Medium.csv.gz",
+                    _WPP_CSV + "WPP2024_PopulationByAge5GroupSex_Medium.csv.gz",
+                ),
+            ),
+        ),
+        Source(
+            id="un-ims2024",
+            title="International Migrant Stock 2024: migrants by destination, origin and sex "
+            "(1990-2024)",
+            publisher="UN DESA Population Division",
+            edition="2024",
+            url="https://www.un.org/development/desa/pd/content/international-migrant-stock",
+            license="CC BY 3.0 IGO",
+            citation=(
+                "United Nations, Department of Economic and Social Affairs, Population Division "
+                "(2024). International Migrant Stock 2024."
+            ),
+            files=(
+                RemoteFile(
+                    "undesa_pd_2024_ims_stock_by_sex_destination_and_origin.xlsx",
+                    _IMS + "undesa_pd_2024_ims_stock_by_sex_destination_and_origin.xlsx",
+                ),
+            ),
+        ),
+        Source(
+            id="un-ims2020-age",
+            title="International Migrant Stock 2020: migrants by age, sex and destination "
+            "(1990-2020)",
+            publisher="UN DESA Population Division",
+            edition="2020",
+            url="https://www.un.org/development/desa/pd/content/international-migrant-stock",
+            license="CC BY 3.0 IGO",
+            citation=(
+                "United Nations, Department of Economic and Social Affairs, Population Division "
+                "(2020). International Migrant Stock 2020."
+            ),
+            files=(
+                RemoteFile(
+                    "undesa_pd_2020_ims_stock_by_age_sex_and_destination.xlsx",
+                    _IMS + "undesa_pd_2020_ims_stock_by_age_sex_and_destination.xlsx",
+                ),
             ),
         ),
         Source(
