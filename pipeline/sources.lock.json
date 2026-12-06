@@ -5609,6 +5609,26 @@
     "sha256": "2a2a91ffde1852eeb01fa4f2f37bde0a7674533106a454d23336384eefcbd5c5",
     "bytes": "429024"
   },
+  "maddison-2023/mpd2023_web.xlsx": {
+    "url": "https://dataverse.nl/api/access/datafile/421302",
+    "sha256": "ecc5916ca12789b983fc4be437f8a354bbf4291323605324ac3e0aea4c57cbb6",
+    "bytes": "4903804"
+  },
+  "pip-lineup/pip_lineup_2021ppp.csv": {
+    "url": "https://api.worldbank.org/pip/v1/pip?country=all&year=all&fill_gaps=true&povline=3&format=csv&ppp_version=2021",
+    "sha256": "d180d3e52855ee84fef862b41b7b4356ca46c4ccc4ab43bab83cee3664144d37",
+    "bytes": "2752855"
+  },
+  "pip-percentiles/world_100bin_2021ppp.csv": {
+    "url": "https://datacatalogfiles.worldbank.org/ddh-published/0063646/DR0090357/world_100bin.csv",
+    "sha256": "6d35e14b8cbbb3effe53d52127d874d593eb0960810841368a9f6e83ce3943d1",
+    "bytes": "25998833"
+  },
+  "wid/wid_all_data.zip": {
+    "url": "https://wid.world/bulk_download/wid_all_data.zip",
+    "sha256": "741278c1f67a0027f024d19a46525730e562ad3f2fb4b374ecde68b19543126e",
+    "bytes": "819884070"
+  },
   "wpp2024-indicators/WPP2024_Demographic_Indicators_Medium.csv.gz": {
     "url": "https://population.un.org/wpp/assets/Excel%20Files/1_Indicator%20(Standard)/CSV_FILES/WPP2024_Demographic_Indicators_Medium.csv.gz",
     "sha256": "286ac36bb1415e2e1ade03acfef0a29f0e4c087e2f78e38c48f50c5df89082bc",

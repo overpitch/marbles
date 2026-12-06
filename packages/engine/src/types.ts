@@ -3,7 +3,7 @@
  * Bump SCHEMA_VERSION on any breaking change, in both places.
  */
 
-export const SCHEMA_VERSION = 2;
+export const SCHEMA_VERSION = 3;
 
 export interface SourceRef {
   id: string;
@@ -68,6 +68,27 @@ export interface LifeTables {
   male: number[][];
 }
 
+/** How a country-year's welfare level was obtained (methodology: global wealth scale). */
+export type WealthBasis =
+  'survey' | 'interpolation' | 'extrapolation' | 'modeled' | 'backcast' | 'donor';
+
+/**
+ * Within-country rank → global percentile, by year. A rank is the share of the country's people
+ * living on less (0 = poorest, 1 = richest); the global percentile is the share of everyone alive
+ * that year, worldwide, living on less (0–100).
+ */
+export interface WealthScale {
+  /** Within-country ranks at which the scale is stored, ascending from 0 to 1. */
+  ranks: number[];
+  /** [yearIndex][rankIndex] global percentile. */
+  gp: number[][];
+  /** [yearIndex][rankIndex] SD of the global percentile across plausible worlds. */
+  gpSd: number[][];
+  basis: WealthBasis[];
+  uncertainty: UncertaintyBasis;
+  src: string[];
+}
+
 export interface CountryShard {
   schema: number;
   iso3: string;
@@ -81,6 +102,7 @@ export interface CountryShard {
   /** SD of the logit-scale uncertainty shock on this country's mortality, per year. */
   qLogitSd: number[];
   qUncertainty: UncertaintyBasis;
+  wealth: WealthScale;
   src: { srb: string[]; q: string[] };
 }
 
@@ -92,6 +114,14 @@ export interface DataSource {
 
 export type Sex = 'female' | 'male';
 
+export interface BirthWealth {
+  /** Within-country rank of the household the drawn person is born into (0–1). */
+  rank: number;
+  /** Global percentile of that household in the birth year (0–100). */
+  globalPercentile: number;
+  basis: WealthBasis;
+}
+
 export type LifeOutcome =
   { status: 'alive'; ageToday: number } | { status: 'dead'; deathYear: number; ageAtDeath: number };
 
@@ -101,7 +131,13 @@ export interface DrawnPerson {
   build: string;
   referenceYear: number;
   birthYear: number;
-  birth: { iso3: string; countryName: string; countryNameIn: string; sex: Sex };
+  birth: {
+    iso3: string;
+    countryName: string;
+    countryNameIn: string;
+    sex: Sex;
+    wealth: BirthWealth;
+  };
   life: LifeOutcome;
   /** Source ids used for this draw, in the order they matter to the narrative. */
   sources: string[];

@@ -6,7 +6,7 @@
       "runtimeExecutable": "sh",
       "runtimeArgs": [
         "-c",
-        "VITE_DATA_BUILD=${VITE_DATA_BUILD:-2026.0-m2} pnpm --filter @marbles/web dev --port 5173 --strictPort"
+        "VITE_DATA_BUILD=${VITE_DATA_BUILD:-2026.0-m5} pnpm --filter @marbles/web dev --port 5173 --strictPort"
       ],
       "port": 5173
     }

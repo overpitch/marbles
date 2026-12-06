@@ -15,7 +15,13 @@ function person(over: Partial<DrawnPerson>): DrawnPerson {
     build: manifest.build,
     referenceYear: manifest.referenceYear,
     birthYear: 1962,
-    birth: { iso3: 'NGA', countryName: 'Nigeria', countryNameIn: 'Nigeria', sex: 'female' },
+    birth: {
+      iso3: 'NGA',
+      countryName: 'Nigeria',
+      countryNameIn: 'Nigeria',
+      sex: 'female',
+      wealth: { rank: 0.5, globalPercentile: 50, basis: 'survey' },
+    },
     life: { status: 'dead', deathYear: 1962, ageAtDeath: 0 },
     sources: [],
     ...over,
@@ -53,8 +59,8 @@ describe('statistics match the tables', () => {
 describe('contextFor', () => {
   it('gives birth share and infant death context for an infant death', async () => {
     const stats = await contextFor(data, person({}));
-    expect(stats.map((s) => s.kind)).toEqual(['birthShare', 'diedBefore']);
-    const died = stats[1]!;
+    expect(stats.map((s) => s.kind)).toEqual(['birthShare', 'livedOnLess', 'diedBefore']);
+    const died = stats[2]!;
     expect(died.kind === 'diedBefore' && died.birthday).toBe(1);
     expect(died.dataYears).toEqual([1962, 1962]);
     expect(died.uncertainty.kind).toBe('assumed');
@@ -69,11 +75,12 @@ describe('contextFor', () => {
           countryName: 'United States',
           countryNameIn: 'the United States',
           sex: 'male',
+          wealth: { rank: 0.5, globalPercentile: 50, basis: 'survey' },
         },
         life: { status: 'alive', ageToday: 64 },
       }),
     );
-    const alive = stats[1]!;
+    const alive = stats[2]!;
     expect(alive.kind).toBe('aliveIn');
     expect(alive.dataYears).toEqual([1962, 2025]);
     expect(alive.estimate.p).toBeGreaterThan(0.5);
@@ -85,7 +92,7 @@ describe('contextFor', () => {
       data,
       person({ birthYear: manifest.referenceYear, life: { status: 'alive', ageToday: 0 } }),
     );
-    expect(stats.map((s) => s.kind)).toEqual(['birthShare']);
+    expect(stats.map((s) => s.kind)).toEqual(['birthShare', 'livedOnLess']);
   });
 
   it('agrees with what the simulation produces (uncertainty off)', async () => {
@@ -101,5 +108,16 @@ describe('contextFor', () => {
     const usa = countries.find((c) => c.iso3 === 'USA')!;
     const s = cohortSurvival(usa, 'male', 1962, manifest.referenceYear - 1962, World.central());
     expect(Math.abs(alive / n - s)).toBeLessThan(4 * Math.sqrt((s * (1 - s)) / n));
+  });
+
+  it('places the household on the world scale with a range', async () => {
+    const stats = await contextFor(data, person({}));
+    const w = stats.find((s) => s.kind === 'livedOnLess')!;
+    // The test person sits at the middle of Nigeria's distribution in 1962.
+    expect(w.estimate.p).toBeGreaterThan(0.2);
+    expect(w.estimate.p).toBeLessThan(0.8);
+    expect(w.estimate.lo).toBeLessThan(w.estimate.p);
+    expect(w.estimate.hi).toBeGreaterThan(w.estimate.p);
+    expect(w.sources).toContain('pip-lineup');
   });
 });

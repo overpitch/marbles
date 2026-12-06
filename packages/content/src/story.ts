@@ -22,7 +22,8 @@ export interface NumberRef {
 
 export type Segment = string | NumberRef;
 
-export type BlockId = 'birth' | 'birthContext' | 'death' | 'alive' | 'lifeContext';
+export type BlockId =
+  'birth' | 'birthContext' | 'wealthContext' | 'death' | 'alive' | 'lifeContext';
 
 export interface StoryBlock {
   id: BlockId;
@@ -52,15 +53,19 @@ function numberRef(key: string, stat: ContextStat, manifest: Manifest, t: Transl
   const range = lo === hi || loF === hiF ? '' : t('num.range', { lo: loF, hi: hiF });
 
   const details: string[] = [];
-  details.push(
-    stat.kind === 'birthShare'
-      ? t('num.basedOn.birthShare', { birthYear: String(stat.birthYear) })
-      : t('num.basedOn.byCountrySex', {
-          sex: stat.sex,
-          country: stat.place.nameIn,
-          birthYear: String(stat.birthYear),
-        }),
-  );
+  const birthYear = String(stat.birthYear);
+  const country = stat.place.nameIn;
+  switch (stat.kind) {
+    case 'birthShare':
+      details.push(t('num.basedOn.birthShare', { birthYear }));
+      break;
+    case 'livedOnLess':
+      details.push(t('num.basedOn.livedOnLess', { birthYear, country }));
+      details.push(t('num.wealthBasis', { basis: stat.basis, country }));
+      break;
+    default:
+      details.push(t('num.basedOn.byCountrySex', { sex: stat.sex, country, birthYear }));
+  }
   const [from, to] = stat.dataYears;
   details.push(
     t('num.dataYears', { same: from === to ? 'yes' : 'no', from: String(from), to: String(to) }),
@@ -124,6 +129,19 @@ export function renderStory(
         'context.birthShare',
         { birthYear: String(share.birthYear), country: share.place.nameIn },
         numberRef('birthShare', share, manifest, t),
+      ),
+    });
+  }
+
+  const wealth = stats.find((s) => s.kind === 'livedOnLess');
+  if (wealth) {
+    blocks.push({
+      id: 'wealthContext',
+      segments: withNumber(
+        t,
+        'context.livedOnLess',
+        { birthYear: String(wealth.birthYear) },
+        numberRef('livedOnLess', wealth, manifest, t),
       ),
     });
   }

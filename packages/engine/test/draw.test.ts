@@ -1,6 +1,7 @@
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
-import { drawPerson, UnsupportedBirthYearError } from '../src/draw.ts';
+import { drawPerson, globalPercentile, UnsupportedBirthYearError } from '../src/draw.ts';
+import { World } from '../src/world.ts';
 import { core, countries, fixtureData, manifest } from './fixture.ts';
 
 const data = fixtureData();
@@ -83,5 +84,63 @@ describe('calibration against the fixture tables (uncertainty off)', () => {
     }
     const se = Math.sqrt((survive * (1 - survive)) / n);
     expect(Math.abs(alive / n - survive)).toBeLessThan(4 * se);
+  });
+});
+
+describe('global wealth scale', () => {
+  const usa = byIso.get('USA')!;
+  const ind = byIso.get('IND')!;
+  const central = World.central();
+
+  it('returns the stored percentiles at the stored ranks in the central world', () => {
+    const yi = 2000 - usa.startYear;
+    usa.wealth.ranks.forEach((r, k) => {
+      expect(globalPercentile(usa, 2000, r, central)).toBe(usa.wealth.gp[yi]![k]);
+    });
+  });
+
+  it('interpolates between ranks and rises with rank', () => {
+    const yi = 1990 - ind.startYear;
+    const { ranks, gp } = ind.wealth;
+    const mid = (ranks[3]! + ranks[4]!) / 2;
+    expect(globalPercentile(ind, 1990, mid, central)).toBeCloseTo(
+      (gp[yi]![3]! + gp[yi]![4]!) / 2,
+      9,
+    );
+    let prev = -1;
+    for (let r = 0; r <= 1; r += 0.01) {
+      const g = globalPercentile(ind, 1990, r, central);
+      expect(g).toBeGreaterThanOrEqual(prev);
+      prev = g;
+    }
+  });
+
+  it('stays within 0–100 in every plausible world', () => {
+    fc.assert(
+      fc.property(
+        fc.integer({ min: 0, max: manifest.replicates - 1 }),
+        fc.double({ min: 0, max: 1, noNaN: true }),
+        fc.integer({ min: manifest.minBirthYear, max: manifest.referenceYear }),
+        (rep, rank, year) => {
+          const world = World.forReplicate(rep);
+          for (const c of countries) {
+            const g = globalPercentile(c, year, rank, world);
+            if (!(g >= 0 && g <= 100)) return false;
+          }
+          return true;
+        },
+      ),
+    );
+  });
+
+  it('places a drawn person on the scale for their birth year', async () => {
+    const p = await drawPerson(data, { seed: 7, birthYear: 1975, uncertainty: false });
+    const country = byIso.get(p.birth.iso3)!;
+    const { rank, globalPercentile: gp, basis } = p.birth.wealth;
+    expect(rank).toBeGreaterThanOrEqual(0);
+    expect(rank).toBeLessThan(1);
+    expect(gp).toBe(globalPercentile(country, 1975, rank, central));
+    expect(basis).toBe('backcast');
+    expect(p.sources).toContain('pip-lineup');
   });
 });

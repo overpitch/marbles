@@ -8,7 +8,7 @@
  *   ("plausible versions of the data").
  */
 
-import { birthWeights, deathProbability } from './draw.ts';
+import { birthWeights, deathProbability, globalPercentile } from './draw.ts';
 import type {
   CoreShard,
   CountryShard,
@@ -16,6 +16,7 @@ import type {
   DrawnPerson,
   Sex,
   UncertaintyBasis,
+  WealthBasis,
 } from './types.ts';
 import { World } from './world.ts';
 
@@ -47,7 +48,12 @@ export type ContextStat =
   /** Share of babies of `sex` born in `place` in `birthYear` who died before birthday `birthday`. */
   | (ContextBase & { kind: 'diedBefore'; sex: Sex; birthday: number })
   /** Share of babies of `sex` born in `place` in `birthYear` still alive in `referenceYear`. */
-  | (ContextBase & { kind: 'aliveIn'; sex: Sex; referenceYear: number; age: number });
+  | (ContextBase & { kind: 'aliveIn'; sex: Sex; referenceYear: number; age: number })
+  /**
+   * Share of everyone alive in the world in `birthYear` living on less than the household the
+   * drawn person was born into, at its within-country `rank`.
+   */
+  | (ContextBase & { kind: 'livedOnLess'; rank: number; basis: WealthBasis });
 
 export const INTERVAL = 0.9;
 
@@ -114,6 +120,20 @@ export async function contextFor(data: DataSource, person: DrawnPerson): Promise
       uncertainty: core.birthsUncertainty,
     },
   ];
+
+  const { rank } = person.birth.wealth;
+  const basis = country.wealth.basis[Y - country.startYear];
+  if (basis === undefined) throw new Error(`${country.iso3}: no wealth basis for ${Y}`);
+  stats.push({
+    ...common,
+    kind: 'livedOnLess',
+    rank,
+    basis,
+    estimate: estimateAcross(R, (w) => globalPercentile(country, Y, rank, w) / 100),
+    dataYears: [Y, Y],
+    sources: country.wealth.src,
+    uncertainty: country.wealth.uncertainty,
+  });
 
   if (person.life.status === 'dead') {
     const birthday = person.life.ageAtDeath + 1;

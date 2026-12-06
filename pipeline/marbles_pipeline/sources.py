@@ -101,5 +101,66 @@ SOURCES: dict[str, Source] = {
                 "Funded by USAID. https://api.dhsprogram.com/"
             ),
         ),
+        Source(
+            id="pip-percentiles",
+            title="Poverty and Inequality Platform: Percentiles (survey years, 2021 PPP)",
+            publisher="World Bank",
+            edition="2026-09",
+            url="https://datacatalog.worldbank.org/search/dataset/0063646",
+            license="CC BY 4.0",
+            citation="World Bank (2026). Poverty and Inequality Platform (PIP): Percentiles.",
+            files=(
+                RemoteFile(
+                    "world_100bin_2021ppp.csv",
+                    "https://datacatalogfiles.worldbank.org/ddh-published/0063646/DR0090357/"
+                    "world_100bin.csv",
+                ),
+            ),
+        ),
+        Source(
+            id="pip-lineup",
+            title="Poverty and Inequality Platform: country estimates for every year "
+            "(line-up, 2021 PPP)",
+            publisher="World Bank",
+            edition="retrieved at fetch time (checksum in sources.lock.json)",
+            url="https://pip.worldbank.org/",
+            license="CC BY 4.0",
+            citation="World Bank (2026). Poverty and Inequality Platform. pip.worldbank.org",
+            files=(
+                RemoteFile(
+                    "pip_lineup_2021ppp.csv",
+                    "https://api.worldbank.org/pip/v1/pip?country=all&year=all&fill_gaps=true"
+                    "&povline=3&format=csv&ppp_version=2021",
+                ),
+            ),
+        ),
+        Source(
+            id="maddison-2023",
+            title="Maddison Project Database 2023: GDP per capita",
+            publisher="Groningen Growth and Development Centre",
+            edition="2023",
+            url="https://www.rug.nl/ggdc/historicaldevelopment/maddison/releases/maddison-project-database-2023",
+            license="CC BY 4.0",
+            citation=(
+                "Bolt, J. and van Zanden, J. L. (2024). Maddison style estimates of the "
+                "evolution of the world economy: A new 2023 update. Journal of Economic "
+                "Surveys, 1-41."
+            ),
+            files=(
+                RemoteFile("mpd2023_web.xlsx", "https://dataverse.nl/api/access/datafile/421302"),
+            ),
+        ),
+        Source(
+            id="wid",
+            title="World Inequality Database: top 1% pre-tax national income shares",
+            publisher="World Inequality Lab",
+            edition="retrieved at fetch time (checksum in sources.lock.json)",
+            url="https://wid.world/",
+            license="CC BY 4.0",
+            citation="World Inequality Database (2026). https://wid.world",
+            files=(
+                RemoteFile("wid_all_data.zip", "https://wid.world/bulk_download/wid_all_data.zip"),
+            ),
+        ),
     ]
 }

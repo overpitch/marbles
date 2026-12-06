@@ -9,6 +9,8 @@ export {
   birthWeights,
   sampleSex,
   deathProbability,
+  globalPercentile,
+  sampleBirthWealth,
   UnsupportedBirthYearError,
   type DrawOptions,
 } from './draw.ts';

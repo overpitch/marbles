@@ -543,3 +543,41 @@ file formats and tested on synthetic files. It runs on real surveys once access 
 - **Not yet:** MICS persons and other MICS rounds, IPUMS USA/CPS, DHS women's file (children ever
   born), MICS region crosswalks (no public boundary API; need per-survey tables), and the
   terms-of-use checklist for publishing derived tables (U5).
+
+### M5 (2026-12-06): global wealth scale
+
+- **Sources:** PIP percentiles (100 bins per survey, 2021 PPP; 172 countries, 2,515 survey
+  shapes), PIP line-up (every country and year 1981–2026, 219 countries), WID top 1% pre-tax
+  income shares (215 countries), Maddison Project 2023 GDP per capita (169 countries), WPP 2024
+  population for weights.
+- **Model** (`pipeline/marbles_pipeline/wealth/`): 100 levels per country-year, 1950–2026.
+  Shape from PIP surveys, blended between surveys and held outside them, matching the line-up's
+  welfare type (income or consumption). Countries with no survey shape (45, e.g. Afghanistan,
+  Saudi Arabia, North Korea) get a log-normal fitted to PIP's modeled mean and median. Level from
+  the line-up mean. Top percentile raised to WID's top 1% share where WID is higher. Before
+  1981, the 1981 mean moves with Maddison GDP per capita (elasticity 1), chained to the region's
+  average growth where a country's series is short or missing. 18 territories without PIP
+  estimates use a donor (French overseas departments → France, Western Sahara → Morocco, …).
+  The Channel Islands' joint PIP series stands in for Jersey and Guernsey; Argentina's is
+  urban-only, with a wider margin.
+- **Global percentile** at 21 within-country ranks (0, 0.05, …, 1) per country-year: the
+  WPP-weighted share of the world below that level. Uncertainty: each country-year's log mean
+  gets an SD by basis (survey 0.05 … donor 0.40; backcast adds elasticity and distance terms);
+  64 Monte Carlo worlds, with one shock per country across years, give a global-percentile SD
+  per rank.
+- **Checks** (`data/interim/wealth/report.json`): share of the world below $3/day matches PIP's
+  global figure within 0.21 percentage points in all 46 years 1981–2026 (47.0% in 1981, 9.7% in
+  2026). World Gini 0.69–0.71 from 1950 to 2000, 0.65 by 2026, close to top-adjusted estimates
+  and a little above Bourguignon–Morrisson's ~0.64 for 1950 (they used no top correction).
+- **Shards: schema v3.** Each country shard has `wealth` (`ranks`, `gp`, `gpSd`, `basis` per
+  year, `uncertainty`, `src`). The engine adds `globalPercentile(country, year, rank, world)`,
+  linear between ranks, shifted by `gpSd × shock("wealth:ISO")`. A draw samples the
+  household's within-country rank uniformly (its correct marginal; M4 birth hands will tie it to
+  region and parents' education) and records the global percentile and basis. The story gains
+  one context number: "In 1962, about N out of 100 people in the world lived on less than the
+  household you were born into", with range, basis note and sources; methodology §wealth
+  documents the scale and its assumed margins (`assumed-wealth-v1`).
+- **Known limits:** the bottom percentile of income surveys is noisy (rich countries' poorest
+  1% report near-zero incomes), so ranks below 0.05 can map far down the world scale; mixing
+  income and consumption surveys makes consumption countries look a little more equal; no WID
+  cross-check of the pre-1981 backcast yet (WID's own national series are available for it).

@@ -9,14 +9,16 @@ statistics, so across many draws, the drawn people look like the real people bor
 
 ## How a life is simulated in this build {#simulation}
 
-This early build simulates three things:
+This early build simulates four things:
 
 1. **Country of birth**, in proportion to the number of babies born in each country that year.
 2. **Sex at birth**, from each country's sex ratio at birth that year.
-3. **Survival**, year by year. In each year of life, the drawn person may die, with the chance
+3. **The household's place on the world's income scale** in the birth year (see
+   [The world's income scale](#wealth)).
+4. **Survival**, year by year. In each year of life, the drawn person may die, with the chance
    of dying at that age, in that country, in that calendar year. A baby born in 1962 uses the
    1962 chance of dying in the first year of life, the 1963 chance of dying at age one, and so
    on. This follows the life of one birth cohort through history, not today's conditions.
 
-Countries are today's countries, as defined by the UN for its population estimates. Family
-circumstances, migration and causes of death will be added in later builds.
+Countries are today's countries, as defined by the UN for its population estimates. Region,
+parents' schooling, migration and causes of death will be added in later builds.

@@ -80,10 +80,18 @@ test('the methodology page explains uncertainty and lists sources', async ({ pag
   const offsite = watchThirdParty(page);
   await page.goto('/methodology');
   await expect(page.getByRole('heading', { level: 1, name: 'How Marbles works' })).toBeVisible();
-  for (const id of ['uncertainty', 'assumed-wpp-v1', 'numbers', 'sources', 'privacy']) {
+  for (const id of [
+    'uncertainty',
+    'assumed-wpp-v1',
+    'numbers',
+    'wealth',
+    'assumed-wealth-v1',
+    'sources',
+    'privacy',
+  ]) {
     await expect(page.locator(`#${id}`)).toBeVisible();
   }
-  await expect(page.locator('#sources + p + ul > li')).toHaveCount(2);
+  await expect(page.locator('#sources + p + ul > li')).toHaveCount(6);
   await expectAccessible(page);
   expect(offsite).toEqual([]);
 });

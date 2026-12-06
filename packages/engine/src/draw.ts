@@ -2,14 +2,18 @@
  * Birth-year mode (MVP): draw a person born in the user's birth year and walk their life to the
  * reference year.
  *
- * Current scope: birth country (by births), sex (by sex ratio at birth) and a year-by-year
- * survival walk on the cohort diagonal of WPP life tables. No circumstance-adjusted mortality or
- * migration yet (M6, M7).
+ * Current scope: birth country (by births), sex (by sex ratio at birth), the household's place on
+ * the global wealth scale, and a year-by-year survival walk on the cohort diagonal of WPP life
+ * tables. No circumstance-adjusted mortality or migration yet (M6, M7).
+ *
+ * Until birth hands (M4) tie the household's rank to region and parents' education, the rank is
+ * uniform within the country, which is its correct marginal distribution.
  */
 
 import { dexp, shiftLogit } from './dmath.ts';
 import { Stream } from './prng.ts';
 import type {
+  BirthWealth,
   CoreShard,
   CountryShard,
   DataSource,
@@ -73,6 +77,44 @@ export function sampleSex(country: CountryShard, birthYear: number, stream: Stre
   return stream.bernoulli(srb / (100 + srb)) ? 'male' : 'female';
 }
 
+/**
+ * Global percentile (0–100) of a household at within-country `rank` (0–1) in `year`: linear
+ * between the stored ranks, shifted by this world's shock for the country.
+ */
+export function globalPercentile(
+  country: CountryShard,
+  year: number,
+  rank: number,
+  world: World,
+): number {
+  const { ranks, gp, gpSd } = country.wealth;
+  const yi = year - country.startYear;
+  const row = gp[yi];
+  const sdRow = gpSd[yi];
+  if (!row || !sdRow) throw new Error(`${country.iso3}: no wealth scale for ${year}`);
+  const r = Math.min(1, Math.max(0, rank));
+  let i = 0;
+  while (i < ranks.length - 2 && r > ranks[i + 1]!) i++;
+  const r0 = ranks[i]!;
+  const r1 = ranks[i + 1]!;
+  const f = r1 > r0 ? (r - r0) / (r1 - r0) : 0;
+  const lerp = (a: number[]) => a[i]! + f * (a[i + 1]! - a[i]!);
+  const value = lerp(row) + lerp(sdRow) * world.shock(`wealth:${country.iso3}`);
+  return Math.min(100, Math.max(0, value));
+}
+
+export function sampleBirthWealth(
+  country: CountryShard,
+  birthYear: number,
+  world: World,
+  stream: Stream,
+): BirthWealth {
+  const rank = stream.uniform();
+  const basis = country.wealth.basis[birthYear - country.startYear];
+  if (basis === undefined) throw new Error(`${country.iso3}: no wealth basis for ${birthYear}`);
+  return { rank, globalPercentile: globalPercentile(country, birthYear, rank, world), basis };
+}
+
 /** Probability of dying between exact age `age` and `age + 1` during calendar year `year`. */
 export function deathProbability(
   country: CountryShard,
@@ -127,6 +169,7 @@ export async function drawPerson(data: DataSource, opts: DrawOptions): Promise<D
   const entry = core.countries[ci]!;
   const country = await data.country(entry.iso3);
   const sex = sampleSex(country, birthYear, new Stream(seed, 'birth.sex'));
+  const wealth = sampleBirthWealth(country, birthYear, world, new Stream(seed, 'birth.wealth'));
   const life = walkLife(
     country,
     sex,
@@ -142,8 +185,16 @@ export async function drawPerson(data: DataSource, opts: DrawOptions): Promise<D
     build: manifest.build,
     referenceYear: manifest.referenceYear,
     birthYear,
-    birth: { iso3: entry.iso3, countryName: entry.name, countryNameIn: entry.nameIn, sex },
+    birth: {
+      iso3: entry.iso3,
+      countryName: entry.name,
+      countryNameIn: entry.nameIn,
+      sex,
+      wealth,
+    },
     life,
-    sources: [...new Set([...entry.src, ...country.src.srb, ...country.src.q])],
+    sources: [
+      ...new Set([...entry.src, ...country.src.srb, ...country.wealth.src, ...country.src.q]),
+    ],
   };
 }

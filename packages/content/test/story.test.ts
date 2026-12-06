@@ -83,7 +83,13 @@ describe('story harness (fixture data)', () => {
       build: 'x',
       referenceYear: 2026,
       birthYear: 1962,
-      birth: { iso3: 'NGA', countryName: 'Nigeria', countryNameIn: 'Nigeria', sex: 'female' },
+      birth: {
+        iso3: 'NGA',
+        countryName: 'Nigeria',
+        countryNameIn: 'Nigeria',
+        sex: 'female',
+        wealth: { rank: 0.5, globalPercentile: 50, basis: 'survey' },
+      },
       life: { status: 'dead', deathYear: 2002, ageAtDeath: 40 },
       sources: [],
     };
@@ -93,11 +99,18 @@ describe('story harness (fixture data)', () => {
     expect(text[1]).toMatch(
       /^In 1962, about (1 in \d+|\d+ out of 100) babies born in the world were born in Nigeria\.$/,
     );
-    expect(text[2]).toBe('You died in 2002, when you were 40 years old.');
-    expect(text[3]).toMatch(
+    expect(text[2]).toMatch(
+      /^In 1962, about \d+ out of 100 people in the world lived on less than the household you were born into\.$/,
+    );
+    const wealth = story[2]!.segments.find((s) => typeof s !== 'string');
+    expect(wealth && typeof wealth !== 'string' && wealth.details.join(' ')).toContain(
+      'Figures before 1981 are carried back',
+    );
+    expect(text[3]).toBe('You died in 2002, when you were 40 years old.');
+    expect(text[4]).toMatch(
       /^Of the girls born in Nigeria in 1962, about \d+ out of 100 died before their 41st birthday\.$/,
     );
-    const num = story[3]!.segments.find((s) => typeof s !== 'string');
+    const num = story[4]!.segments.find((s) => typeof s !== 'string');
     expect(num && typeof num !== 'string' && num.range).toMatch(
       /^Range: \d+ out of 100 to \d+ out of 100\.$/,
     );
@@ -118,6 +131,7 @@ describe('story harness (fixture data)', () => {
         countryName: 'United States',
         countryNameIn: 'the United States',
         sex: 'male',
+        wealth: { rank: 0.5, globalPercentile: 50, basis: 'survey' },
       },
       life: { status: 'dead', deathYear: 1990, ageAtDeath: 0 },
       sources: [],

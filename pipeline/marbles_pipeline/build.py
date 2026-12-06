@@ -1,4 +1,5 @@
-"""Build the data shards the web app samples from (WPP births, sex ratio, life tables)."""
+"""Build the data shards the web app samples from (WPP births, sex ratio, life tables, and the
+global wealth scale from ``marbles-pipeline wealth``)."""
 
 from __future__ import annotations
 
@@ -16,7 +17,7 @@ from .paths import BUILD_DIR, INTERIM_DIR
 from .sources import SOURCES
 from .uncertainty import BIRTHS_LOG_SD, Q_LOGIT_SD, basis
 
-SCHEMA_VERSION = 2  # keep in step with packages/engine/src/types.ts
+SCHEMA_VERSION = 3  # keep in step with packages/engine/src/types.ts
 MIN_BIRTH_YEAR = 1950
 REPLICATES = 200
 Q_SCALE = 10_000_000  # probabilities stored as integers per 10 million
@@ -26,6 +27,31 @@ WPP_PROJECTED_FROM = 2024  # first WPP 2024 year that is a projection, not an es
 
 SRC_INDICATORS = "wpp2024-indicators"
 SRC_LIFETABLES = "wpp2024-lifetables"
+SRC_WEALTH = ["pip-lineup", "pip-percentiles", "wid", "maddison-2023", SRC_INDICATORS]
+BASIS_ASSUMED_WEALTH_V1 = "assumed-wealth-v1"
+WEALTH_TABLE = INTERIM_DIR / "wealth" / "global_percentiles.parquet"
+
+
+def load_wealth(start: int, end: int) -> pl.DataFrame:
+    if not WEALTH_TABLE.exists():
+        raise FileNotFoundError(f"{WEALTH_TABLE} is missing: run `marbles-pipeline wealth` first")
+    df = pl.read_parquet(WEALTH_TABLE).filter(pl.col("year").is_between(start, end))
+    return df.sort("iso3", "year")
+
+
+def _wealth_block(rows: pl.DataFrame, start: int, end: int, iso3: str) -> dict[str, Any]:
+    from .wealth.model import KNOTS
+
+    if rows["year"].to_list() != list(range(start, end + 1)):
+        raise ValueError(f"{iso3}: wealth years incomplete; rebuild `marbles-pipeline wealth`")
+    return {
+        "ranks": [float(k) for k in KNOTS],
+        "gp": [[round(v, 2) for v in r] for r in rows["gp"].to_list()],
+        "gpSd": [[round(v, 2) for v in r] for r in rows["gp_sd"].to_list()],
+        "basis": rows["basis"].to_list(),
+        "uncertainty": basis(basis_id=BASIS_ASSUMED_WEALTH_V1),
+        "src": SRC_WEALTH,
+    }
 
 
 def _country_rows(df: pl.DataFrame | pl.LazyFrame) -> Any:
@@ -121,6 +147,7 @@ def build(
 
     ind = load_indicators(start, end)
     lt = load_life_tables(start, end)
+    wealth = load_wealth(start, end)
     if countries:
         ind = ind.filter(pl.col("iso3").is_in(countries))
         lt = lt.filter(pl.col("iso3").is_in(countries))
@@ -158,6 +185,7 @@ def build(
             },
             "qLogitSd": Q_LOGIT_SD.series(start, end),
             "qUncertainty": basis(),
+            "wealth": _wealth_block(wealth.filter(pl.col("iso3") == iso3), start, end, iso3),
             "src": {"srb": [SRC_INDICATORS], "q": [SRC_LIFETABLES]},
         }
         _write_json(out_dir / "country" / f"{iso3}.json", shard)
@@ -190,7 +218,8 @@ def build(
         "sources": [
             {**SOURCES[s].manifest_entry(), "projectedFrom": WPP_PROJECTED_FROM}
             for s in (SRC_INDICATORS, SRC_LIFETABLES)
-        ],
+        ]
+        + [SOURCES[s].manifest_entry() for s in SRC_WEALTH if s != SRC_INDICATORS],
         "shards": shards,
     }
     _write_json(out_dir / "manifest.json", manifest)
