@@ -1,0 +1,451 @@
+# Marbles MVP: Technical Plan
+
+_Draft v1, 2026-12-05. Implements [requirements.md](requirements.md) (v1), release 1:
+"Born in the user's birth year", births 1950 to the reference year._
+
+---
+
+## 1. Shape of the system
+
+```
+ ┌───────────────────────────── offline, on the user's machine ─────────────────────────────┐
+ │                                                                                          │
+ │  public sources ──┐                                                                      │
+ │  (WPP, PIP, WID,  │   Python pipeline                      TS engine (Node)              │
+ │   UN DESA, GBD…)  ├─► fetch → harmonize → estimate ─► shards ─► trade banks ─► validate  │
+ │  restricted       │            (+ admin-1 crosswalk,      │       + template render     │
+ │  microdata ───────┘             raking, disclosure)       │                             │
+ │  (DHS, MICS, IPUMS; gitignored, never leaves the machine) │                             │
+ └───────────────────────────────────────────────────────────┼─────────────────────────────┘
+                                                             ▼
+                               data build (e.g. 2026.1), published as a GitHub Release
+                                          (the open-data publication)
+                                                             │
+                                  GitHub Actions: build site + attach data build
+                                                             ▼
+                          GitHub Pages: SvelteKit static app + /data/2026.1/* shards
+                                                             │
+                                                             ▼
+                        Browser: TS engine samples the drawn person from shards
+```
+
+The **TypeScript simulation engine is the one source of truth for sampling.** The browser
+runs it for each draw. The pipeline runs the same engine in Node to pre-simulate trade banks
+(§5.6), run calibration checks (§8) and render template samples (§6.3). Python never
+re-implements sampling. It only estimates the tables the engine reads.
+
+---
+
+## 2. Things the user needs to start now (lead times)
+
+| #   | Action                                                                                                                                                                                                 | Why                                                     | Lead time              |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------- | ---------------------- |
+| U1  | Register with **The DHS Program** and request datasets for all countries/surveys. Describe the project as a non-commercial public educational simulator that publishes only aggregated derived tables. | Birth hands, mortality gradients, fertility             | Days per request batch |
+| U2  | Register with **UNICEF MICS**.                                                                                                                                                                         | Birth hands where DHS is absent                         | Days                   |
+| U3  | Register with **IPUMS International**, **IPUMS USA**, **IPUMS CPS** (project description required).                                                                                                    | Joint structure for non-DHS countries and older cohorts | Days                   |
+| U4  | Create an **IHME GBD** account (Results Tool download).                                                                                                                                                | Causes of death                                         | Same day               |
+| U5  | Read each source's terms on **publishing derived tables** (DHS, MICS, IPUMS, GBD) and confirm they allow our open-data release with min-cell rules. I'll prepare a checklist.                          | Requirements §11 open data                              | —                      |
+| U6  | Choose the code license: MIT or Apache-2.0.                                                                                                                                                            | Repo setup                                              | —                      |
+
+Raw downloads go in `pipeline/data/restricted/` (gitignored). Credentials go in a local
+`.env` (gitignored) or the OS keychain.
+
+---
+
+## 3. Repository layout
+
+```
+marbles/
+├── docs/                      requirements, this plan, methodology sources (markdown)
+├── pipeline/                  Python (uv-managed)
+│   ├── pyproject.toml
+│   ├── marbles_pipeline/
+│   │   ├── fetch/             public-source downloaders (cached, checksummed)
+│   │   ├── ingest/            DHS / MICS / IPUMS readers → harmonized parquet
+│   │   ├── geo/               admin-1 boundaries, survey-region crosswalks, simplification
+│   │   ├── estimate/          birth hands, raking, mortality, wealth, migration, outcomes, causes
+│   │   ├── uncertainty/       interval → distribution parameters, replicate groups
+│   │   ├── disclose/          min-cell checks, collapsing, smoothing
+│   │   ├── export/            shard writers, manifest, source registry
+│   │   └── cli.py             `marbles-pipeline <stage>`; stages cache to data/interim
+│   └── data/                  gitignored: raw/, restricted/, interim/, build/
+├── packages/
+│   ├── engine/                TS: PRNG, shard types, sampler, life walk, outcomes, trade
+│   └── content/               ICU message files (en), story templates, banned-word list
+├── apps/web/                  SvelteKit static app
+├── tools/                     Node scripts: build trade banks, calibrate, render samples
+├── .github/workflows/         ci.yml, deploy.yml
+├── pnpm-workspace.yaml
+└── .pre-commit-config.yaml    blocks restricted paths, large files, secrets
+```
+
+- **Tooling:** pnpm workspaces for TS; **uv** for Python (not installed yet; M0 installs it).
+- **Pipeline orchestration:** a plain Python CLI. Stages are idempotent and cached by input
+  hash, with a `make`-style top-level target (`make data`). No workflow engine needed at
+  this scale.
+
+---
+
+## 4. Data model (shards)
+
+All shards live under `/data/<build>/`. Numbers are quantized integers in JSON; GitHub Pages
+gzips JSON. If the size budgets in §7.3 are missed, switch to a binary typed-array container.
+
+### 4.1 `manifest.json`
+
+- `build` (e.g. `2026.1`), `referenceYear`, `minBirthYear` (1950), `replicates` (R).
+- `sources[]`: id, title, publisher, edition/year, URL, license, citation text.
+- `shards{}`: path → hash and byte size, for cache-busting and integrity.
+- `fidelity{}`: ISO3 × period → tier, which also feeds the methodology page.
+
+### 4.2 `core.json` (loads first; target ≤ 60 KB gz)
+
+- Countries: ISO3, display name, historical names by year range (e.g. BGD: "East Pakistan"
+  1947–1971), admin-1 count, fidelity tier.
+- **Births by country × birth year** (1950–ref) with uncertainty parameters.
+- Sex ratio at birth by country × year.
+
+### 4.3 `country/<ISO3>.json` (on demand; target ≤ 120 KB gz each)
+
+- **Birth places:** admin-1 × urban share of births, by 5-year birth period.
+- **Birth hand:** joint table of wealth decile (within-country) × mother's education ×
+  father's education (4 levels each: none / primary / secondary / tertiary) per
+  admin-1 × urban × period, stored as Dirichlet parameters (mean shares + effective sample
+  size, so uncertainty comes with the table).
+- **Wealth mapping:** within-country rank → global PPP percentile, by year (§5.3).
+- **Mortality:** WPP single-age probability of dying `q(sex, age, year)` for 1950–2100
+  (projections are used for expected lifespan); relative-risk coefficients by stratum and
+  age band; calibration factors (§5.2).
+- **Migration:** annual emigration hazard by sex × age band × period; destination shares by
+  period; rural → urban hazard by age band × period.
+- **Outcomes:** conditional tables for education attained, adult wealth decile and children
+  ever born (§5.5).
+- **Causes of death:** shares of ~20 GBD level-2 causes by sex × age band × year.
+- Every table carries `src` ids (into the manifest) and `ci` (interval or distribution
+  parameters).
+
+### 4.4 `trade/<birthYear>.json` (target ≤ 100 KB gz each)
+
+A pre-simulated bank of N = 10,000 drawn persons per birth year. Each record holds its
+**seed** and four axis values (expected or actual lifespan, wealth percentile, years of
+schooling, survived to 5). See §5.6.
+
+### 4.5 `geo/world.topo.json` and `geo/admin1/<ISO3>.topo.json`
+
+Simplified with mapshaper in the pipeline (target: world ≤ 60 KB gz; admin-1 ≤ 80 KB gz
+per country).
+
+---
+
+## 5. Model and engine
+
+### 5.1 Determinism and uncertainty
+
+- **PRNG:** a counter-based generator (e.g. Philox or a SplitMix64-style hash) keyed by
+  `(drawSeed, streamName)`. Each decision gets its own named stream, so results don't depend
+  on load order or on how many numbers an earlier step consumed.
+- **Two-stage draw** (requirements §9):
+  1. Pick a **replicate** `r ∈ [0, R)` from the seed (R = 200, tunable).
+  2. Each uncertain parameter group `g` gets its shock from `hash(r, g)`: a standard normal on
+     the logit/log scale for rates, a Dirichlet draw for tables. Parameters in the same group
+     move together, so correlated uncertainty, such as one survey feeding many cells, stays
+     correlated.
+- **Bit-reproducible across JS engines:** the bank (§5.6) is simulated in Node and replayed
+  in Safari, Chrome and Firefox, so the engine must not depend on `Math.exp/log/pow`
+  rounding at decision points.
+  - Decisions compare **integer** uniform draws against **integer-quantized** probabilities.
+  - Transcendental functions needed for sampling (normal, gamma) use the engine's own
+    deterministic implementations.
+  - A CI test replays bank records in all three browsers (§8).
+
+### 5.2 Birth and the life walk
+
+1. **Country** ~ births share in birth year Y (core shard).
+2. Load `country/<ISO3>`. Sample **admin-1 × urban**, then **sex**.
+3. **Birth hand** ~ Dirichlet-perturbed joint table for that cell: wealth decile, mother's
+   and father's education.
+4. **Walk** for each year `t = Y … ref`, at age `a = t − Y`, in the current country `c`:
+   - **Death:** `q_i = q_c(sex, a, t) × RR(stratum_i, a) × k_c(sex, a, t)`, where the stratum is
+     wealth quintile × urban × mother's education × region group.
+     - RR coefficients come from DHS birth histories (under-5) and sibling histories (adult)
+       plus a literature prior. Where data are thin, they are pooled hierarchically across
+       countries.
+     - The calibration factor `k` is computed in the pipeline so the population-weighted mean
+       of `q_i` over that year's survivors equals the WPP table value.
+   - If dead: sample the **cause** from GBD shares for (c, sex, age band, t). Stop.
+   - **Migration:** emigrate with probability `h_c(sex, a, t)`, then sample a destination. If
+     the drawn person moves, `c` changes and the new country's shard loads. Separately,
+     rural → urban with probability `u_c(a, t)`.
+5. **Expected lifespan** for a drawn person alive at the reference year: computed
+   analytically, with no simulation, from future `q` on the cohort diagonal using WPP
+   projections, the same RR and the projected `k`.
+
+### 5.3 Global wealth percentile
+
+- Within-country rank comes from the DHS/MICS wealth index (weighted percentile) or an asset
+  index built the same way from census variables (IPUMS).
+- Rank → global percentile per year: country distributions from **PIP percentiles**, with the
+  top ~1% replaced by **WID** shares, combined into a global PPP distribution weighted by
+  population.
+- **Gap to resolve in M5:** PIP lineup years begin around 1981. For 1950–1980, backcast each
+  country's distribution by holding the earliest observed shape and shifting the mean with
+  GDP per capita (Maddison Project), checked against WID where it has early series.
+  Document this, and give those years wider uncertainty.
+
+### 5.4 Admin-1 geography over time
+
+- One **stable admin-1 boundary set** (present-day, from an open-licensed source chosen at
+  pipeline setup, e.g. geoBoundaries).
+- DHS "regions" are survey sampling regions and change between rounds. The pipeline keeps a
+  **crosswalk per survey**: survey region → stable admin-1, split by population share where
+  they don't nest. The DHS Spatial Data Repository boundaries help build it.
+- Countries are present-day (as in WPP). The narrative may add the historical name
+  ("then East Pakistan") from `core.json`.
+
+### 5.5 Attributes today or at death ("matching to real survey people")
+
+The shipped data may contain no respondent rows (requirements §11), so matching becomes a
+**chain of conditional tables estimated from respondents** at build time:
+
+1. **Education attained** ~ P(own education | parents' education, sex, cohort, urban at
+   birth, country of birth). Mobility comes from the **World Bank Global Database on
+   Intergenerational Mobility (GDIM)**. Marginals are raked to **Wittgenstein Centre (WCDE)**
+   attainment by country × cohort × sex.
+2. **Adult wealth decile** ~ P(wealth | own education, age band, urban, current country),
+   plus a rank-persistence term from wealth at birth. Fitted on DHS/MICS/IPUMS adults, so
+   only survivors are in the fitting data (survivor bias handled, as required). For migrants,
+   the destination's table is used, conditioned on foreign-born where the census records
+   birthplace. Elsewhere this is a documented simplification.
+3. **Children ever born** ~ P(CEB | sex, education, cohort, urban, country), from DHS/MICS
+   birth histories and IPUMS. Truncated at the age reached (alive) or the age at death.
+
+These steps add three sources: **GDIM**, **WCDE** and **Maddison Project**. All are open;
+they need adding to requirements §10.1.
+
+### 5.6 The 100-marble trade
+
+- The pipeline runs the engine in Node to simulate **N = 10,000 drawn persons per birth year**
+  and stores each one's seed and four axis values (§4.4).
+- **Client:** sample 100 records from the bank (seeded), and show the spread on each axis with
+  the user's drawn person's position.
+- **Swap:** pick one of the 100 at random and **replay its seed** through the engine, loading
+  its country shard, for the full reveal. Replay must match the bank's axis values exactly
+  (§5.1, tested in CI).
+- The user's own drawn person comes from a fresh seed, not from the bank. Its four axis values
+  come straight from the engine.
+
+### 5.7 Context numbers
+
+Context lines such as "about 1 in 7 babies born in your region that year died before age one"
+are **computed by the engine from the same tables and replicate** that produced the drawn
+person, population-weighted over the relevant cell. The context therefore always agrees with
+the simulation. The popover cites the underlying sources and the conditioning level
+(admin-1 × urban × year, or coarser where the data are).
+
+---
+
+## 6. Web app
+
+### 6.1 Routes
+
+- `/`: one-paragraph intro (no judgment words) and a birth-year input (number or select).
+  Years before 1950 get a plain "not yet supported" message. Hidden modes are absent from
+  the UI.
+- `/draw`: the result. **State stays in memory and is not put in the URL**, so a copied link
+  never reveals the user's birth year. _(Open question O1.)_
+- `/methodology`: built from `docs/methodology/*.md` plus the manifest (sources table,
+  fidelity tiers by country).
+- `/about`
+
+### 6.2 Components
+
+- `BirthYearForm`
+- `Story`: the template-rendered paragraph
+- `GlobeCard`: d3-geo orthographic on canvas. Rotates to the birth country, loads its admin-1
+  layer and pins the region, with a second pin for the current or death place if the drawn
+  person migrated. With `prefers-reduced-motion` it jumps instead of animating. The canvas is
+  `aria-hidden`, with a visible text equivalent.
+- `DataCards`: expandable sections for birth, life, today/at death.
+- `Num`: a hedged number that opens a popover (`<button aria-expanded>`) with range, source,
+  year and conditioning level.
+- `TradePanel`: four axis strips, each showing 100 dots with the user's drawn person
+  highlighted; a "Swap for one of these 100, at random" button; one use per draw.
+- `NotSupported`
+
+### 6.3 Narrative templates
+
+- Story = an ordered list of **sentence blocks** (birth, family, early-death or survival,
+  migration, today/at death, context). Each block is an ICU MessageFormat message with
+  `select` on sex and alive/dead and `plural` on counts.
+- **i18n library:** whichever of Paraglide JS or svelte-i18n (intl-messageformat) supports
+  ICU `select`/`plural` with the smallest bundle; decided in M1 by a spike.
+- **Template harness** (Node): render ≥ 100,000 seeded draws and check:
+  - every block variant is exercised (coverage report);
+  - no unresolved placeholders, and agreement holds;
+  - no contradictions (e.g. a dead drawn person with a "today" sentence);
+  - the banned-word lint;
+  - it writes `review/samples.md`, a stratified sample covering every branch, **for the user's
+    review** before release.
+
+### 6.4 Number formatting
+
+- `formatFrequency(p, ci)` → "about 1 in 7" or "23 out of 100", with precision chosen from
+  the interval width. Unit-tested against a table of cases.
+
+---
+
+## 7. Quality gates
+
+### 7.1 Accessibility (WCAG 2.2 AA)
+
+- axe-core in Playwright on every page and state.
+- A manual screen-reader pass (VoiceOver iOS and macOS, TalkBack) before release.
+- Keyboard-only walkthrough of draw → popovers → trade.
+
+### 7.2 Privacy
+
+- CI check: the built site contains no third-party origins (fonts and all assets self-hosted).
+- No analytics, cookies or localStorage of the birth year.
+
+### 7.3 Performance (mobile-first, low-end)
+
+Lighthouse CI on Moto G-class throttling with slow 4G, plus a manual 3G check:
+
+| Budget                                   | Target                    |
+| ---------------------------------------- | ------------------------- |
+| JS (gz), initial route                   | ≤ 90 KB                   |
+| `core.json` + world topology             | ≤ 120 KB                  |
+| Time to first draw result on slow 3G     | ≤ 6 s                     |
+| Draw compute (sample + walk + narrative) | ≤ 50 ms on low-end device |
+
+### 7.4 Data governance
+
+- Pre-commit hooks and CI block `pipeline/data/**`, files > 5 MB and secret patterns.
+- The `disclose` stage enforces a **minimum unweighted cell size** (default 25, tunable)
+  before any table derived from microdata is exported. Undersized cells collapse into their
+  parent (admin-1 → country, decile → quintile) or are shrunk toward it.
+- Export writes a disclosure report, kept with the data build.
+
+---
+
+## 8. Validation (the "high fidelity" proof)
+
+A calibration suite runs the engine in Node over large simulated cohorts (≥ 200,000 per
+tested birth year) and compares the results to targets the model was **not** directly fitted
+to where possible:
+
+| Check                                                                                                 | Target                                   |
+| ----------------------------------------------------------------------------------------------------- | ---------------------------------------- |
+| Births by country, by year                                                                            | WPP (should match within sampling error) |
+| Survival curve by country × sex on the cohort diagonal                                                | WPP life tables                          |
+| Under-5 mortality by wealth quintile and by urban/rural                                               | DHS published estimates (STATcompiler)   |
+| Survivors by **current country** and age at the reference year (tests migration + mortality together) | WPP population by age                    |
+| Foreign-born share by destination × age                                                               | UN DESA migrant stock                    |
+| Educational attainment by cohort × sex                                                                | WCDE                                     |
+| Global wealth percentiles of the reference-year living cohort                                         | PIP/WID                                  |
+| Cause-of-death mix by age band                                                                        | GBD                                      |
+| Bank replay: N sampled bank records reproduce exactly                                                 | in Chromium, WebKit and Firefox          |
+
+The suite writes `validation/report.html` per data build, which also feeds the
+methodology page.
+
+---
+
+## 9. CI/CD
+
+- **`ci.yml`** (every push/PR): lint (eslint, ruff), type-check (tsc, svelte-check, mypy),
+  unit tests (vitest, pytest), engine property tests (fast-check), template harness on a
+  fixture data build, Playwright + axe on the fixture build, the privacy origin check.
+- **Data builds run locally**, because they need restricted microdata.
+  `make data BUILD=2026.1` → pipeline → trade banks → validation → tarball.
+  Publishing creates a **GitHub Release** `data-2026.1` holding the shards, the open-data
+  tables (CSV/Parquet), source licenses and citations, the disclosure report and the
+  validation report.
+- **`deploy.yml`** (on main): build the SvelteKit static site, download the pinned data
+  release into `/data/<build>/`, run Lighthouse CI, deploy to **GitHub Pages**.
+- A small **fixture data build** of 3–4 countries, built only from public data, lives in the
+  repo so CI and contributors can run everything without restricted access.
+
+---
+
+## 10. Milestones
+
+Sizes are relative: S < M < L < XL.
+
+| #   | Milestone                                  | Delivers                                                                                                                                                                           | Size |
+| --- | ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---- |
+| M0  | **Foundations**                            | Repo, workspaces, uv, pre-commit guards, CI skeleton, license, Pages deploy of a placeholder                                                                                       | S    |
+| M1  | **Thin vertical slice (public data only)** | WPP births + life tables at country level; engine (PRNG, replicates, walk without RR or migration); minimal story; birth-year form; death year/age; deployed. Also the i18n spike. | M    |
+| M2  | **Traceability plumbing**                  | Source registry, manifest, `Num` popovers, `formatFrequency`, uncertainty groups end to end, methodology page skeleton                                                             | M    |
+| M3  | **Microdata ingest + geography**           | DHS/MICS/IPUMS readers → harmonized schema; stable admin-1 set; survey crosswalks; disclosure stage                                                                                | XL   |
+| M4  | **Birth hands**                            | Admin-1 × urban birth shares; joint wealth × parents' education tables; raking; donor assignment; fidelity tiers                                                                   | L    |
+| M5  | **Global wealth scale**                    | PIP + WID stitching; 1950–1980 backcast                                                                                                                                            | M    |
+| M6  | **Mortality gradients**                    | RR estimation, calibration factors, expected lifespan                                                                                                                              | L    |
+| M7  | **Migration**                              | Emigration hazards, destinations, rural → urban                                                                                                                                    | L    |
+| M8  | **Life outcomes + causes**                 | Education (GDIM/WCDE), adult wealth, children ever born; GBD causes incl. pre-coverage modeling                                                                                    | L    |
+| M9  | **Trade**                                  | Bank generation, cross-browser replay test, `TradePanel`                                                                                                                           | M    |
+| M10 | **Experience**                             | Full templates + harness + your review; globe card; data cards; accessibility pass; performance budget                                                                             | L    |
+| M11 | **Validation + launch**                    | Calibration suite green, methodology page complete, data release, launch                                                                                                           | M    |
+
+M1 runs on public data only, so it can start before the registrations (U1–U4) clear. M3 is
+the critical path once access arrives.
+
+---
+
+## 11. Risks
+
+| Risk                            | Impact                                                | Mitigation                                                                                                                                                                                             |
+| ------------------------------- | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Pre-1985 birth hands (no DHS)   | Least reliable starting hands, 1950s–70s              | IPUMS 1960–80 census rounds; DHS retrospective histories; WCDE/WUP marginals; widest uncertainty; documented tiers                                                                                     |
+| PIP has no lineup before ~1981  | Wealth percentiles for early cohorts                  | Maddison-based backcast + WID cross-check (§5.3)                                                                                                                                                       |
+| GBD year coverage               | Cause of death for early-life deaths in the 1950s–70s | **Check the current GBD release's first year** (the requirements say 1980; recent releases may start in 1990); model earlier years from the earliest GBD year + WHO Mortality Database where available |
+| Survey-region instability       | Admin-1 accuracy                                      | Per-survey crosswalks; fall back to country level                                                                                                                                                      |
+| Data terms vs open publication  | Could block publishing some derived tables            | U5 review; min-cell disclosure; publish only what the terms permit and keep the rest as site-only shards if needed                                                                                     |
+| Cross-engine float differences  | Trade replay mismatch                                 | Integer decision rule, own transcendental functions, CI replay test                                                                                                                                    |
+| Shard size creep                | Slow on low-end phones                                | Budgets in CI; quantization; binary container fallback                                                                                                                                                 |
+| Migration flows from stock data | Plausible but modeled moves                           | Open bilateral flow estimates (e.g. Abel's) for 1990+, World Bank bilateral stocks 1960–2000 for earlier; validated against foreign-born shares                                                        |
+
+---
+
+## 12. Open questions (for the user)
+
+- **O1. URL state:** keep the draw only in memory (current plan, private), or put
+  `seed + birth year` in the URL fragment so a page refresh or bookmark reproduces it (but a
+  copied link reveals the birth year)?
+- **O2. Requirements updates:** add GDIM, WCDE, Maddison Project, the WHO Mortality Database
+  and bilateral migration flow estimates to the source list, and record the
+  "conditional-table chain" interpretation of survey matching (§5.5).
+- **O3. GBD start year:** if the current release starts in 1990, accept modeled causes for all
+  pre-1990 deaths?
+
+---
+
+## 13. Progress log
+
+### M0 + M1 (2026-12-05)
+
+Done: repo skeleton (pnpm workspaces, uv pipeline, pre-commit guard, ESLint/Prettier, ruff/mypy,
+CI and Pages deploy workflows), and a working birth-year slice on public data.
+
+Decisions and deviations made during the build:
+
+- **WPP 2024, not 2026.** No WPP 2026 files were found at the UN's download paths, so build
+  `2026.0-m1` uses WPP 2024. Years 2024–2026 come from its medium-variant projections.
+- **Life walk timing:** the age-`a` probability of dying is taken from the life table of calendar
+  year `birthYear + a`, and death is dated to that year. This is accurate to within a year; it
+  can be refined later with the life tables' `ax` values.
+- **Uncertainty placeholders:** WPP 1950–2023 estimates have no published intervals. M1 uses
+  documented defaults: log-SD 0.03 on each country's births and logit-SD 0.05 on each country ×
+  sex mortality schedule. M2 replaces these with source- and tier-based values.
+- **i18n: `intl-messageformat`** (about 18 KB gzipped), chosen for full ICU `select`/`plural`
+  support. Paraglide was not tried; the whole app's JS is about 52 KB gzipped, inside the 90 KB
+  budget.
+- **Toolchain:** SvelteKit 3 (config lives in `vite.config.ts`; `#lib/*` imports replace `$lib`),
+  Svelte 5 runes, Vite 8. TypeScript is pinned to 6.x because svelte-check does not yet run on
+  TypeScript 7.
+- **Normal shocks** use the Irwin–Hall approximation (sum of 12 uniforms), which needs only
+  addition and so is bit-reproducible in every JS engine.
+- **Shard sizes (full build):** `core.json` 58 KB gzipped; country shards about 52 KB gzipped;
+  the whole build is about 24 MB across 237 countries.
+- **Playwright/axe and the cross-browser replay test** are deferred to M2/M9; M1 was checked by
+  hand in the browser (draw, validation, focus handling, mobile layout, no third-party requests).

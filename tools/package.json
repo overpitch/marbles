@@ -1,0 +1,7 @@
+{
+  "name": "@marbles/tools",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Repository scripts: guard, data linking, (later) trade banks and calibration."
+}

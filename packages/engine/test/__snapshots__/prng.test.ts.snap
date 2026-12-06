@@ -1,0 +1,16 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`prng > is a pure function of seed, stream name and counter (golden values) 1`] = `
+[
+  1932100742,
+  2372189610,
+]
+`;
+
+exports[`prng > is a pure function of seed, stream name and counter (golden values) 2`] = `
+[
+  339406801,
+  2899571185,
+  1425417450,
+]
+`;

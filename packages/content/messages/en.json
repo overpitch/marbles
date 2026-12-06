@@ -1,0 +1,24 @@
+{
+  "app.title": "Marbles",
+  "app.tagline": "Every person born in the same year as you is a marble in one barrel.",
+  "app.intro": "Enter the year you were born. You will draw one marble: one person born that same year, somewhere in the world. Then you will see the life that marble carried, as far as the data can tell it.",
+  "app.earlyBuild": "Early build: for now, only the country of birth, sex and survival are simulated. Family circumstances, migration and more will follow.",
+
+  "form.label": "Your birth year",
+  "form.hint": "Supported years: {min}–{max}",
+  "form.submit": "Draw a marble",
+  "form.drawAgain": "Draw another marble",
+  "form.error.notYetSupported": "Birth years before {min} are not yet supported. Earlier years will come in a later release.",
+  "form.error.future": "Please enter a year no later than {max}.",
+  "form.error.notAYear": "Please enter a year, for example 1962.",
+
+  "draw.loading": "Drawing a marble…",
+  "draw.loadError": "The data could not be loaded. Please reload the page.",
+  "draw.heading": "Your marble",
+  "draw.sourcesHeading": "Sources",
+  "draw.seed": "Draw {seed} · data build {build}",
+
+  "story.birth": "{sex, select, female {You were born a girl in {country}, in {birthYear}.} male {You were born a boy in {country}, in {birthYear}.} other {You were born in {country}, in {birthYear}.}}",
+  "story.death": "{age, plural, =0 {You died in {deathYear}, before your first birthday.} one {You died in {deathYear}, when you were one year old.} other {You died in {deathYear}, when you were # years old.}}",
+  "story.alive": "{age, plural, =0 {In {referenceYear}, you are alive and not yet one year old.} one {In {referenceYear}, you are alive and one year old.} other {In {referenceYear}, you are alive and # years old.}}"
+}

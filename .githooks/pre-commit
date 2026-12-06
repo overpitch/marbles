@@ -1,0 +1,3 @@
+#!/bin/sh
+# Blocks restricted data, large files and likely secrets from being committed.
+exec node tools/guard.mjs --staged

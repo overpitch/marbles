@@ -1,0 +1,92 @@
+/**
+ * Shard schema: the JSON the Python pipeline writes and the engine reads.
+ * Bump SCHEMA_VERSION on any breaking change, in both places.
+ */
+
+export const SCHEMA_VERSION = 1;
+
+export interface SourceRef {
+  id: string;
+  title: string;
+  publisher: string;
+  edition: string;
+  url: string;
+  license: string;
+  citation: string;
+}
+
+export interface Manifest {
+  schema: number;
+  build: string;
+  referenceYear: number;
+  /** Earliest birth year the app supports in this build. */
+  minBirthYear: number;
+  /** Number of parameter replicates ("plausible worlds") for uncertainty propagation. */
+  replicates: number;
+  sources: SourceRef[];
+  shards: Record<string, { bytes: number; sha256: string }>;
+}
+
+export interface CoreCountry {
+  iso3: string;
+  name: string;
+  /** Live births per calendar year, startYear..endYear. */
+  births: number[];
+  /** SD of the multiplicative (log-scale) uncertainty on this country's births. */
+  birthsLogSd: number;
+  src: string[];
+}
+
+export interface CoreShard {
+  schema: number;
+  startYear: number;
+  endYear: number;
+  countries: CoreCountry[];
+}
+
+export interface LifeTables {
+  /** Probabilities are stored as integers; divide by scale. */
+  scale: number;
+  /** Last age row; its probability of dying is 1 (open age interval). */
+  maxAge: number;
+  /** [yearIndex][age] probability of dying between exact age x and x+1 (scaled). */
+  female: number[][];
+  male: number[][];
+}
+
+export interface CountryShard {
+  schema: number;
+  iso3: string;
+  name: string;
+  startYear: number;
+  endYear: number;
+  /** Sex ratio at birth (males per 100 females), per year. */
+  srb: number[];
+  q: LifeTables;
+  /** SD of the logit-scale uncertainty shock on this country's mortality, per sex. */
+  qLogitSd: number;
+  src: { srb: string[]; q: string[] };
+}
+
+export interface DataSource {
+  manifest(): Promise<Manifest>;
+  core(): Promise<CoreShard>;
+  country(iso3: string): Promise<CountryShard>;
+}
+
+export type Sex = 'female' | 'male';
+
+export type LifeOutcome =
+  { status: 'alive'; ageToday: number } | { status: 'dead'; deathYear: number; ageAtDeath: number };
+
+export interface DrawnPerson {
+  seed: number;
+  replicate: number;
+  build: string;
+  referenceYear: number;
+  birthYear: number;
+  birth: { iso3: string; countryName: string; sex: Sex };
+  life: LifeOutcome;
+  /** Source ids used for this draw, in the order they matter to the narrative. */
+  sources: string[];
+}

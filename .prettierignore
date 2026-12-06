@@ -1,0 +1,8 @@
+node_modules
+.svelte-kit
+build
+pnpm-lock.yaml
+apps/web/static/data
+fixtures/data
+pipeline
+**/__snapshots__

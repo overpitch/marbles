@@ -1,0 +1,253 @@
+<script lang="ts">
+  import { onMount, tick } from 'svelte';
+  import {
+    drawPerson,
+    freshSeed,
+    UnsupportedBirthYearError,
+    type DrawnPerson,
+    type Manifest,
+  } from '@marbles/engine';
+  import { renderStory, type StoryBlock } from '@marbles/content';
+  import { getData } from '#lib/data.ts';
+  import { t } from '#lib/i18n.ts';
+
+  let manifest = $state<Manifest | null>(null);
+  let loadError = $state(false);
+  let yearInput = $state('');
+  let error = $state<string | null>(null);
+  let busy = $state(false);
+  // The draw lives only in memory: nothing about the user leaves the device or enters the URL.
+  let person = $state<DrawnPerson | null>(null);
+  let story = $state<StoryBlock[]>([]);
+  let resultHeading = $state<HTMLHeadingElement | null>(null);
+
+  const sources = $derived(
+    person && manifest ? manifest.sources.filter((s) => person!.sources.includes(s.id)) : [],
+  );
+
+  onMount(() => {
+    getData()
+      .manifest()
+      .then(
+        (m: Manifest) => (manifest = m),
+        () => (loadError = true),
+      );
+  });
+
+  function validate(m: Manifest): number | null {
+    const trimmed = yearInput.trim();
+    if (!/^\d{4}$/.test(trimmed)) {
+      error = t('form.error.notAYear');
+      return null;
+    }
+    const year = Number(trimmed);
+    if (year < m.minBirthYear) {
+      error = t('form.error.notYetSupported', { min: String(m.minBirthYear) });
+      return null;
+    }
+    if (year > m.referenceYear) {
+      error = t('form.error.future', { max: String(m.referenceYear) });
+      return null;
+    }
+    error = null;
+    return year;
+  }
+
+  async function draw(event?: SubmitEvent) {
+    event?.preventDefault();
+    if (!manifest || busy) return;
+    const birthYear = validate(manifest);
+    if (birthYear === null) return;
+    busy = true;
+    let drawn = false;
+    try {
+      const p = await drawPerson(getData(), { seed: freshSeed(), birthYear });
+      person = p;
+      story = renderStory(p, t);
+      drawn = true;
+    } catch (e) {
+      if (e instanceof UnsupportedBirthYearError) {
+        error = t('form.error.notYetSupported', { min: String(e.minBirthYear) });
+      } else {
+        loadError = true;
+        throw e;
+      }
+    } finally {
+      busy = false;
+    }
+    if (drawn) {
+      // The result renders once `busy` clears; move focus there so screen readers land on it.
+      await tick();
+      resultHeading?.focus();
+    }
+  }
+</script>
+
+<main>
+  <header>
+    <div class="marble" aria-hidden="true"></div>
+    <h1>{t('app.title')}</h1>
+    <p class="tagline">{t('app.tagline')}</p>
+    <p>{t('app.intro')}</p>
+    <p class="note">{t('app.earlyBuild')}</p>
+  </header>
+
+  <form onsubmit={draw} novalidate>
+    <label for="birth-year">{t('form.label')}</label>
+    <div class="row">
+      <input
+        id="birth-year"
+        name="birth-year"
+        type="text"
+        inputmode="numeric"
+        autocomplete="bday-year"
+        maxlength="4"
+        placeholder="1962"
+        bind:value={yearInput}
+        aria-describedby="birth-year-hint{error ? ' birth-year-error' : ''}"
+        aria-invalid={error ? 'true' : undefined}
+      />
+      <button type="submit" disabled={!manifest || busy}>
+        {person ? t('form.drawAgain') : t('form.submit')}
+      </button>
+    </div>
+    <p id="birth-year-hint" class="hint">
+      {#if manifest}
+        {t('form.hint', {
+          min: String(manifest.minBirthYear),
+          max: String(manifest.referenceYear),
+        })}
+      {/if}
+    </p>
+    {#if error}
+      <p id="birth-year-error" class="error" role="alert">{error}</p>
+    {/if}
+    {#if loadError}
+      <p class="error" role="alert">{t('draw.loadError')}</p>
+    {/if}
+  </form>
+
+  <section aria-live="polite" aria-busy={busy}>
+    {#if busy}
+      <p class="hint">{t('draw.loading')}</p>
+    {:else if person}
+      <article>
+        <h2 tabindex="-1" bind:this={resultHeading}>{t('draw.heading')}</h2>
+        {#each story as block (block.id)}
+          <p class="story" data-block={block.id}>{block.text}</p>
+        {/each}
+        <details>
+          <summary>{t('draw.sourcesHeading')}</summary>
+          <ul>
+            {#each sources as s (s.id)}
+              <li>
+                {s.citation} <a href={s.url} rel="external noopener">{s.title}</a>. {s.license}.
+              </li>
+            {/each}
+          </ul>
+          <p class="hint">{t('draw.seed', { seed: String(person.seed), build: person.build })}</p>
+        </details>
+      </article>
+    {/if}
+  </section>
+</main>
+
+<style>
+  main {
+    max-width: 40rem;
+    margin: 0 auto;
+    padding: 1.5rem 1.25rem 4rem;
+  }
+  .marble {
+    width: 3rem;
+    height: 3rem;
+    border-radius: 50%;
+    background: radial-gradient(
+      circle at 35% 30%,
+      #fff 0 8%,
+      var(--marble-a) 30%,
+      var(--marble-b) 100%
+    );
+    margin-bottom: 0.5rem;
+  }
+  h1 {
+    font-size: 2rem;
+    margin: 0 0 0.25rem;
+    letter-spacing: -0.01em;
+  }
+  .tagline {
+    font-size: 1.15rem;
+    margin-top: 0;
+  }
+  .note,
+  .hint {
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+  form {
+    margin: 2rem 0;
+    padding: 1.25rem 0;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+  }
+  label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 0.4rem;
+  }
+  .row {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+  input {
+    font: inherit;
+    font-size: 1.1rem;
+    width: 6.5rem;
+    padding: 0.6rem 0.7rem;
+    border: 1px solid var(--muted);
+    border-radius: 0.4rem;
+    background: transparent;
+    color: inherit;
+  }
+  input[aria-invalid='true'] {
+    border-color: var(--error);
+  }
+  button {
+    font: inherit;
+    font-weight: 600;
+    padding: 0.6rem 1rem;
+    min-height: 2.75rem;
+    border: 0;
+    border-radius: 0.4rem;
+    background: var(--accent);
+    color: var(--bg);
+    cursor: pointer;
+  }
+  button:disabled {
+    opacity: 0.6;
+    cursor: default;
+  }
+  .error {
+    color: var(--error);
+    font-weight: 600;
+  }
+  h2 {
+    font-size: 1.25rem;
+  }
+  .story {
+    font-size: 1.2rem;
+    line-height: 1.6;
+  }
+  details {
+    margin-top: 2rem;
+    font-size: 0.9rem;
+  }
+  summary {
+    cursor: pointer;
+    color: var(--muted);
+  }
+  a {
+    color: var(--accent);
+  }
+</style>

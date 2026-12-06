@@ -1,0 +1,59 @@
+"""Tests for the M1 shard builder and the committed fixture build."""
+
+import json
+from pathlib import Path
+
+import polars as pl
+import pytest
+
+from marbles_pipeline.build import MAX_AGE, Q_SCALE, SCHEMA_VERSION, _q_matrix
+
+FIXTURE = Path(__file__).resolve().parents[2] / "fixtures" / "data" / "fixture"
+
+
+def _rows(years: list[int], qx: float) -> pl.DataFrame:
+    return pl.DataFrame(
+        [
+            {"iso3": "XXX", "sex": "female", "year": y, "age": a, "qx": qx}
+            for y in years
+            for a in range(MAX_AGE + 1)
+        ]
+    )
+
+
+def test_q_matrix_quantizes_and_closes_the_open_age_interval() -> None:
+    m = _q_matrix(_rows([2000, 2001], 0.0123456789), 2000, 2001, "XXX", "female")
+    assert len(m) == 2
+    assert all(len(row) == MAX_AGE + 1 for row in m)
+    assert m[0][0] == round(0.0123456789 * Q_SCALE)
+    assert m[1][MAX_AGE] == Q_SCALE
+
+
+def test_q_matrix_rejects_missing_ages() -> None:
+    rows = _rows([2000], 0.01).filter(pl.col("age") != 50)
+    with pytest.raises(ValueError, match="expected ages"):
+        _q_matrix(rows, 2000, 2000, "XXX", "female")
+
+
+def test_fixture_build_is_consistent() -> None:
+    manifest = json.loads((FIXTURE / "manifest.json").read_text())
+    core = json.loads((FIXTURE / "core.json").read_text())
+    assert manifest["schema"] == core["schema"] == SCHEMA_VERSION
+    n_years = core["endYear"] - core["startYear"] + 1
+    assert core["endYear"] == manifest["referenceYear"]
+    source_ids = {s["id"] for s in manifest["sources"]}
+    for c in core["countries"]:
+        assert len(c["births"]) == n_years
+        assert all(b > 0 for b in c["births"])
+        assert set(c["src"]) <= source_ids
+        shard = json.loads((FIXTURE / "country" / f"{c['iso3']}.json").read_text())
+        assert len(shard["srb"]) == n_years
+        for sex in ("female", "male"):
+            table = shard["q"][sex]
+            assert len(table) == n_years
+            for row in table:
+                assert len(row) == MAX_AGE + 1
+                assert all(0 <= v <= Q_SCALE for v in row)
+                assert row[MAX_AGE] == Q_SCALE
+    for path in manifest["shards"]:
+        assert (FIXTURE / path).exists()

@@ -1,0 +1,40 @@
+[project]
+name = "marbles-pipeline"
+version = "0.1.0"
+description = "Offline data pipeline for Marbles: builds the probability shards the web app samples from."
+requires-python = ">=3.12,<3.14"
+dependencies = [
+    "polars>=2.2.0",
+]
+
+[project.scripts]
+marbles-pipeline = "marbles_pipeline.cli:main"
+
+[dependency-groups]
+dev = [
+    "mypy>=2.4.1",
+    "pytest>=9.2.0",
+    "ruff>=0.17.6",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["marbles_pipeline"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -1,0 +1,14 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "web",
+      "runtimeExecutable": "sh",
+      "runtimeArgs": [
+        "-c",
+        "VITE_DATA_BUILD=${VITE_DATA_BUILD:-2026.0-m1} pnpm --filter @marbles/web dev --port 5173 --strictPort"
+      ],
+      "port": 5173
+    }
+  ]
+}

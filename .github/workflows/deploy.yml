@@ -1,0 +1,60 @@
+name: Deploy to GitHub Pages
+
+# Data builds run locally (they need registered microdata) and are published as GitHub Releases
+# named data-<build>. This workflow builds the site against the release named by the repository
+# variable DATA_BUILD and deploys it.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    if: vars.DATA_BUILD != ''
+    env:
+      DATA_BUILD: ${{ vars.DATA_BUILD }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Fetch data build ${{ vars.DATA_BUILD }}
+        run: |
+          gh release download "data-$DATA_BUILD" --pattern "data-$DATA_BUILD.tar.gz" --dir dist
+          mkdir -p "apps/web/static/data/$DATA_BUILD"
+          tar -xzf "dist/data-$DATA_BUILD.tar.gz" -C "apps/web/static/data/$DATA_BUILD"
+      - name: Build site
+        run: pnpm build
+        env:
+          BASE_PATH: /${{ github.event.repository.name }}
+          VITE_DATA_BUILD: ${{ vars.DATA_BUILD }}
+      - run: pnpm check:origins
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: apps/web/build
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

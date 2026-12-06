@@ -1,0 +1,30 @@
+# dependencies / build output
+node_modules/
+.svelte-kit/
+build/
+dist/
+coverage/
+*.tsbuildinfo
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Data: raw, restricted and built data never enter git
+pipeline/data/
+apps/web/static/data/
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
+dist/

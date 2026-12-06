@@ -1,0 +1,21 @@
+{
+  "name": "@marbles/content",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "User-facing text: ICU message files, story templates and the tone lint.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11"
+  },
+  "dependencies": {
+    "@marbles/engine": "workspace:^",
+    "intl-messageformat": "^12.2.1"
+  }
+}
