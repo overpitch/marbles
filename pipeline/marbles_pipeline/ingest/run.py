@@ -9,6 +9,8 @@ Inputs and outputs both stay under ``data/restricted`` (gitignored, never shippe
 
 from __future__ import annotations
 
+import re
+
 import polars as pl
 
 from ..fetch import source_dir
@@ -48,10 +50,37 @@ def ingest_dhs(survey_ids: list[str] | None) -> None:
             print(f"skip persons: {e}")
 
 
-def ingest_mics(survey_id: str, iso3: str, fieldwork: tuple[int, int]) -> None:
-    folder = RESTRICTED_DIR / "mics" / survey_id
-    _write(mics.read_births(folder, mics.MicsSurvey(survey_id, iso3, fieldwork)), "births",
-           survey_id)  # fmt: skip
+# UNICEF's catalog ids, which its downloads are named after: MNG_2018_MICS6_v01_M.
+MICS_FOLDER = re.compile(r"^(?P<iso3>[A-Z]{3})_(?P<year>\d{4})_MICS(?P<round>\d)")
+MICS_ROUNDS = {6, 7}
+
+
+def ingest_mics(
+    folders: list[str] | None,
+    iso3: str | None = None,
+    fieldwork: tuple[int, int] | None = None,
+) -> None:
+    root = RESTRICTED_DIR / "mics"
+    found = sorted(p for p in root.iterdir() if p.is_dir()) if root.exists() else []
+    if folders:
+        found = [f for f in found if f.name in folders]
+    if not found:
+        print(f"no MICS survey folders in {root}")
+        return
+    for folder in found:
+        m = MICS_FOLDER.match(folder.name)
+        if not m and not (iso3 and fieldwork):
+            raise ValueError(f"{folder.name}: name it as UNICEF does (MNG_2018_MICS6_…), "
+                             "or pass --iso3 and --fieldwork")  # fmt: skip
+        if m and int(m["round"]) not in MICS_ROUNDS:
+            print(f"skip {folder.name}: MICS{m['round']} layout is not supported yet")
+            continue
+        code = iso3 or (m["iso3"] if m else "")
+        year = int(m["year"]) if m else fieldwork[0]  # type: ignore[index]
+        survey_id = f"{code}{year}MICS{m['round']}" if m else folder.name
+        survey = mics.MicsSurvey(survey_id, code, fieldwork or (year - 1, year + 1))
+        print(f"{folder.name} → {survey_id}")
+        _write(mics.read_births(folder, survey), "births", survey_id)
 
 
 def iso3_by_numeric() -> dict[int, str]:

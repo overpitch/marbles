@@ -67,15 +67,15 @@ uv run marbles-pipeline geo build      # → data/interim/geo/{admin1,dhs_region
 Put downloads under `pipeline/data/restricted/` (gitignored), one folder per survey, as
 delivered (zips are fine):
 
-| Source              | Folder                                          | Files                 |
-| ------------------- | ----------------------------------------------- | --------------------- |
-| DHS                 | `restricted/dhs/<SurveyId>/` e.g. `NG2018DHS`   | Stata recodes: BR, PR |
-| MICS6               | `restricted/mics/<SurveyId>/` e.g. `NG2021MICS` | `bh.sav`, `wm.sav`    |
-| IPUMS International | `restricted/ipums/<extract>/`                   | one CSV extract       |
+| Source              | Folder                                                                          | Files                                  |
+| ------------------- | ------------------------------------------------------------------------------- | -------------------------------------- |
+| DHS                 | `restricted/dhs/<SurveyId>/` e.g. `NG2018DHS`                                   | Stata recodes: BR, PR                  |
+| MICS6               | `restricted/mics/<UNICEF id>/` e.g. `MNG_2018_MICS6_v01_M` (keep UNICEF's name) | the SPSS datasets zip, unpacked or not |
+| IPUMS International | `restricted/ipums/<extract>/`                                                   | one CSV extract                        |
 
 ```bash
 uv run marbles-pipeline ingest dhs                       # every DHS folder
-uv run marbles-pipeline ingest mics NG2021MICS --iso3 NGA --fieldwork 2021 2021
+uv run marbles-pipeline ingest mics                      # every MICS folder
 uv run marbles-pipeline ingest ipums extract-001
 ```
 

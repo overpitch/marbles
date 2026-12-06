@@ -120,8 +120,12 @@ def write_sav(path: Path, data: dict[str, list[object]], labels: dict[str, dict[
 
 
 def test_mics6_births(tmp_path: Path) -> None:
+    # As UNICEF downloads arrive once a browser has unpacked them: nested, next to the zip.
+    nested = tmp_path / "Datasets" / "Country MICS SPSS Datasets"
+    nested.mkdir(parents=True)
+    (tmp_path / "Datasets" / "Country MICS SPSS Datasets.zip").write_bytes(b"")
     write_sav(
-        tmp_path / "wm.sav",
+        nested / "wm.sav",
         {
             "HH1": [10, 11],
             "HH2": [1, 1],
@@ -143,7 +147,7 @@ def test_mics6_births(tmp_path: Path) -> None:
         },
     )  # fmt: skip
     write_sav(
-        tmp_path / "bh.sav",
+        nested / "bh.sav",
         {
             "HH1": [10, 10, 11],
             "HH2": [1, 1, 1],
@@ -213,3 +217,11 @@ def test_ipums_persons(tmp_path: Path) -> None:
     assert df["edu_basis"].cast(pl.String).unique().to_list() == ["completed"]
     with pytest.raises(ValueError, match="no ISO3"):
         ipums.read_persons(ipums.find_extract(folder), {566: "NGA"})
+
+
+def test_mics_folder_names() -> None:
+    from marbles_pipeline.ingest.run import MICS_FOLDER
+
+    m = MICS_FOLDER.match("MNG_2018_MICS6_v01_M")
+    assert m and (m["iso3"], m["year"], m["round"]) == ("MNG", "2018", "6")
+    assert MICS_FOLDER.match("Mongolia 2018") is None

@@ -26,10 +26,10 @@ def main() -> None:
     ing = p_ing.add_subparsers(dest="kind", required=True)
     i_dhs = ing.add_parser("dhs", help="data/restricted/dhs/<SurveyId>/")
     i_dhs.add_argument("surveys", nargs="*", help="SurveyIds (default: every folder)")
-    i_mics = ing.add_parser("mics", help="data/restricted/mics/<SurveyId>/ (MICS6)")
-    i_mics.add_argument("survey")
-    i_mics.add_argument("--iso3", required=True)
-    i_mics.add_argument("--fieldwork", nargs=2, type=int, required=True, metavar=("FROM", "TO"))
+    i_mics = ing.add_parser("mics", help="data/restricted/mics/<folder>/ (MICS6)")
+    i_mics.add_argument("folders", nargs="*", help="folder names (default: every folder)")
+    i_mics.add_argument("--iso3", help="override for folders not named as UNICEF names them")
+    i_mics.add_argument("--fieldwork", nargs=2, type=int, metavar=("FROM", "TO"))
     i_ipums = ing.add_parser("ipums", help="data/restricted/ipums/<extract>/ (CSV extract)")
     i_ipums.add_argument("extract")
 
@@ -57,7 +57,8 @@ def main() -> None:
         if args.kind == "dhs":
             ingest.ingest_dhs(args.surveys or None)
         elif args.kind == "mics":
-            ingest.ingest_mics(args.survey, args.iso3, tuple(args.fieldwork))
+            fw = tuple(args.fieldwork) if args.fieldwork else None
+            ingest.ingest_mics(args.folders or None, args.iso3, fw)
         else:
             ingest.ingest_ipums(args.extract)
 
