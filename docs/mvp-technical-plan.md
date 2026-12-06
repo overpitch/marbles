@@ -709,3 +709,10 @@ licensed, and send the site and release links to each survey's contacts at launc
   from DHS sibling histories (when DHS access arrives); the drawn person's own schooling and
   income as an adult (M9); migration (M7). The calibration suite (§8) will add U5MR by fifth
   and urban/rural against STATcompiler for all DHS countries.
+
+### Data release 2026.0-m6 (2026-12-06)
+
+Published as GitHub release `data-2026.0-m6` (schema v5, 15.3 MB), built with the new
+`build --public` option, which leaves out birth hands and the MICS mortality model and refuses to
+finish if any shard or manifest source still carries registered-microdata tables. The local build
+with MICS tables is `2026.0-m6-mics`; it stays local until the MICS objectives update is sent.
