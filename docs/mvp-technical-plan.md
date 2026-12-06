@@ -325,6 +325,11 @@ Lighthouse CI on Moto G-class throttling with slow 4G, plus a manual 3G check:
   before any table derived from microdata is exported. Undersized cells collapse into their
   parent (admin-1 → country, decile → quintile) or are shrunk toward it.
 - Export writes a disclosure report, kept with the data build.
+- **DHS condition (stated at registration, 2026-12-06):** "re-distribution of any DHS
+  micro-level data, either directly or within any tool/dashboard, is not permitted." Marbles
+  ships no respondent-level records in the app or the data release: only aggregated
+  proportions that passed the disclosure stage. Tables derived from microdata keep few
+  dimensions, so that no published cross-classification comes close to describing individuals.
 
 ---
 
