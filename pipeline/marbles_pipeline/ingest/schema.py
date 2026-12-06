@@ -46,6 +46,7 @@ _COMMON: dict[str, pl.DataType] = {
 BIRTHS: dict[str, pl.DataType] = {
     **_COMMON,
     "mother_id": pl.String(),
+    "interview_month": pl.Int8(),  # with interview_year: censors exposure in the birth history
     "child_birth_year": pl.Int16(),
     "child_birth_month": pl.Int8(),
     "child_sex": Sex,

@@ -1,5 +1,6 @@
-"""Build the data shards the web app samples from (WPP births, sex ratio, life tables, and the
-global wealth scale from ``marbles-pipeline wealth``)."""
+"""Build the data shards the web app samples from (WPP births, sex ratio, life tables and their
+projections, the global wealth scale from ``marbles-pipeline wealth``, birth hands from
+``marbles-pipeline hands`` and mortality gradients from ``marbles-pipeline mortality``)."""
 
 from __future__ import annotations
 
@@ -12,18 +13,21 @@ from typing import Any
 import polars as pl
 
 from .fetch import source_dir
+from .hands.run import mics_citation
 from .names import display_name
 from .paths import BUILD_DIR, INTERIM_DIR
 from .sources import SOURCES
 from .uncertainty import BIRTHS_LOG_SD, Q_LOGIT_SD, basis
 
-SCHEMA_VERSION = 4  # keep in step with packages/engine/src/types.ts
+SCHEMA_VERSION = 5  # keep in step with packages/engine/src/types.ts
 MIN_BIRTH_YEAR = 1950
 REPLICATES = 200
 Q_SCALE = 10_000_000  # probabilities stored as integers per 10 million
 MAX_AGE = 100  # WPP complete life tables: single ages 0..99 and an open 100+ row
 
 WPP_PROJECTED_FROM = 2024  # first WPP 2024 year that is a projection, not an estimate
+PROJ_LAST = 2100  # WPP 2024 projections end here
+PROJ_STEP = 5  # projected life tables are stored every 5 years and interpolated
 
 SRC_INDICATORS = "wpp2024-indicators"
 SRC_LIFETABLES = "wpp2024-lifetables"
@@ -32,6 +36,9 @@ BASIS_ASSUMED_WEALTH_V1 = "assumed-wealth-v1"
 WEALTH_TABLE = INTERIM_DIR / "wealth" / "global_percentiles.parquet"
 HANDS_DIR = INTERIM_DIR / "hands"
 BASIS_SURVEY_SAMPLING_V1 = "survey-sampling-v1"
+MORTALITY_DIR = INTERIM_DIR / "mortality"
+SRC_GRADIENTS = ["dhs-statcompiler", "broadbent-2026"]
+BASIS_MORTALITY_V1 = "mortality-gradients-v1"
 
 
 def load_hands(iso3: str) -> tuple[dict[str, Any] | None, list[dict[str, str]]]:
@@ -48,6 +55,52 @@ def load_hands(iso3: str) -> tuple[dict[str, Any] | None, list[dict[str, str]]]:
         "src": [c["id"] for c in cites],
     }
     return hands, cites
+
+
+def load_gradients() -> pl.DataFrame:
+    path = MORTALITY_DIR / "gradients.parquet"
+    if not path.exists():
+        raise FileNotFoundError(f"{path} is missing: run `marbles-pipeline mortality` first")
+    return pl.read_parquet(path)
+
+
+def load_mics_joint() -> dict[str, Any] | None:
+    path = MORTALITY_DIR / "mics_joint.json"
+    return json.loads(path.read_text()) if path.exists() else None
+
+
+def _mortality_block(row: dict[str, Any], joint: dict[str, Any] | None,
+                     with_hand: bool) -> dict[str, Any]:  # fmt: skip
+    """Wealth gradient per age band and, where the country has birth hands, the joint under-5
+    model (wealth, rural, mother's schooling) pooled over the MICS surveys."""
+    hand = None
+    if with_hand and joint is not None:
+        bands = [joint["bands"][b] for b in ("infant", "child")]
+        hand = {
+            "terms": joint["terms"],
+            "coef": [[round(b["coef"][k], 4) for k in joint["terms"]] for b in bands],
+            "chol": [[[round(v, 5) for v in r] for r in b["chol"]] for b in bands],
+            "src": [mics_citation(s)["id"] for s in joint["surveys"]],
+        }
+    return {
+        "bands": [0, 1, 5, 15, 70],
+        "wealth": {
+            "g": [round(v, 4) for v in row["g"]],
+            "sd": [round(v, 4) for v in row["sd"]],
+            "basis": row["basis"],
+            "shock": row["shock"],
+        },
+        "hand": hand,
+        "uncertainty": basis("mixed", BASIS_MORTALITY_V1),
+        "src": SRC_GRADIENTS,
+    }
+
+
+def _q_projection(rows: pl.DataFrame, years: list[int], iso3: str, sex: str) -> list[list[int]]:
+    out = []
+    for year in years:
+        out.extend(_q_matrix(rows, year, year, iso3, sex))
+    return out
 
 
 def load_wealth(start: int, end: int) -> pl.DataFrame:
@@ -166,6 +219,10 @@ def build(
     ind = load_indicators(start, end)
     lt = load_life_tables(start, end)
     wealth = load_wealth(start, end)
+    proj_years = list(range(end - end % PROJ_STEP + PROJ_STEP, PROJ_LAST + 1, PROJ_STEP))
+    lt_proj = load_life_tables(proj_years[0], PROJ_LAST).filter(pl.col("year").is_in(proj_years))
+    grads = {r["iso3"]: r for r in load_gradients().iter_rows(named=True)}
+    joint = load_mics_joint()
     if countries:
         ind = ind.filter(pl.col("iso3").is_in(countries))
         lt = lt.filter(pl.col("iso3").is_in(countries))
@@ -187,7 +244,11 @@ def build(
             }
         )
         rows = lt.filter(pl.col("iso3") == iso3)
+        prows = lt_proj.filter(pl.col("iso3") == iso3)
         hands, cites = load_hands(iso3)
+        mortality = _mortality_block(grads[iso3], joint, hands is not None)
+        if mortality["hand"] is not None:
+            cites = cites + [mics_citation(s) for s in joint["surveys"]]  # type: ignore[index]
         shard = {
             "schema": SCHEMA_VERSION,
             "iso3": iso3,
@@ -203,10 +264,20 @@ def build(
                 ),
                 "male": _q_matrix(rows.filter(pl.col("sex") == "male"), start, end, iso3, "male"),
             },
+            "qProj": {
+                "years": proj_years,
+                "female": _q_projection(
+                    prows.filter(pl.col("sex") == "female"), proj_years, iso3, "female"
+                ),
+                "male": _q_projection(
+                    prows.filter(pl.col("sex") == "male"), proj_years, iso3, "male"
+                ),
+            },  # fmt: skip
             "qLogitSd": Q_LOGIT_SD.series(start, end),
             "qUncertainty": basis(),
             "wealth": _wealth_block(wealth.filter(pl.col("iso3") == iso3), start, end, iso3),
             "hands": hands,
+            "mortality": mortality,
             "src": {"srb": [SRC_INDICATORS], "q": [SRC_LIFETABLES]},
         }
         hand_sources.update({c["id"]: c for c in cites})
@@ -242,6 +313,7 @@ def build(
             for s in (SRC_INDICATORS, SRC_LIFETABLES)
         ]
         + [SOURCES[s].manifest_entry() for s in SRC_WEALTH if s != SRC_INDICATORS]
+        + [SOURCES[s].manifest_entry() for s in SRC_GRADIENTS]
         + [hand_sources[k] for k in sorted(hand_sources)],
         "shards": shards,
     }

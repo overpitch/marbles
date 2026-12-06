@@ -5,6 +5,14 @@ export { World } from './world.ts';
 export { sampleHand, surveyFor } from './hand.ts';
 export { perturbDist, pickWeighted } from './sample.ts';
 export {
+  mortalityProfile,
+  baseDeathProbability,
+  quintileOf,
+  CohortCalibration,
+  expectedAgeAtDeath,
+  type MortalityProfile,
+} from './mortality.ts';
+export {
   drawPerson,
   walkLife,
   sampleBirthCountry,

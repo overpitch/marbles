@@ -18,7 +18,10 @@ grade.
 - Only the country of birth, sex at birth, the household's place on the world's income scale
   and survival are simulated everywhere; place and parents' schooling only where a survey
   covers the birth year (8 countries so far).
-- Family circumstances do not yet affect survival.
+- Survival depends on the household's wealth at every age, and under 5 also on rural or urban
+  home and the mother's schooling where a survey covers the birth. Not yet on the region
+  within the country, or on the drawn person's own schooling and income as an adult.
+- The wealth gaps in survival are held steady over time, from 1950 to the projections.
 - A mother's place, household and schooling are those she reported at the survey interview,
   up to 15 years after the birth.
 - A death is dated to the calendar year of the year of life in which it happens, which can be

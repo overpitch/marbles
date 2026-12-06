@@ -665,3 +665,47 @@ the M6 survival work, not as a same-day amendment to the registration, and until
 tables stay in local builds), label
 MICS-derived tables in release notes as results under the MICS conditions rather than openly
 licensed, and send the site and release links to each survey's contacts at launch.
+
+### M6, first pass (2026-12-06): mortality gradients and expected lifespan
+
+- **Relative risks by age band** (0, 1–4, 5–14, 15–69, 70+), as log relative indexes of
+  inequality over the within-country wealth rank: `log RR = g × (0.5 − rank)`, applied by wealth
+  fifth.
+  - **Under 5:** published DHS rates by wealth quintile (STATcompiler API, 1q0 and 4q1 for the
+    ten years before each survey, with intervals; 294 surveys, 78 countries). Per-survey
+    weighted slopes, a random-effects mean per country (the between-survey spread estimated
+    across all countries), empirical-Bayes shrinkage to the region (PIP regions, ≥ 3 surveyed
+    countries) or the pooled mean. Countries without DHS take the region's mean with the
+    between-country spread as uncertainty. Typical poorest-to-richest fifth: about 1.6 (under 1)
+    and 2.4 (1–4), in line with Chao et al. (2018).
+  - **15–69:** Broadbent et al. (Lancet Public Health 2026): RII 2.33 (1.51–3.60) for childhood
+    economic circumstances; one shared shock for all countries. **70+:** half the log RII
+    (assumed). **5–14:** halfway between the country's 1–4 gradient and the adult one (assumed).
+  - **Joint under-5 model where a survey hand is drawn:** a weighted Poisson model of MICS birth
+    histories (births in the ten years before each interview, months of exposure censored at
+    the interview, so `interview_month` was added to the births schema), pooled over the 8
+    surveys with survey fixed effects: wealth (log RII), rural, mother's primary / secondary /
+    higher. Cluster-robust covariance; shards carry coefficients and the Cholesky factor, and
+    the engine draws correlated shocks. Only 10 coefficients and their covariance leave the
+    stage; they stay in local builds until the MICS objectives update is sent.
+- **Deviation from §5.2: calibration in the engine, not the pipeline.** Each draw follows its
+  birth cohort's mix of strata (5 wealth fifths, or 40 = fifth × rural × mother's level from the
+  perturbed hand tables) and divides by the survivors' mean relative risk each year, so the
+  cohort's death probability equals the (perturbed) life table's in every world, including the
+  effect of perturbed gradients and hand tables. Arithmetic only, so it stays bit-reproducible;
+  an exact test checks the identity. Cost: about 3 ms per context computation over 200 worlds.
+- **Expected lifespan:** for the living, from the same calibration run on WPP medium-variant
+  projections, stored every 5 years to 2100 (`qProj`) and interpolated; held after 2100.
+  Shown as a new context number ("If you stay in Tajikistan, you can expect to live to about 74, on
+  current projections."), with its range across worlds.
+- **Shards: schema v5** (`mortality`, `qProj`; +10 KB gzipped per country). A new uncertainty
+  kind, `mixed` (published intervals for some parts, assumed margins for others), with its own
+  sentence in number details.
+- **Check against published DHS rates** (engine fifths vs the latest survey; levels follow WPP
+  by design, so ratios are the comparison): India 2.5 vs 2.7, Bangladesh 1.7 vs 1.6; Nigeria 2.3
+  vs 3.2 and Peru 3.6 vs 2.6, where the country gradient averages surveys whose gradients
+  differ over time.
+- **Not yet:** gradients that change over time; region within the country; adult gradients
+  from DHS sibling histories (when DHS access arrives); the drawn person's own schooling and
+  income as an adult (M9); migration (M7). The calibration suite (§8) will add U5MR by fifth
+  and urban/rural against STATcompiler for all DHS countries.

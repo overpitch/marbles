@@ -30,7 +30,8 @@ export type BlockId =
   | 'wealthContext'
   | 'death'
   | 'alive'
-  | 'lifeContext';
+  | 'lifeContext'
+  | 'lifespan';
 
 export interface StoryBlock {
   id: BlockId;
@@ -52,12 +53,24 @@ export function formatFreq(f: Freq, t: Translate, bound = false): string {
   }
 }
 
-function numberRef(key: string, stat: ContextStat, manifest: Manifest, t: Translate): NumberRef {
+/** The number's hedged display and its range sentence ('' when there is no range). */
+function displayAndRange(stat: ContextStat, t: Translate): [string, string] {
   const { p, lo, hi } = stat.estimate;
+  if (stat.kind === 'expectedAge') {
+    const [a, l, h] = [p, lo, hi].map(Math.round) as [number, number, number];
+    return [t('num.age', { age: a }), l === h ? '' : t('num.ageRange', { lo: l, hi: h })];
+  }
   const point = toFrequency(p, lo, hi);
   const loF = formatFreq(boundLike(point, lo), t, true);
   const hiF = formatFreq(boundLike(point, hi), t, true);
-  const range = lo === hi || loF === hiF ? '' : t('num.range', { lo: loF, hi: hiF });
+  return [
+    formatFreq(point, t),
+    lo === hi || loF === hiF ? '' : t('num.range', { lo: loF, hi: hiF }),
+  ];
+}
+
+function numberRef(key: string, stat: ContextStat, manifest: Manifest, t: Translate): NumberRef {
+  const [display, range] = displayAndRange(stat, t);
 
   const details: string[] = [];
   const birthYear = String(stat.birthYear);
@@ -77,6 +90,9 @@ function numberRef(key: string, stat: ContextStat, manifest: Manifest, t: Transl
       );
       details.push(t('num.wealthBasis', { basis: stat.basis, country }));
       break;
+    case 'expectedAge':
+      details.push(t('num.basedOn.expectedAge', { sex: stat.sex, country, fifth: stat.fifth }));
+      break;
     default:
       details.push(t('num.basedOn.byCountrySex', { sex: stat.sex, country, birthYear }));
   }
@@ -94,13 +110,13 @@ function numberRef(key: string, stat: ContextStat, manifest: Manifest, t: Transl
   if (range) {
     details.push(
       t('num.rangeNote', { interval: stat.interval, replicates: stat.replicates }),
-      t(stat.uncertainty.kind === 'assumed' ? 'num.assumed' : 'num.published'),
+      t(`num.${stat.uncertainty.kind}`),
     );
   } else {
     details.push(t('num.pointOnly'));
   }
 
-  return { key, display: formatFreq(point, t), range, details, stat };
+  return { key, display, range, details, stat };
 }
 
 /** Formats a message whose {freq} placeholder becomes a number segment. */
@@ -222,6 +238,19 @@ export function renderStory(
         ),
       });
     }
+  }
+
+  const lifespan = stats.find((s) => s.kind === 'expectedAge');
+  if (lifespan) {
+    blocks.push({
+      id: 'lifespan',
+      segments: withNumber(
+        t,
+        'context.expectedAge',
+        { country: lifespan.place.nameIn },
+        numberRef('expectedAge', lifespan, manifest, t),
+      ),
+    });
   }
   return blocks;
 }

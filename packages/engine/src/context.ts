@@ -9,6 +9,7 @@
  */
 
 import { birthWeights, deathProbability, globalPercentile } from './draw.ts';
+import { expectedAgeAtDeath, mortalityProfile, quintileOf } from './mortality.ts';
 import type {
   CoreShard,
   CountryShard,
@@ -20,6 +21,7 @@ import type {
 } from './types.ts';
 import { World } from './world.ts';
 
+/** A statistic's value: a share (0–1), or for "expectedAge" an age in years. */
 export interface Estimate {
   /** Central estimate (no uncertainty shocks). */
   p: number;
@@ -49,6 +51,12 @@ export type ContextStat =
   | (ContextBase & { kind: 'diedBefore'; sex: Sex; birthday: number })
   /** Share of babies of `sex` born in `place` in `birthYear` still alive in `referenceYear`. */
   | (ContextBase & { kind: 'aliveIn'; sex: Sex; referenceYear: number; age: number })
+  /**
+   * Expected age at death of the drawn person, alive at `age` in the reference year, given
+   * their sex, country, birth year and the household they were born into (its wealth `fifth`,
+   * 1 = poorest, and under 5 the birth hand where there is one).
+   */
+  | (ContextBase & { kind: 'expectedAge'; sex: Sex; age: number; fifth: number })
   /**
    * Share of everyone alive in the world in `birthYear` living on less than the household the
    * drawn person was born into, at its within-country `rank`.
@@ -168,6 +176,27 @@ export async function contextFor(data: DataSource, person: DrawnPerson): Promise
       dataYears: [Y, Y + age - 1],
       sources: country.src.q,
       uncertainty: country.qUncertainty,
+    });
+  }
+  if (person.life.status === 'alive') {
+    const age = person.life.ageToday;
+    const usesHand = hand.tier === 'survey' && country.mortality.hand !== null;
+    stats.push({
+      ...common,
+      kind: 'expectedAge',
+      sex,
+      age,
+      fifth: quintileOf(rank) + 1,
+      estimate: estimateAcross(R, (w) =>
+        expectedAgeAtDeath(country, sex, Y, age, mortalityProfile(country, Y, rank, hand, w), w),
+      ),
+      dataYears: [Y, Y + country.q.maxAge],
+      sources: [
+        ...country.src.q,
+        ...country.mortality.src,
+        ...(usesHand ? (country.mortality.hand?.src ?? []) : []),
+      ],
+      uncertainty: country.mortality.uncertainty,
     });
   }
   return stats;

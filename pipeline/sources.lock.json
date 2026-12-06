@@ -4609,6 +4609,11 @@
     "sha256": "b93c3b0bc8e8c8a8823f15035ed2eaa80ce44d5cfcda63c0c5dada83915e5a6d",
     "bytes": "12649"
   },
+  "dhs-api/mortality_by_wealth.json": {
+    "url": "https://api.dhsprogram.com/rest/dhs/data?f=json&indicatorIds=CM_ECMR_C_IMR,CM_ECMR_C_CMR&breakdown=all&characteristicCategory=wealth%20quintile&perpage=10000&returnFields=SurveyId,IndicatorId,CharacteristicCategory,CharacteristicLabel,Value,CILow,CIHigh,ByVariableLabel,IsPreferred",
+    "sha256": "6f0b1b5d2854e52d7a2546c6b89c485e9c16d7026ab75fd1428ef6456c5757e3",
+    "bytes": "674646"
+  },
   "dhs-api/surveys.json": {
     "url": "https://api.dhsprogram.com/rest/dhs/surveys?f=json&perpage=5000",
     "sha256": "e5a1dc850bb1c7d1806449b2f6637fc4e4d73dcb441139345e492c3d8b00d316",

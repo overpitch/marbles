@@ -112,6 +112,7 @@ def read_births(folder: Path, survey: DhsSurvey) -> pl.DataFrame:
         (pl.col("v190") if "v190" in has else pl.lit(None)).alias("wealth_quintile"),
         (pl.col("v191") / 100_000 if "v191" in has else pl.lit(None)).alias("wealth_score"),
         pl.col("caseid").cast(pl.String).str.strip_chars().alias("mother_id"),
+        cmc_month(pl.col("v008") + off).alias("interview_month"),
         cmc_year(pl.col("b3") + off).alias("child_birth_year"),
         cmc_month(pl.col("b3") + off).alias("child_birth_month"),
         pl.col("b4").replace_strict({1: "male", 2: "female"}, return_dtype=pl.String)

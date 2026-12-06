@@ -20,7 +20,9 @@ This early build simulates four things:
 4. **Survival**, year by year. In each year of life, the drawn person may die, with the chance
    of dying at that age, in that country, in that calendar year. A baby born in 1962 uses the
    1962 chance of dying in the first year of life, the 1963 chance of dying at age one, and so
-   on. This follows the life of one birth cohort through history, not today's conditions.
+   on. This follows the life of one birth cohort through history, not today's conditions. The
+   chance is adjusted for the household the drawn person was born into (see
+   [Who survives](#survival)).
 
 Countries are today's countries, as defined by the UN for its population estimates. More
 surveys, migration and causes of death will be added in later builds.

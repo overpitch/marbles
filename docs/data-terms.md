@@ -8,17 +8,19 @@ Marbles publishes data in two ways: the **shards** the website loads, and the sa
 
 ## Summary
 
-| Source                                    | Terms                                                   | In shards and releases?                      | Status                  |
-| ----------------------------------------- | ------------------------------------------------------- | -------------------------------------------- | ----------------------- |
-| UN WPP 2024                               | CC BY 3.0 IGO                                           | Yes, with citation                           | Clear                   |
-| World Bank PIP (line-up, percentiles)     | CC BY 4.0                                               | Yes, with citation                           | Clear                   |
-| World Inequality Database                 | CC BY 4.0                                               | Yes, with citation                           | Clear                   |
-| Maddison Project Database 2023            | CC BY 4.0                                               | Yes, with citation                           | Clear                   |
-| geoBoundaries ADM1                        | Per country; 1,468 of 3,282 units share-alike (ODbL/SA) | Not yet shipped                              | Open question O4        |
-| UNICEF MICS (registered microdata)        | Per-survey access conditions, below                     | Yes: disclosed shares only, cited per survey | Clear, with obligations |
-| DHS Program (registered microdata)        | No redistribution of micro-level data in any tool       | Disclosed shares only                        | Files not yet received  |
-| IHME GBD                                  | Non-commercial, CC BY-NC style                          | Not yet used                                 | To review (M8)          |
-| National statistics offices' census files | Per office                                              | Not yet used                                 | Case by case            |
+| Source                                     | Terms                                                   | In shards and releases?                      | Status                  |
+| ------------------------------------------ | ------------------------------------------------------- | -------------------------------------------- | ----------------------- |
+| UN WPP 2024                                | CC BY 3.0 IGO                                           | Yes, with citation                           | Clear                   |
+| World Bank PIP (line-up, percentiles)      | CC BY 4.0                                               | Yes, with citation                           | Clear                   |
+| World Inequality Database                  | CC BY 4.0                                               | Yes, with citation                           | Clear                   |
+| Maddison Project Database 2023             | CC BY 4.0                                               | Yes, with citation                           | Clear                   |
+| geoBoundaries ADM1                         | Per country; 1,468 of 3,282 units share-alike (ODbL/SA) | Not yet shipped                              | Open question O4        |
+| DHS Program STATcompiler (published rates) | DHS Program terms of use: free, with citation           | Yes, with citation                           | Clear                   |
+| Broadbent et al. 2026 (article)            | CC BY 4.0                                               | One published estimate, cited                | Clear                   |
+| UNICEF MICS (registered microdata)         | Per-survey access conditions, below                     | Yes: disclosed shares only, cited per survey | Clear, with obligations |
+| DHS Program (registered microdata)         | No redistribution of micro-level data in any tool       | Disclosed shares only                        | Files not yet received  |
+| IHME GBD                                   | Non-commercial, CC BY-NC style                          | Not yet used                                 | To review (M8)          |
+| National statistics offices' census files  | Per office                                              | Not yet used                                 | Case by case            |
 
 ## UNICEF MICS
 
@@ -53,6 +55,12 @@ entries add a citation format and, for some surveys, a confidentiality declarati
 | Copies of publications    | At launch (M11), and when a data release first includes a survey, send the site and release links to each survey's contacts.                                                                                                                                                                                                                           |
 | No re-identification      | Tables keep few dimensions and the 25-respondent minimum; nothing is linked to other microdata.                                                                                                                                                                                                                                                        |
 | Licence of derived tables | The readmes grant no licence to pass on. Release notes say MICS-derived tables are published as results under the MICS access conditions, not under an open licence, and that reusing the underlying data needs one's own MICS registration.                                                                                                           |
+
+**Mortality model (M6).** Besides the birth-hand shares, Marbles fits a child mortality model to
+the MICS birth histories (wealth, rural, mother's schooling) and ships its 10 coefficients and
+their covariance. These are model estimates over about 124,000 births, not tables of
+respondents, and fall under the same conditions. Child survival is one of the objectives the
+update to UNICEF will add.
 
 **Verdict.** The MICS conditions allow the shards and the data release to include
 MICS-derived shares, as the registration described, provided the obligations above are kept.

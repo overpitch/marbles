@@ -11,12 +11,14 @@ and see the life it carried, as far as the data can tell it. The idea comes from
 wealth scale) are done. M3 (microdata ingest and geography) runs on the MICS files so far; DHS
 waits on registered access. IPUMS International refused access (it requires an institutional
 affiliation), so the plan uses public-use files and donor countries instead. M4 (birth hands)
-has a first pass for the 8 MICS countries with birth histories.
+has a first pass for the 8 MICS countries with birth histories. M6 (mortality gradients and
+expected lifespan) has a first pass.
 Birth-year mode draws a birth country (weighted by births), a sex (by sex ratio at birth), the
 household's global income percentile in the birth year (and, where a MICS survey covers the
 birth year, the region, urban or rural, household wealth decile and parents' schooling), and a
-year-by-year survival walk on the cohort diagonal of UN WPP 2024 life tables, for births from 1950
-to 2026. Each context number in the story can be opened to show its 90% range, the data years and
+year-by-year survival walk on the cohort diagonal of UN WPP 2024 life tables, with death risk
+adjusted for the household and calibrated so each birth cohort still matches its life table, for
+births from 1950 to 2026. People alive today get an expected age at death from the UN projections. Each context number in the story can be opened to show its 90% range, the data years and
 the source, and links to the [methodology](docs/methodology/en/) page.
 
 ## Layout
@@ -49,10 +51,11 @@ uv run marbles-pipeline fetch wpp2024-indicators wpp2024-lifetables pip-lineup p
                                                    # ~1.6 GB into pipeline/data/raw (WPP life tables and WID ~785 MB each)
 uv run marbles-pipeline wealth                     # → data/interim/wealth/ (global percentiles, report.json; ~20 s)
 uv run marbles-pipeline hands                      # → data/interim/hands/ (needs ingested MICS; optional)
-uv run marbles-pipeline build --build 2026.0-m5    # → pipeline/data/build/2026.0-m5 (237 countries)
+uv run marbles-pipeline mortality                  # → data/interim/mortality/ (DHS API rates; joint model if MICS ingested)
+uv run marbles-pipeline build --build 2026.0-m6    # → pipeline/data/build/2026.0-m6 (237 countries)
 cd ..
-node tools/link-data.mjs 2026.0-m5                 # copy into apps/web/static/data/
-VITE_DATA_BUILD=2026.0-m5 pnpm dev
+node tools/link-data.mjs 2026.0-m6                 # copy into apps/web/static/data/
+VITE_DATA_BUILD=2026.0-m6 pnpm dev
 ```
 
 Regenerate the fixture after changing the shard format:

@@ -28,6 +28,8 @@ def main() -> None:
     p_w = sub.add_parser("wealth", help="global wealth scale (PIP, WID, Maddison)")
     p_w.add_argument("--reference-year", type=int, default=2026)
 
+    sub.add_parser("mortality", help="mortality gradients (DHS published rates, MICS, literature)")
+
     p_ing = sub.add_parser("ingest", help="read restricted microdata into harmonized parquet")
     ing = p_ing.add_subparsers(dest="kind", required=True)
     i_dhs = ing.add_parser("dhs", help="data/restricted/dhs/<SurveyId>/")
@@ -65,6 +67,10 @@ def main() -> None:
         from .wealth import run as wealth
 
         wealth.build(args.reference_year)
+    elif args.stage == "mortality":
+        from .mortality import run as mortality
+
+        mortality.build()
     elif args.stage == "ingest":
         from .ingest import run as ingest
 

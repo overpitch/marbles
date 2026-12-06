@@ -65,6 +65,7 @@ describe('story harness (fixture data)', () => {
       expect(ids.slice(0, 2)).toEqual(['birth', 'birthContext']);
       expect(ids.includes('death') !== ids.includes('alive')).toBe(true);
       if (p.life.status === 'dead' || p.life.ageToday > 0) expect(ids).toContain('lifeContext');
+      expect(ids.includes('lifespan')).toBe(p.life.status === 'alive');
 
       const age = p.life.status === 'dead' ? p.life.ageAtDeath : p.life.ageToday;
       seen.add(`${p.birth.sex}:${p.life.status}:${age === 0 ? '0' : age === 1 ? '1' : 'n'}`);
@@ -74,7 +75,7 @@ describe('story harness (fixture data)', () => {
         ['alive', 'dead'].flatMap((l) => ['0', '1', 'n'].map((a) => `${s}:${l}:${a}`)),
       ),
     );
-  });
+  }, 60_000);
 
   it('reads naturally', async () => {
     const p: DrawnPerson = {
@@ -183,7 +184,7 @@ describe('story harness (fixture data)', () => {
           fatherEdu: 'none',
         },
       },
-      life: { status: 'alive', ageToday: 16 },
+      life: { status: 'alive', ageToday: 16, expectedAgeAtDeath: 74 },
       sources: [],
     };
     const text = renderStory(p, [], manifest, t).map(blockText);

@@ -158,6 +158,7 @@ def read_births(folder: Path, survey: MicsSurvey) -> pl.DataFrame:
         (pl.col("wscore") if "wscore" in has else pl.lit(None)).alias("wealth_score"),
         pl.concat_str([pl.col(k).cast(pl.String) for k in keys], separator=":")
         .alias("mother_id"),
+        cmc_month(pl.col("wdoi")).alias("interview_month"),
         cmc_year(pl.col("bh4c")).alias("child_birth_year"),
         cmc_month(pl.col("bh4c")).alias("child_birth_month"),
         pl.col("bh3").replace_strict({1: "male", 2: "female"}, default=None,

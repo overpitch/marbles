@@ -102,6 +102,34 @@ SOURCES: dict[str, Source] = {
             ),
         ),
         Source(
+            id="dhs-statcompiler",
+            title="The DHS Program STATcompiler: infant and child mortality by household wealth "
+            "quintile (ten years before each survey)",
+            publisher="ICF, The DHS Program",
+            edition="retrieved at fetch time (checksum in sources.lock.json)",
+            url="https://www.statcompiler.com/",
+            license="The DHS Program terms of use (free, with citation)",
+            citation=(
+                "ICF, 2026. The DHS Program STATcompiler. Funded by USAID. "
+                "http://www.statcompiler.com. Indicators CM_ECMR_C_IMR and CM_ECMR_C_CMR by "
+                "wealth quintile, all surveys."
+            ),
+        ),
+        Source(
+            id="broadbent-2026",
+            title="Childhood socioeconomic circumstances and adult mortality: a systematic "
+            "review and meta-analysis",
+            publisher="The Lancet Public Health",
+            edition="vol. 11, no. 10 (2026)",
+            url="https://doi.org/10.1016/S2468-2667(26)00187-8",
+            license="CC BY 4.0",
+            citation=(
+                "Broadbent, P., Carr, A., Igelström, E., Calderon, M., Hainey, K., Campbell, M. "
+                "et al. (2026) Childhood socioeconomic circumstances and adult mortality: a "
+                "systematic review and meta-analysis. Lancet Public Health 11(10): e753-e766."
+            ),
+        ),
+        Source(
             id="pip-percentiles",
             title="Poverty and Inequality Platform: Percentiles (survey years, 2021 PPP)",
             publisher="World Bank",

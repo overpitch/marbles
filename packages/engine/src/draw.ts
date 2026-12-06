@@ -4,7 +4,7 @@
  *
  * Current scope: birth country (by births), sex (by sex ratio at birth), the household's place on
  * the global wealth scale, and a year-by-year survival walk on the cohort diagonal of WPP life
- * tables. No circumstance-adjusted mortality or migration yet (M6, M7).
+ * tables, with death risk adjusted for the household (see mortality.ts). No migration yet (M7).
  *
  * Where a household survey covers the country and birth year, the birth hand (region, urban,
  * household wealth decile, parents' schooling) comes from it, and the within-country rank is
@@ -12,8 +12,15 @@
  * correct marginal distribution.
  */
 
-import { dexp, shiftLogit } from './dmath.ts';
+import { dexp } from './dmath.ts';
 import { sampleHand } from './hand.ts';
+import {
+  baseDeathProbability,
+  CohortCalibration,
+  expectedAgeAtDeath,
+  mortalityProfile,
+  type MortalityProfile,
+} from './mortality.ts';
 import { Stream } from './prng.ts';
 import { pickWeighted } from './sample.ts';
 import type {
@@ -114,7 +121,10 @@ export function sampleBirthWealth(
   return { rank, globalPercentile: globalPercentile(country, birthYear, rank, world), basis };
 }
 
-/** Probability of dying between exact age `age` and `age + 1` during calendar year `year`. */
+/**
+ * Life-table probability of dying between exact age `age` and `age + 1` during calendar year
+ * `year`, for the whole population (no adjustment for the household).
+ */
 export function deathProbability(
   country: CountryShard,
   sex: Sex,
@@ -122,18 +132,14 @@ export function deathProbability(
   age: number,
   world: World,
 ): number {
-  const { q } = country;
-  if (age >= q.maxAge) return 1;
-  const yi = year - country.startYear;
-  const row = q[sex][yi];
-  const raw = row?.[age];
-  if (raw === undefined) throw new Error(`${country.iso3}: no life table for ${year}, age ${age}`);
-  const p = raw / q.scale;
-  const sd = country.qLogitSd[yi] ?? 0;
-  return shiftLogit(p, sd * world.shock(`q:${country.iso3}:${sex}`));
+  return baseDeathProbability(country, sex, year, age, world);
 }
 
-/** Walks survival year by year from birth to the reference year. */
+/**
+ * Walks survival year by year from birth to the reference year, with death risk adjusted for
+ * the drawn person's stratum and calibrated to the life table (see mortality.ts). For someone
+ * alive at the reference year, the expected age at death follows from the projected tables.
+ */
 export function walkLife(
   country: CountryShard,
   sex: Sex,
@@ -141,14 +147,20 @@ export function walkLife(
   referenceYear: number,
   world: World,
   stream: Stream,
+  profile: MortalityProfile,
 ): LifeOutcome {
-  for (let age = 0; birthYear + age < referenceYear; age++) {
+  const cohort = new CohortCalibration(profile);
+  let age = 0;
+  for (; birthYear + age < referenceYear; age++) {
     const year = birthYear + age;
-    if (stream.bernoulli(deathProbability(country, sex, year, age, world))) {
-      return { status: 'dead', deathYear: year, ageAtDeath: age };
-    }
+    const q = cohort.next(baseDeathProbability(country, sex, year, age, world));
+    if (stream.bernoulli(q)) return { status: 'dead', deathYear: year, ageAtDeath: age };
   }
-  return { status: 'alive', ageToday: referenceYear - birthYear };
+  return {
+    status: 'alive',
+    ageToday: age,
+    expectedAgeAtDeath: expectedAgeAtDeath(country, sex, birthYear, age, profile, world),
+  };
 }
 
 export async function drawPerson(data: DataSource, opts: DrawOptions): Promise<DrawnPerson> {
@@ -176,6 +188,7 @@ export async function drawPerson(data: DataSource, opts: DrawOptions): Promise<D
     new Stream(seed, 'birth.wealth'),
     hand,
   );
+  const profile = mortalityProfile(country, birthYear, wealth.rank, hand, world);
   const life = walkLife(
     country,
     sex,
@@ -183,6 +196,7 @@ export async function drawPerson(data: DataSource, opts: DrawOptions): Promise<D
     manifest.referenceYear,
     world,
     new Stream(seed, 'life.survival'),
+    profile,
   );
 
   return {
@@ -207,6 +221,8 @@ export async function drawPerson(data: DataSource, opts: DrawOptions): Promise<D
         ...(hand.tier === 'survey' ? (country.hands?.src ?? []) : []),
         ...country.wealth.src,
         ...country.src.q,
+        ...country.mortality.src,
+        ...(hand.tier === 'survey' ? (country.mortality.hand?.src ?? []) : []),
       ]),
     ],
   };

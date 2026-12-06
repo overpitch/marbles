@@ -3,7 +3,7 @@
  * Bump SCHEMA_VERSION on any breaking change, in both places.
  */
 
-export const SCHEMA_VERSION = 4;
+export const SCHEMA_VERSION = 5;
 
 export interface SourceRef {
   id: string;
@@ -19,8 +19,11 @@ export interface SourceRef {
 
 /** Where a table's uncertainty comes from. */
 export interface UncertaintyBasis {
-  /** "published": the source's own interval; "assumed": a documented default margin. */
-  kind: 'assumed' | 'published';
+  /**
+   * "published": the source's own interval; "assumed": a documented default margin; "mixed":
+   * published intervals for some parts and assumed margins for others.
+   */
+  kind: 'assumed' | 'published' | 'mixed';
   /** Methodology anchor that documents it, e.g. "assumed-wpp-v1". */
   basis: string;
 }
@@ -66,6 +69,41 @@ export interface LifeTables {
   /** [yearIndex][age] probability of dying between exact age x and x+1 (scaled). */
   female: number[][];
   male: number[][];
+}
+
+/** Life tables projected beyond endYear (WPP medium variant), stored every few years. */
+export interface ProjectedLifeTables {
+  years: number[];
+  /** [yearIndex][age], same scale as LifeTables. */
+  female: number[][];
+  male: number[][];
+}
+
+/**
+ * How death risk varies with the household a drawn person is born into. Gradients are log
+ * relative indexes of inequality (RII): log RR = g × (0.5 − rank), rank 0 poorest, 1 richest.
+ */
+export interface MortalityGradients {
+  /** Lower age bound of each band, ascending from 0. */
+  bands: number[];
+  wealth: {
+    /** Log RII per band. */
+    g: number[];
+    /** SD of g per band across plausible worlds. */
+    sd: number[];
+    /** Where each band's gradient comes from. */
+    basis: ('country' | 'region' | 'pooled' | 'literature' | 'assumed')[];
+    /** Shock group per band; bands sharing a group move together. */
+    shock: string[];
+  };
+  /**
+   * Joint model under age 5 where the country has survey birth hands: one coefficient row per
+   * band (infant, 1–4) over `terms` (wealth as log RII, rural, mother's primary, secondary,
+   * higher vs none), and the lower-triangular factor of each row's covariance.
+   */
+  hand: { terms: string[]; coef: number[][]; chol: number[][][]; src: string[] } | null;
+  uncertainty: UncertaintyBasis;
+  src: string[];
 }
 
 /** How a country-year's welfare level was obtained (methodology: global wealth scale). */
@@ -145,12 +183,14 @@ export interface CountryShard {
   /** Sex ratio at birth (males per 100 females), per year. */
   srb: number[];
   q: LifeTables;
+  qProj: ProjectedLifeTables;
   /** SD of the logit-scale uncertainty shock on this country's mortality, per year. */
   qLogitSd: number[];
   qUncertainty: UncertaintyBasis;
   wealth: WealthScale;
   /** Birth hands from household surveys, or null where none is available yet. */
   hands: BirthHands | null;
+  mortality: MortalityGradients;
   src: { srb: string[]; q: string[] };
 }
 
@@ -189,7 +229,13 @@ export type BirthHand =
     };
 
 export type LifeOutcome =
-  { status: 'alive'; ageToday: number } | { status: 'dead'; deathYear: number; ageAtDeath: number };
+  | {
+      status: 'alive';
+      ageToday: number;
+      /** Expected age at death from today's age, on projected life tables (years, unrounded). */
+      expectedAgeAtDeath: number;
+    }
+  | { status: 'dead'; deathYear: number; ageAtDeath: number };
 
 export interface DrawnPerson {
   seed: number;

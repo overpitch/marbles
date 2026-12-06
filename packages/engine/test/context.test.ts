@@ -79,7 +79,7 @@ describe('contextFor', () => {
           wealth: { rank: 0.5, globalPercentile: 50, basis: 'survey' },
           hand: { tier: 'none' },
         },
-        life: { status: 'alive', ageToday: 64 },
+        life: { status: 'alive', ageToday: 64, expectedAgeAtDeath: 80 },
       }),
     );
     const alive = stats[2]!;
@@ -92,9 +92,36 @@ describe('contextFor', () => {
   it('omits survival context for a baby born in the reference year', async () => {
     const stats = await contextFor(
       data,
-      person({ birthYear: manifest.referenceYear, life: { status: 'alive', ageToday: 0 } }),
+      person({
+        birthYear: manifest.referenceYear,
+        life: { status: 'alive', ageToday: 0, expectedAgeAtDeath: 75 },
+      }),
     );
-    expect(stats.map((s) => s.kind)).toEqual(['birthShare', 'livedOnLess']);
+    expect(stats.map((s) => s.kind)).toEqual(['birthShare', 'livedOnLess', 'expectedAge']);
+  });
+
+  it('gives a living person an expected age at death with a range', async () => {
+    const stats = await contextFor(
+      data,
+      person({
+        birth: {
+          iso3: 'USA',
+          countryName: 'United States',
+          countryNameIn: 'the United States',
+          sex: 'female',
+          wealth: { rank: 0.05, globalPercentile: 50, basis: 'survey' },
+          hand: { tier: 'none' },
+        },
+        life: { status: 'alive', ageToday: 64, expectedAgeAtDeath: 80 },
+      }),
+    );
+    const e = stats.find((s) => s.kind === 'expectedAge')!;
+    expect(e.kind === 'expectedAge' && e.fifth).toBe(1);
+    expect(e.estimate.p).toBeGreaterThan(70);
+    expect(e.estimate.p).toBeLessThan(95);
+    expect(e.estimate.lo).toBeLessThan(e.estimate.p);
+    expect(e.estimate.hi).toBeGreaterThan(e.estimate.p);
+    expect(e.sources).toEqual(expect.arrayContaining(['wpp2024-lifetables', 'broadbent-2026']));
   });
 
   it('agrees with what the simulation produces (uncertainty off)', async () => {
