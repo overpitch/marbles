@@ -1,6 +1,7 @@
 # Marbles: Requirements
 
-_Status: v1, settled for the MVP. Captured 2026-12-05 from a requirements interview._
+_Status: v1, settled for the MVP. Captured 2026-12-05 from a requirements interview. Revised
+2026-12-06: IPUMS International is not available (§10.1)._
 
 Inspired by Warren Buffett's "ovarian lottery": every person alive is a marble in a barrel,
 and you don't get to choose which one is yours. Marbles lets the user draw one and see the
@@ -26,7 +27,7 @@ life it carries.
 - **Audience:** the general public. A shareable web experience in the style of data journalism.
   Polish, speed and mobile support matter.
 - **Non-commercial:** no ads, no paid tier, ever. This allows the use of non-commercial data
-  (IHME GBD, DHS, IPUMS) under their terms.
+  (IHME GBD, DHS, MICS) under their terms.
 - **Fidelity:** three equal goals, traded off attribute by attribute:
   1. **Correlated attributes:** attributes are sampled jointly so each drawn person is
      coherent and realistic. No independent per-attribute dice rolls.
@@ -237,24 +238,31 @@ source popover (§9).
 | ---------------------------------------------------------- | --------------------------------------------------------------- |
 | Births by country and year; life tables 1950+              | UN World Population Prospects (WPP)                             |
 | Joint starting-hand structure (LMICs); mortality gradients | DHS (incl. birth & sibling histories), MICS                     |
-| Joint structure elsewhere; census-based admin-1 detail     | IPUMS-International, IPUMS USA / ACS PUMS, IPUMS CPS            |
+| Joint structure elsewhere; census-based admin-1 detail     | Public-use microdata (US ACS PUMS and CPS); donor countries     |
+| Parents' education by cohort, where no survey reaches      | World Bank GDIM; Wittgenstein Centre (WCDE)                     |
 | Global wealth scale                                        | World Bank PIP (primary) + WID (top of distribution)            |
 | International migration                                    | UN DESA International Migrant Stock                             |
 | Urbanization                                               | UN World Urbanization Prospects                                 |
 | Causes of death                                            | IHME Global Burden of Disease (level 2)                         |
 | Admin-1 boundaries                                         | To choose at pipeline setup (open-licensed, e.g. geoBoundaries) |
 
-- **Access:** the user registers for DHS, MICS and IPUMS. The user is independent (no
-  institution), so restricted sources (EU-SILC microdata, LIS, CFPS) are out unless that
-  changes.
+- **Access:** the user registers for DHS and MICS. The user is independent (no
+  institution), so restricted sources are out unless that changes: **IPUMS International**
+  (access refused 2026-12-06: its agreements with national statistics offices allow only
+  non-profits and academically affiliated researchers), EU-SILC microdata, LIS and CFPS.
+  Public-use files that need no affiliation are in: the US Census Bureau's ACS PUMS and CPS
+  (public domain), and national statistics offices' own public census samples where their
+  terms allow publishing derived tables (to check case by case, e.g. Brazil, Mexico, Canada).
 
 ### 10.2 Building joint distributions
 
 - An offline pipeline turns microdata into joint/conditional probability tables.
 - **Countries without DHS/MICS** (high-income countries, China, Gulf states…): take joint
-  structure from the best available microdata (e.g. IPUMS census samples), or borrow it from
-  a similar **donor country**, then **rake** (iterative proportional fitting) to the country's
-  own published admin-1 marginals.
+  structure from public-use microdata where it exists (US ACS PUMS and CPS; national
+  statistics offices' public census samples), otherwise borrow it from a similar **donor
+  country** with DHS/MICS data. Then **rake** (iterative proportional fitting) to the
+  country's own published marginals: admin-1 totals, urban share, and parents' education by
+  cohort from GDIM and WCDE.
 - **Older surveys** are raked to reference-year (or, for historical cohorts, that year's)
   totals; relationships are kept, not trend-shifted. A survey older than ~15 years relative
   to the target year drops to donor-tier (tunable).
@@ -276,9 +284,11 @@ the methodology page: survey microdata → older/donor structure + raking → ma
 
 ### 10.5 Known data risks (MVP)
 
-- Starting hands for 1950s–1970s births predate DHS (mid-1980s). They rely on IPUMS census
-  samples from the 1960s–80s, retrospective DHS birth/sibling histories and modeling.
-  These will be the least reliable years.
+- Starting hands for 1950s–1970s births predate DHS (mid-1980s). Without IPUMS census
+  samples, they rely on retrospective DHS/MICS birth histories (which reach back about 30
+  years before each survey, through older mothers), GDIM/WCDE marginals by cohort, donor
+  structure and modeling. These will be the least reliable years, with the widest ranges,
+  above all in countries with no DHS/MICS survey.
 - Cause of death before 1980 is modeled.
 - Survey matching for attributes at death is sparse for early deaths.
 
@@ -290,7 +300,7 @@ the methodology page: survey microdata → older/donor structure + raking → ma
 - **Open data:** derived tables published as datasets under each source's terms (e.g. CC BY-NC
   for GBD-derived data), with required citations.
 - **Never committed:** raw microdata and credentials (gitignore + pre-commit check).
-- **Disclosure control:** tables derived from DHS/MICS/IPUMS apply a minimum cell size and/or
+- **Disclosure control:** tables derived from survey or census microdata apply a minimum cell size and/or
   smoothing so no respondent can be re-identified. Shipped data never contains real
   respondent rows.
 

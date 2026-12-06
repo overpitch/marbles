@@ -9,7 +9,9 @@ and see the life it carried, as far as the data can tell it. The idea comes from
 
 **Status:** M0 (foundations), M1 (thin vertical slice), M2 (traceability) and M5 (global
 wealth scale) are done. M3 (microdata ingest and geography) is built and tested, and runs on
-the MICS files so far; DHS and IPUMS wait on registered access.
+the MICS files so far; DHS waits on registered access. IPUMS International refused access
+(it requires an institutional affiliation), so the plan uses public-use files and donor countries
+instead.
 Birth-year mode draws a birth country (weighted by births), a sex (by sex ratio at birth), the
 household's global income percentile in the birth year, and a year-by-year survival walk on the cohort diagonal of UN WPP 2024 life tables, for births from 1950
 to 2026. Each context number in the story can be opened to show its 90% range, the data years and
@@ -64,22 +66,23 @@ uv run marbles-pipeline geo fetch      # geoBoundaries admin-1 + DHS survey regi
 uv run marbles-pipeline geo build      # → data/interim/geo/{admin1,dhs_regions,dhs_crosswalk}.parquet
 ```
 
-### Registered microdata (DHS, MICS, IPUMS)
+### Registered microdata (DHS, MICS)
 
 Put downloads under `pipeline/data/restricted/` (gitignored), one folder per survey, as
 delivered (zips are fine):
 
-| Source              | Folder                                                                          | Files                                  |
-| ------------------- | ------------------------------------------------------------------------------- | -------------------------------------- |
-| DHS                 | `restricted/dhs/<SurveyId>/` e.g. `NG2018DHS`                                   | Stata recodes: BR, PR                  |
-| MICS6               | `restricted/mics/<UNICEF id>/` e.g. `MNG_2018_MICS6_v01_M` (keep UNICEF's name) | the SPSS datasets zip, unpacked or not |
-| IPUMS International | `restricted/ipums/<extract>/`                                                   | one CSV extract                        |
+| Source | Folder                                                                          | Files                                  |
+| ------ | ------------------------------------------------------------------------------- | -------------------------------------- |
+| DHS    | `restricted/dhs/<SurveyId>/` e.g. `NG2018DHS`                                   | Stata recodes: BR, PR                  |
+| MICS6  | `restricted/mics/<UNICEF id>/` e.g. `MNG_2018_MICS6_v01_M` (keep UNICEF's name) | the SPSS datasets zip, unpacked or not |
 
 ```bash
 uv run marbles-pipeline ingest dhs                       # every DHS folder
 uv run marbles-pipeline ingest mics                      # every MICS folder
-uv run marbles-pipeline ingest ipums extract-001
 ```
+
+The IPUMS CSV reader (`ingest ipums`) is kept as a template for public-use census files but has
+no data source.
 
 Harmonized tables go to `restricted/harmonized/` and never leave the machine. Anything derived
 from them passes the disclosure stage (at least 25 respondents behind every published number)
@@ -99,7 +102,7 @@ pnpm --filter @marbles/web test:e2e                 # end-to-end + axe (WCAG 2.2
 
 - `pipeline/data/` (raw downloads, restricted microdata, builds) is gitignored. The pre-commit
   guard and CI also block microdata file formats, files over 5 MB and likely secrets.
-- Registered microdata (DHS, MICS, IPUMS) is never committed or shipped. Only derived, aggregated
+- Registered microdata (DHS, MICS) is never committed or shipped. Only derived, aggregated
   tables leave the machine, under each source's terms.
 - The site uses no analytics or cookies and makes no third-party requests.
 

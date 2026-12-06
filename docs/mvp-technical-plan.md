@@ -1,7 +1,8 @@
 # Marbles MVP: Technical Plan
 
 _Draft v1, 2026-12-05. Implements [requirements.md](requirements.md) (v1), release 1:
-"Born in the user's birth year", births 1950 to the reference year._
+"Born in the user's birth year", births 1950 to the reference year. Revised 2026-12-06: no
+IPUMS International (see "IPUMS International refused" in §13)._
 
 ---
 
@@ -15,7 +16,7 @@ _Draft v1, 2026-12-05. Implements [requirements.md](requirements.md) (v1), relea
  │   UN DESA, GBD…)  ├─► fetch → harmonize → estimate ─► shards ─► trade banks ─► validate  │
  │  restricted       │            (+ admin-1 crosswalk,      │       + template render     │
  │  microdata ───────┘             raking, disclosure)       │                             │
- │  (DHS, MICS, IPUMS; gitignored, never leaves the machine) │                             │
+ │  (DHS, MICS, PUMS; gitignored, never leaves the machine)  │                             │
  └───────────────────────────────────────────────────────────┼─────────────────────────────┘
                                                              ▼
                                data build (e.g. 2026.1), published as a GitHub Release
@@ -38,14 +39,14 @@ re-implements sampling. It only estimates the tables the engine reads.
 
 ## 2. Things the user needs to start now (lead times)
 
-| #   | Action                                                                                                                                                                                                 | Why                                                     | Lead time              |
-| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------- | ---------------------- |
-| U1  | Register with **The DHS Program** and request datasets for all countries/surveys. Describe the project as a non-commercial public educational simulator that publishes only aggregated derived tables. | Birth hands, mortality gradients, fertility             | Days per request batch |
-| U2  | Register with **UNICEF MICS**.                                                                                                                                                                         | Birth hands where DHS is absent                         | Days                   |
-| U3  | Register with **IPUMS International**, **IPUMS USA**, **IPUMS CPS** (project description required).                                                                                                    | Joint structure for non-DHS countries and older cohorts | Days                   |
-| U4  | Create an **IHME GBD** account (Results Tool download).                                                                                                                                                | Causes of death                                         | Same day               |
-| U5  | Read each source's terms on **publishing derived tables** (DHS, MICS, IPUMS, GBD) and confirm they allow our open-data release with min-cell rules. I'll prepare a checklist.                          | Requirements §11 open data                              | —                      |
-| U6  | ~~Choose the code license~~ Done: MIT.                                                                                                                                                                 | Repo setup                                              | —                      |
+| #   | Action                                                                                                                                                                                                                         | Why                                                     | Lead time              |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------- | ---------------------- |
+| U1  | Register with **The DHS Program** and request datasets for all countries/surveys. Describe the project as a non-commercial public educational simulator that publishes only aggregated derived tables.                         | Birth hands, mortality gradients, fertility             | Days per request batch |
+| U2  | Register with **UNICEF MICS**.                                                                                                                                                                                                 | Birth hands where DHS is absent                         | Days                   |
+| U3  | ~~Register with **IPUMS International**~~ Refused 2026-12-06 (no institutional affiliation). Replaced by public-use files (US ACS PUMS and CPS, no registration) and GDIM/WCDE marginals.                                      | Joint structure for non-DHS countries and older cohorts | —                      |
+| U4  | Create an **IHME GBD** account (Results Tool download).                                                                                                                                                                        | Causes of death                                         | Same day               |
+| U5  | Read each source's terms on **publishing derived tables** (DHS, MICS, GBD, each national statistics office's public census sample) and confirm they allow our open-data release with min-cell rules. I'll prepare a checklist. | Requirements §11 open data                              | —                      |
+| U6  | ~~Choose the code license~~ Done: MIT.                                                                                                                                                                                         | Repo setup                                              | —                      |
 
 Raw downloads go in `pipeline/data/restricted/` (gitignored). Credentials go in a local
 `.env` (gitignored) or the OS keychain.
@@ -61,7 +62,7 @@ marbles/
 │   ├── pyproject.toml
 │   ├── marbles_pipeline/
 │   │   ├── fetch/             public-source downloaders (cached, checksummed)
-│   │   ├── ingest/            DHS / MICS / IPUMS readers → harmonized parquet
+│   │   ├── ingest/            DHS / MICS / PUMS readers → harmonized parquet
 │   │   ├── geo/               admin-1 boundaries, survey-region crosswalks, simplification
 │   │   ├── estimate/          birth hands, raking, mortality, wealth, migration, outcomes, causes
 │   │   ├── uncertainty/       interval → distribution parameters, replicate groups
@@ -183,7 +184,9 @@ per country).
 ### 5.3 Global wealth percentile
 
 - Within-country rank comes from the DHS/MICS wealth index (weighted percentile) or an asset
-  index built the same way from census variables (IPUMS).
+  index built the same way from census or survey variables (US ACS PUMS / CPS; other public
+  census samples where their terms allow). Countries with neither borrow a donor country's
+  joint structure (§10.2 of the requirements).
 - Rank → global percentile per year: country distributions from **PIP percentiles**, with the
   top ~1% replaced by **WID** shares, combined into a global PPP distribution weighted by
   population.
@@ -212,12 +215,12 @@ The shipped data may contain no respondent rows (requirements §11), so matching
    Intergenerational Mobility (GDIM)**. Marginals are raked to **Wittgenstein Centre (WCDE)**
    attainment by country × cohort × sex.
 2. **Adult wealth decile** ~ P(wealth | own education, age band, urban, current country),
-   plus a rank-persistence term from wealth at birth. Fitted on DHS/MICS/IPUMS adults, so
+   plus a rank-persistence term from wealth at birth. Fitted on DHS/MICS/PUMS adults, so
    only survivors are in the fitting data (survivor bias handled, as required). For migrants,
    the destination's table is used, conditioned on foreign-born where the census records
    birthplace. Elsewhere this is a documented simplification.
 3. **Children ever born** ~ P(CEB | sex, education, cohort, urban, country), from DHS/MICS
-   birth histories and IPUMS. Truncated at the age reached (alive) or the age at death.
+   birth histories and US PUMS/CPS. Truncated at the age reached (alive) or the age at death.
 
 These steps add three sources: **GDIM**, **WCDE** and **Maddison Project**. All are open;
 they need adding to requirements §10.1.
@@ -382,7 +385,7 @@ Sizes are relative: S < M < L < XL.
 | M0  | **Foundations**                            | Repo, workspaces, uv, pre-commit guards, CI skeleton, license, Pages deploy of a placeholder                                                                                       | S    |
 | M1  | **Thin vertical slice (public data only)** | WPP births + life tables at country level; engine (PRNG, replicates, walk without RR or migration); minimal story; birth-year form; death year/age; deployed. Also the i18n spike. | M    |
 | M2  | **Traceability plumbing**                  | Source registry, manifest, `Num` popovers, `formatFrequency`, uncertainty groups end to end, methodology page skeleton                                                             | M    |
-| M3  | **Microdata ingest + geography**           | DHS/MICS/IPUMS readers → harmonized schema; stable admin-1 set; survey crosswalks; disclosure stage                                                                                | XL   |
+| M3  | **Microdata ingest + geography**           | DHS/MICS/PUMS readers → harmonized schema; stable admin-1 set; survey crosswalks; disclosure stage                                                                                 | XL   |
 | M4  | **Birth hands**                            | Admin-1 × urban birth shares; joint wealth × parents' education tables; raking; donor assignment; fidelity tiers                                                                   | L    |
 | M5  | **Global wealth scale**                    | PIP + WID stitching; 1950–1980 backcast                                                                                                                                            | M    |
 | M6  | **Mortality gradients**                    | RR estimation, calibration factors, expected lifespan                                                                                                                              | L    |
@@ -401,7 +404,7 @@ the critical path once access arrives.
 
 | Risk                            | Impact                                                | Mitigation                                                                                                                                                                                             |
 | ------------------------------- | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Pre-1985 birth hands (no DHS)   | Least reliable starting hands, 1950s–70s              | IPUMS 1960–80 census rounds; DHS retrospective histories; WCDE/WUP marginals; widest uncertainty; documented tiers                                                                                     |
+| Pre-1985 birth hands (no DHS)   | Least reliable starting hands, 1950s–70s              | No IPUMS census rounds (access refused): DHS/MICS retrospective histories; GDIM/WCDE/WUP marginals by cohort; donor structure; widest uncertainty; documented tiers                                    |
 | PIP has no lineup before ~1981  | Wealth percentiles for early cohorts                  | Maddison-based backcast + WID cross-check (§5.3)                                                                                                                                                       |
 | GBD year coverage               | Cause of death for early-life deaths in the 1950s–70s | **Check the current GBD release's first year** (the requirements say 1980; recent releases may start in 1990); model earlier years from the earliest GBD year + WHO Mortality Database where available |
 | Survey-region instability       | Admin-1 accuracy                                      | Per-survey crosswalks; fall back to country level                                                                                                                                                      |
@@ -417,9 +420,10 @@ the critical path once access arrives.
 - **O1. URL state:** keep the draw only in memory (current plan, private), or put
   `seed + birth year` in the URL fragment so a page refresh or bookmark reproduces it (but a
   copied link reveals the birth year)?
-- **O2. Requirements updates:** add GDIM, WCDE, Maddison Project, the WHO Mortality Database
-  and bilateral migration flow estimates to the source list, and record the
-  "conditional-table chain" interpretation of survey matching (§5.5).
+- **O2. Requirements updates:** partly done on 2026-12-06 (GDIM and WCDE are in requirements
+  §10.1 since the IPUMS change; the Maddison Project is in the source registry). Still to add:
+  the WHO Mortality Database, bilateral migration flow estimates, and the "conditional-table
+  chain" interpretation of survey matching (§5.5).
 - **O3. GBD start year:** if the current release starts in 1990, accept modeled causes for all
   pre-1990 deaths?
 - **O4. Share-alike boundaries:** about half of geoBoundaries' countries are licensed ODbL or
@@ -584,3 +588,23 @@ file formats and tested on synthetic files. It runs on real surveys once access 
   1% report near-zero incomes), so ranks below 0.05 can map far down the world scale; mixing
   income and consumption surveys makes consumption countries look a little more equal; no WID
   cross-check of the pre-1981 backcast yet (WID's own national series are available for it).
+
+### IPUMS International refused (2026-12-06)
+
+IPUMS International declined access: its agreements with the national statistics offices that
+supply its census samples allow only non-profits/NGOs and academically affiliated researchers,
+and the user is independent. Requirements §10.1–10.5 and this plan are revised:
+
+- **United States:** ACS PUMS and CPS straight from the US Census Bureau (public domain, no
+  registration) replace IPUMS USA and CPS. They need their own reader; the IPUMS CSV reader
+  (`ingest/ipums.py`) stays for now, unused, and is a template for it.
+- **Other countries without DHS/MICS** (high-income countries, China, much of Latin America,
+  the Gulf): donor-country joint structure from DHS/MICS, raked to the country's own marginals,
+  including parents' education by cohort from **GDIM** and **WCDE**. These are the lower
+  fidelity tier and carry wider ranges. National statistics offices' own public census samples
+  (candidates: Brazil, Mexico, Canada) can raise individual countries later, once their terms
+  are checked for publishing derived tables (U5).
+- **Births 1950–1985:** DHS/MICS retrospective birth histories (reaching about 30 years before
+  each survey) plus GDIM/WCDE cohort marginals; these years stay the least certain.
+- **Not pursued:** an academic collaborator or a non-profit to qualify for IPUMS. Either adds a
+  lot of overhead, and the microdata would have to stay with the collaborator.
