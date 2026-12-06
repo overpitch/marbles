@@ -750,3 +750,9 @@ with MICS tables is `2026.0-m6-mics`; it stays local until the MICS objectives u
   or WUP); moves between foreign countries and short stays; destinations by age (Indian
   emigrants include partition-era stocks in Pakistan, given to young movers too); migrant
   mortality different from the destination's.
+
+### Data release 2026.0-m7 (2026-12-06)
+
+Published as GitHub release `data-2026.0-m7` (schema v6, 15.7 MB), built from 912d5f9 with
+`build --public`: no birth hands or MICS mortality model. Not deployed; the `DATA_BUILD`
+variable still names an earlier build. The local build with MICS tables is `2026.0-m7-mics`.
