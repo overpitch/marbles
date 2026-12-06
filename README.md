@@ -108,7 +108,7 @@ pnpm --filter @marbles/web test:e2e                 # end-to-end + axe (WCAG 2.2
 Data builds are published as GitHub Releases (`data-<build>`):
 
 ```bash
-pnpm data:package 2026.0-m2   # → dist/data-2026.0-m2.tar.gz, then `gh release create …`
+pnpm data:package 2026.0-m5   # → dist/data-2026.0-m5.tar.gz, then `gh release create …`
 ```
 
 The `deploy.yml` workflow builds the site against the release named by the repository variable

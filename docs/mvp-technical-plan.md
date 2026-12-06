@@ -577,6 +577,9 @@ file formats and tested on synthetic files. It runs on real surveys once access 
   one context number: "In 1962, about N out of 100 people in the world lived on less than the
   household you were born into", with range, basis note and sources; methodology §wealth
   documents the scale and its assumed margins (`assumed-wealth-v1`).
+- **Data release `data-2026.0-m5`** (2026-12-06): schema v3, 237 countries, public sources only.
+  It replaces the never-published m2 build; the repository variable `DATA_BUILD` is still unset,
+  so nothing is deployed yet.
 - **Known limits:** the bottom percentile of income surveys is noisy (rich countries' poorest
   1% report near-zero incomes), so ranks below 0.05 can map far down the world scale; mixing
   income and consumption surveys makes consumption countries look a little more equal; no WID
