@@ -85,3 +85,14 @@ def test_disclosure_reports_effective_sample_size() -> None:
     a = out.filter(pl.col("g") == "a")
     assert a["ess"][0] == pytest.approx(40.0**2 / 100.0)
     assert set(out.columns) == {"g", "y", "p", "level", "n_basis", "ess"}
+
+
+def test_mics_citation_names_producer_reference_and_download() -> None:
+    from marbles_pipeline.hands.run import mics_citation
+
+    c = mics_citation("VNM2020MICS6")
+    assert c["id"] == "mics-VNM2020MICS6"
+    assert c["citation"].startswith("General Statistics Office of Viet Nam and UNICEF. Viet Nam")
+    assert "Ref. VNM_2020_MICS6" in c["citation"] and "downloaded from" in c["citation"]
+    with pytest.raises(ValueError, match="producer"):
+        mics_citation("XXX2020MICS6")

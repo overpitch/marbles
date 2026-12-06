@@ -31,22 +31,23 @@ SRC_WEALTH = ["pip-lineup", "pip-percentiles", "wid", "maddison-2023", SRC_INDIC
 BASIS_ASSUMED_WEALTH_V1 = "assumed-wealth-v1"
 WEALTH_TABLE = INTERIM_DIR / "wealth" / "global_percentiles.parquet"
 HANDS_DIR = INTERIM_DIR / "hands"
-SRC_HANDS = {"mics": "unicef-mics"}
 BASIS_SURVEY_SAMPLING_V1 = "survey-sampling-v1"
 
 
-def load_hands(iso3: str) -> dict[str, Any] | None:
-    """Disclosed birth hands from `marbles-pipeline hands`, or None for countries without."""
+def load_hands(iso3: str) -> tuple[dict[str, Any] | None, list[dict[str, str]]]:
+    """Disclosed birth hands from `marbles-pipeline hands` (None for countries without), and a
+    manifest source entry citing each survey they come from."""
     path = HANDS_DIR / f"{iso3}.json"
     if not path.exists():
-        return None
-    hands: dict[str, Any] = json.loads(path.read_text())
-    sources = sorted({SRC_HANDS[s["source"]] for s in hands["surveys"]})
-    return {
-        **hands,
+        return None, []
+    data: dict[str, Any] = json.loads(path.read_text())
+    cites = [s.pop("cite") for s in data["surveys"]]
+    hands = {
+        **data,
         "uncertainty": basis(basis_id=BASIS_SURVEY_SAMPLING_V1),
-        "src": sources,
+        "src": [c["id"] for c in cites],
     }
+    return hands, cites
 
 
 def load_wealth(start: int, end: int) -> pl.DataFrame:
@@ -170,7 +171,7 @@ def build(
         lt = lt.filter(pl.col("iso3").is_in(countries))
 
     core_countries = []
-    hand_sources: set[str] = set()
+    hand_sources: dict[str, dict[str, str]] = {}
     for (iso3,), g in ind.group_by("iso3", maintain_order=True):
         g = g.sort("year")
         years = g["year"].to_list()
@@ -186,6 +187,7 @@ def build(
             }
         )
         rows = lt.filter(pl.col("iso3") == iso3)
+        hands, cites = load_hands(iso3)
         shard = {
             "schema": SCHEMA_VERSION,
             "iso3": iso3,
@@ -204,11 +206,10 @@ def build(
             "qLogitSd": Q_LOGIT_SD.series(start, end),
             "qUncertainty": basis(),
             "wealth": _wealth_block(wealth.filter(pl.col("iso3") == iso3), start, end, iso3),
-            "hands": (hands := load_hands(iso3)),
+            "hands": hands,
             "src": {"srb": [SRC_INDICATORS], "q": [SRC_LIFETABLES]},
         }
-        if hands:
-            hand_sources.update(hands["src"])
+        hand_sources.update({c["id"]: c for c in cites})
         _write_json(out_dir / "country" / f"{iso3}.json", shard)
 
     _write_json(
@@ -241,7 +242,7 @@ def build(
             for s in (SRC_INDICATORS, SRC_LIFETABLES)
         ]
         + [SOURCES[s].manifest_entry() for s in SRC_WEALTH if s != SRC_INDICATORS]
-        + [SOURCES[s].manifest_entry() for s in sorted(hand_sources)],
+        + [hand_sources[k] for k in sorted(hand_sources)],
         "shards": shards,
     }
     _write_json(out_dir / "manifest.json", manifest)

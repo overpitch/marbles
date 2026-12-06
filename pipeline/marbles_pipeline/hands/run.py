@@ -31,7 +31,9 @@ Writes ``data/interim/hands/<ISO3>.json`` (shard-ready, disclosed) and ``report.
 
 from __future__ import annotations
 
+import datetime as dt
 import json
+import re
 from pathlib import Path
 from typing import Any
 
@@ -41,13 +43,59 @@ from ..disclose import TableReport, disclose_conditional, write_report
 from ..geo import mics_regions
 from ..ingest.run import HARMONIZED
 from ..ingest.schema import EDU_LEVELS
-from ..paths import INTERIM_DIR
+from ..paths import INTERIM_DIR, RESTRICTED_DIR
 
 OUT_DIR = INTERIM_DIR / "hands"
 WINDOW = 15  # years of births before the interview used, and years a hand applies before it
 DEFF = 2.0  # assumed design effect of clustered sampling
 DECILES = list(range(1, 11))
 QUINTILES = list(range(1, 6))
+
+
+# Each survey's producer, as its readme names it ("made available on behalf of …"), for the
+# citation the MICS access conditions require in every report and publication.
+MICS_PRODUCERS: dict[str, tuple[str, str]] = {
+    "DZA": ("Algeria", "Ministère de la Santé, de la Population et de la Réforme Hospitalière"),
+    "IRQ": ("Iraq", "Central Statistical Organization"),
+    "KGZ": ("Kyrgyzstan", "National Statistical Committee of the Kyrgyz Republic"),
+    "LAO": ("Lao PDR", "Lao Statistics Bureau"),
+    "MNG": ("Mongolia", "National Statistics Office of Mongolia"),
+    "TKM": ("Turkmenistan", "State Committee of Statistics of Turkmenistan"),
+    "TUN": ("Tunisia", "Institut National de la Statistique"),
+    "VNM": ("Viet Nam", "General Statistics Office of Viet Nam"),
+    "CUB": ("Cuba", "Dirección de Registros Médicos y Estadísticas de Salud"),
+    "THA": ("Thailand", "National Statistical Office of Thailand"),
+    "MNE": ("Montenegro", "Statistical Office of Montenegro"),
+}
+MICS_ID = re.compile(r"^(?P<iso3>[A-Z]{3})(?P<year>\d{4})MICS(?P<round>\d)$")
+
+
+def mics_citation(survey_id: str) -> dict[str, str]:
+    """Source entry for one MICS survey, citing it as its catalog entry asks: producer, title
+    with country and year, reference id, and where and when the dataset was downloaded."""
+    m = MICS_ID.match(survey_id)
+    if not m:
+        raise ValueError(f"{survey_id}: not a MICS survey id")
+    iso3, year, rnd = m["iso3"], m["year"], m["round"]
+    if iso3 not in MICS_PRODUCERS:
+        raise ValueError(f"{survey_id}: add its producer to MICS_PRODUCERS (from the readme)")
+    country, producer = MICS_PRODUCERS[iso3]
+    folders = sorted((RESTRICTED_DIR / "mics").glob(f"{iso3}_{year}_MICS{rnd}*"))
+    ref = folders[0].name if folders else f"{iso3}_{year}_MICS{rnd}_v01_M"
+    zips = sorted((folders[0] / ".original").glob("*.zip")) if folders else []
+    stamp = (zips[0] if zips else folders[0]).stat().st_mtime if folders else None
+    downloaded = dt.date.fromtimestamp(stamp).isoformat() if stamp else "unknown date"
+    title = f"{country} Multiple Indicator Cluster Survey (MICS{rnd}) {year}"
+    return {
+        "id": f"mics-{survey_id}",
+        "title": title,
+        "publisher": f"{producer} and UNICEF",
+        "edition": ref,
+        "url": "https://mics.unicef.org/surveys",
+        "license": "MICS access conditions: registered use; only aggregated results published",
+        "citation": f"{producer} and UNICEF. {title}, Ref. {ref}. Dataset downloaded from "
+        f"https://mics.unicef.org/surveys on {downloaded}.",
+    }
 
 
 def _weighted_counts(df: pl.DataFrame, keys: list[str], outcome: str) -> pl.DataFrame:
@@ -231,6 +279,7 @@ def build(only: list[str] | None = None) -> list[Path]:
         pp = persons_dir / path.name
         persons = pl.read_parquet(pp) if pp.exists() else None
         survey = estimate_survey(births, persons, reports)
+        survey["cite"] = mics_citation(survey["id"])
         by_country.setdefault(births["iso3"][0], []).append(survey)
         print(f"{survey['id']}: births {survey['fromYear']}–, {len(survey['places'])} places")
     OUT_DIR.mkdir(parents=True, exist_ok=True)

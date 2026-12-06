@@ -39,14 +39,14 @@ re-implements sampling. It only estimates the tables the engine reads.
 
 ## 2. Things the user needs to start now (lead times)
 
-| #   | Action                                                                                                                                                                                                                         | Why                                                     | Lead time              |
-| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------- | ---------------------- |
-| U1  | Register with **The DHS Program** and request datasets for all countries/surveys. Describe the project as a non-commercial public educational simulator that publishes only aggregated derived tables.                         | Birth hands, mortality gradients, fertility             | Days per request batch |
-| U2  | Register with **UNICEF MICS**.                                                                                                                                                                                                 | Birth hands where DHS is absent                         | Days                   |
-| U3  | ~~Register with **IPUMS International**~~ Refused 2026-12-06 (no institutional affiliation). Replaced by public-use files (US ACS PUMS and CPS, no registration) and GDIM/WCDE marginals.                                      | Joint structure for non-DHS countries and older cohorts | —                      |
-| U4  | Create an **IHME GBD** account (Results Tool download).                                                                                                                                                                        | Causes of death                                         | Same day               |
-| U5  | Read each source's terms on **publishing derived tables** (DHS, MICS, GBD, each national statistics office's public census sample) and confirm they allow our open-data release with min-cell rules. I'll prepare a checklist. | Requirements §11 open data                              | —                      |
-| U6  | ~~Choose the code license~~ Done: MIT.                                                                                                                                                                                         | Repo setup                                              | —                      |
+| #   | Action                                                                                                                                                                                                 | Why                                                     | Lead time              |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------- | ---------------------- |
+| U1  | Register with **The DHS Program** and request datasets for all countries/surveys. Describe the project as a non-commercial public educational simulator that publishes only aggregated derived tables. | Birth hands, mortality gradients, fertility             | Days per request batch |
+| U2  | Register with **UNICEF MICS**.                                                                                                                                                                         | Birth hands where DHS is absent                         | Days                   |
+| U3  | ~~Register with **IPUMS International**~~ Refused 2026-12-06 (no institutional affiliation). Replaced by public-use files (US ACS PUMS and CPS, no registration) and GDIM/WCDE marginals.              | Joint structure for non-DHS countries and older cohorts | —                      |
+| U4  | Create an **IHME GBD** account (Results Tool download).                                                                                                                                                | Causes of death                                         | Same day               |
+| U5  | Read each source's terms on **publishing derived tables**. MICS done 2026-12-06 (see [data-terms.md](data-terms.md)); DHS when files arrive; GBD before M8.                                            | Requirements §11 open data                              | —                      |
+| U6  | ~~Choose the code license~~ Done: MIT.                                                                                                                                                                 | Repo setup                                              | —                      |
 
 Raw downloads go in `pipeline/data/restricted/` (gitignored). Credentials go in a local
 `.env` (gitignored) or the OS keychain.
@@ -393,7 +393,7 @@ Sizes are relative: S < M < L < XL.
 | M8  | **Life outcomes + causes**                 | Education (GDIM/WCDE), adult wealth, children ever born; GBD causes incl. pre-coverage modeling                                                                                    | L    |
 | M9  | **Trade**                                  | Bank generation, cross-browser replay test, `TradePanel`                                                                                                                           | M    |
 | M10 | **Experience**                             | Full templates + harness + your review; globe card; data cards; accessibility pass; performance budget                                                                             | L    |
-| M11 | **Validation + launch**                    | Calibration suite green, methodology page complete, data release, launch                                                                                                           | M    |
+| M11 | **Validation + launch**                    | Calibration suite green, methodology page complete, data release, launch; send links to each survey's contacts (data-terms.md)                                                     | M    |
 
 M1 runs on public data only, so it can start before the registrations (U1–U4) clear. M3 is
 the critical path once access arrives.
@@ -652,3 +652,14 @@ Tunisia, Turkmenistan, Viet Nam); DHS countries follow when access arrives.
 - **Not yet:** DHS hands, donor countries, raking, a context number for parents' schooling,
   splitting grouped regions, and survival by circumstances (M6). Publishing MICS-derived tables
   in a data release waits on the U5 terms check.
+
+### U5 for MICS (2026-12-06)
+
+The access conditions in all 11 MICS readmes were checked and recorded in
+[data-terms.md](data-terms.md). Shards and data releases may carry MICS-derived shares that
+passed disclosure, as the registration described, with obligations: cite each survey (done:
+`mics-<SurveyId>` manifest sources with producer, reference id and download date, replacing the
+generic MICS source in shards), send UNICEF an update to the described objectives before the
+first release with MICS tables (household wealth and child survival were not named), label
+MICS-derived tables in release notes as results under the MICS conditions rather than openly
+licensed, and send the site and release links to each survey's contacts at launch.
