@@ -80,7 +80,10 @@ def ingest_mics(
         survey_id = f"{code}{year}MICS{m['round']}" if m else folder.name
         survey = mics.MicsSurvey(survey_id, code, fieldwork or (year - 1, year + 1))
         print(f"{folder.name} → {survey_id}")
-        _write(mics.read_births(folder, survey), "births", survey_id)
+        try:
+            _write(mics.read_births(folder, survey), "births", survey_id)
+        except FileNotFoundError:
+            print("  skip births: no birth history (bh.sav); this survey did not run that module")
 
 
 def iso3_by_numeric() -> dict[int, str]:

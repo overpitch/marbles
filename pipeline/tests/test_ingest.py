@@ -169,14 +169,36 @@ def test_mics6_births(tmp_path: Path) -> None:
     assert rows[2]["alive"] is False and rows[2]["age_at_death_months"] == 3
 
 
+# Every education label seen in real MICS files so far, with the level it must map to.
+SEEN_LABELS = {
+    # English
+    "Pre-primary or none": "none", "Primary": "primary", "Lower secondary": "secondary",
+    "Lower secondary (basic)": "secondary", "Upper secondary": "secondary",
+    "Upper secondary +": "secondary", "Upper Secondary": "secondary", "Vocational": "secondary",
+    "College, university": "higher", "Higher": "higher", "Missing": None, "Missing/DK": None,
+    "DK/Missing": None, "Non or ECE": "none", "Post secondary / Non tertiary": "secondary",
+    "Basic secondary": "secondary", "Complete secondary": "secondary",
+    "Professional primary/middle": "secondary", "Pre-school or none/Primary": "primary",
+    "Primary, pre-primary or none": "primary", "Secondary": "secondary",
+    "Primary or secondary": "secondary", "Primary vocational": "secondary",
+    "Secondary vocational": "secondary", "Vocational High school": "secondary",
+    "University/College/Higher": "higher",
+    # French (Algeria, Tunisia)
+    "Préscolaire ou Aucun": "none", "Primaire": "primary", "Moyen": "secondary",
+    "Secondaire": "secondary", "Superieur": "higher", "NSP/Manquant": None,
+    # Spanish (Cuba)
+    "Primaria/Prescolar o ninguna": "primary", "Secundaria/Esc. ofic": "secondary",
+    "Preuniversitario/Téc med.": "secondary", "Superior": "higher", "Ignorada/NS": None,
+}  # fmt: skip
+
+
 def test_mics_education_labels() -> None:
-    assert mics.edu_from_label("Pre-primary or none") == "none"
-    assert mics.edu_from_label("Post-secondary / tertiary") == "higher"
-    assert mics.edu_from_label("Lower secondary") == "secondary"
-    assert mics.edu_from_label("Primary") == "primary"
-    assert mics.edu_from_label("DK/Missing") is None
+    for label, level in SEEN_LABELS.items():
+        assert mics.edu_from_label(label) == level, label
     with pytest.raises(ValueError, match="unrecognized"):
         mics.edu_from_label("Koranic school")
+    with pytest.raises(ValueError, match="joins levels"):
+        mics.edu_from_label("None or higher")
 
 
 def test_ipums_persons(tmp_path: Path) -> None:

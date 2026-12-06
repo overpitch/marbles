@@ -25,23 +25,54 @@ WM_COLUMNS = [
 ]  # fmt: skip
 BH_COLUMNS = ["HH1", "HH2", "LN", "BHLN", "BH3", "BH4C", "BH5", "BH9C"]
 
-_SKIP = re.compile(r"missing|don'?t know|\bdk\b|no response|not stated", re.I)
-_RULES: list[tuple[re.Pattern[str], str]] = [
-    (re.compile(r"pre-?primary|none|no education|never", re.I), "none"),
-    (re.compile(r"higher|tertiary|universit|post-?secondary|college", re.I), "higher"),
-    (re.compile(r"secondary|vocational|technical", re.I), "secondary"),
-    (re.compile(r"primary|basic", re.I), "primary"),
-]
+_SKIP = re.compile(
+    r"missing|don'?t know|\bdk\b|no response|not stated|\bnsp\b|manquant|ignorad|\bns\b", re.I
+)
+# Checked before anything else: ISCED 4, post-secondary but not tertiary, is secondary here.
+_NON_TERTIARY = re.compile(r"non[- ]tertiary", re.I)
+_LEVELS: list[tuple[str, re.Pattern[str]]] = [
+    ("none", re.compile(r"\bnone\b|\bnon\b|no education|never|pre-?school|pr[ée]scolaire|"
+                        r"prescolar|\bECE\b|aucun|ningun|pre-?primary", re.I)),
+    ("higher", re.compile(r"higher|(?<!non )tertiary|(?<!pre)universit|post-?secondary|college|"
+                          r"sup[ée]rieur|superior", re.I)),
+    ("secondary", re.compile(r"second(?:a|ai)r|secundari|vocational|technical|t[ée]c\b|professional|"
+                             r"moyen|preuniversit", re.I)),
+    ("primary", re.compile(r"(?<!pre-)(?<!pre)prim(?:a|ai)r|\bbasic\b", re.I)),
+]  # fmt: skip
+# A label joining two levels ("Pre-school or none/Primary") can't be split; it needs a decision.
+_COMBINED = re.compile(r"\bor\b|/|\bou\b|\bo\b|,", re.I)
+
+# Combined categories, mapped to the level most women in them reached. Among women 15–49 in
+# these countries, having no schooling at all is close to zero, so "none or primary" is primary;
+# Turkmenistan's "primary or secondary" is its 12-year general school.
+EDU_OVERRIDES: dict[str, str] = {
+    "Primaria/Prescolar o ninguna": "primary",  # Cuba 2019
+    "Pre-school or none/Primary": "primary",  # Kyrgyzstan 2023
+    "Professional primary/middle": "secondary",  # Kyrgyzstan 2023: vocational after basic school
+    "Primary, pre-primary or none": "primary",  # Montenegro 2025
+    "Primary or secondary": "secondary",  # Turkmenistan 2019
+}
 
 
 def edu_from_label(label: str) -> str | None:
-    """Harmonize a MICS education label; ``None`` for missing codes, error if unknown."""
+    """Harmonize a MICS education label; ``None`` for missing codes.
+
+    Raises for a label no rule recognizes, and for one that joins two levels without an entry in
+    ``EDU_OVERRIDES``, so new surveys can't be misread silently.
+    """
+    if label in EDU_OVERRIDES:
+        return EDU_OVERRIDES[label]
     if _SKIP.search(label):
         return None
-    for pattern, level in _RULES:
-        if pattern.search(label):
-            return level
-    raise ValueError(f"unrecognized MICS education label: {label!r}")
+    if _NON_TERTIARY.search(label):
+        return "secondary"
+    matched = [level for level, pattern in _LEVELS if pattern.search(label)]
+    if not matched:
+        raise ValueError(f"unrecognized MICS education label: {label!r}")
+    if len(set(matched)) > 1 and _COMBINED.search(label):
+        raise ValueError(f"MICS education label joins levels {matched}: {label!r}; "
+                         "decide its level in EDU_OVERRIDES")  # fmt: skip
+    return matched[0]
 
 
 @dataclass(frozen=True)
@@ -71,6 +102,7 @@ def read_births(folder: Path, survey: MicsSurvey) -> pl.DataFrame:
         raise ValueError(f"{survey.survey_id}: interviews date to {year}, not {lo}–{hi}")
 
     edu_map = {k: edu_from_label(v) for k, v in labels.get("welevel", {}).items()}
+    print("  education: " + "; ".join(f"{labels['welevel'][k]} → {v}" for k, v in edu_map.items()))
     region_map = labels.get("hh7", {})
     has = set(wm.columns)
     keys = ["hh1", "hh2", "ln"]
