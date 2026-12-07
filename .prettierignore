@@ -6,3 +6,4 @@ apps/web/static/data
 fixtures/data
 pipeline
 **/__snapshots__
+review
