@@ -27,8 +27,14 @@ grade.
   immigrant ages. Before 1990 the 1990 shares are used. Moves within a country are not
   simulated yet.
 - A drawn person's schooling follows the household's income where no survey gives the parents'
-  schooling (so far, for everyone who reached 25), and it is the schooling of the country of birth, also for those who moved abroad
-  as children. It does not yet change their chance of dying.
+  schooling, and it is the schooling of the country of birth, also for those who moved abroad
+  as children. It does not yet change their chance of dying. The shares by level are applied to
+  the whole birth cohort rather than to those who reach adulthood, which gives slightly too few
+  people without schooling where child deaths were frequent (see
+  [How the model is checked](#checks)).
+- Moves leave out emigration before 1990 and returns home, and the share born abroad comes out
+  lower than published in several European and Gulf destinations (see
+  [How the model is checked](#checks)).
 - Income as an adult follows the household at birth and the drawn person's schooling through
   two correlations, one of them assumed. The household keeps one place in its country over
   adult life, and migrants are placed as if spread like everyone else in their new country. A

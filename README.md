@@ -66,6 +66,8 @@ uv run marbles-pipeline build --build 2026.0-m8 --public   # → pipeline/data/b
 cd ..
 npx tsx tools/build-trade.ts pipeline/data/build/2026.0-m8   # trade banks: 10,000 drawn persons per year (~3 min)
 node tools/link-data.mjs 2026.0-m8                 # copy into apps/web/static/data/
+npx tsx tools/calibrate.ts pipeline/data/build/2026.0-m8   # calibration run: 200,000 per cohort, 7 cohorts (~1 min)
+(cd pipeline && uv run marbles-pipeline validate --build 2026.0-m8)   # → <build>/validation/report.md (plan §8)
 VITE_DATA_BUILD=2026.0-m8 pnpm dev
 ```
 
