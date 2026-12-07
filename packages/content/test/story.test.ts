@@ -295,8 +295,44 @@ describe('story harness (fixture data)', () => {
     };
     expect(renderStory(town, [], manifest, t).map(blockText).slice(1, 3)).toEqual([
       'Your family lived in a town or city.',
-      'Your mother had finished secondary school, then a course at a college or university, and your father had finished secondary school.',
+      'Your mother had studied at a college or university after secondary school, and your father had finished secondary school.',
     ]);
+  });
+
+  it('joins the parents when they reached the same level', () => {
+    const p = {
+      seed: 1,
+      replicate: 0,
+      build: 'x',
+      referenceYear: 2026,
+      birthYear: 1975,
+      birth: {
+        iso3: 'NGA',
+        countryName: 'Nigeria',
+        countryNameIn: 'Nigeria',
+        sex: 'female',
+        wealth: { rank: 0.3, globalPercentile: 10, basis: 'survey' },
+        hand: {
+          tier: 'tables',
+          urban: true,
+          motherLevel: 'none',
+          fatherLevel: 'none',
+          parentsZ: -1,
+        },
+      },
+      life: { status: 'alive', ageToday: 51, expectedAgeAtDeath: 70 },
+      moves: [],
+      residence: { iso3: 'NGA', name: 'Nigeria', nameIn: 'Nigeria' },
+      schooling: null,
+      children: null,
+      adultWealth: null,
+      endWealth: { year: 2026, globalPercentile: 10 },
+      schoolYears: 0,
+      sources: [],
+    } satisfies DrawnPerson;
+    expect(renderStory(p, [], manifest, t).map(blockText)[2]).toBe(
+      'Your mother and your father had both never been to school.',
+    );
   });
 
   it('tells moves, and where the drawn person lives or died', () => {

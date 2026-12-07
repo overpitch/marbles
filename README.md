@@ -71,7 +71,7 @@ uv run marbles-pipeline family                     # → data/interim/family/ (u
 uv run marbles-pipeline build --build 2026.0-m11 --public   # → pipeline/data/build/2026.0-m11 (237 countries)
                                                    # --public leaves out tables from registered microdata; releases use it
 cd ..
-npx tsx tools/build-trade.ts pipeline/data/build/2026.0-m11   # trade banks: 10,000 drawn persons per year (~3 min)
+npx tsx tools/build-trade.ts pipeline/data/build/2026.0-m11   # trade banks: 10,000 drawn persons per year (~80 min)
 node tools/link-data.mjs 2026.0-m11                 # copy into apps/web/static/data/
 npx tsx tools/review-samples.ts pipeline/data/build/2026.0-m11   # story harness: 100,000 draws → review/samples.md (~5 min)
 npx tsx tools/calibrate.ts pipeline/data/build/2026.0-m11   # calibration run: 200,000 per cohort, 7 cohorts (~1 min)

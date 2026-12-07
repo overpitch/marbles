@@ -232,7 +232,13 @@ export function renderStory(
       },
       {
         id: 'parents',
-        segments: [t('story.parents', { mother: hand.motherEdu, father: hand.fatherEdu })],
+        segments: [
+          t('story.parents', {
+            mother: hand.motherEdu,
+            father: hand.fatherEdu,
+            same: hand.motherEdu === hand.fatherEdu ? 'yes' : 'no',
+          }),
+        ],
       },
     );
   } else if (hand.tier === 'tables') {
@@ -241,7 +247,11 @@ export function renderStory(
       {
         id: 'parents',
         segments: [
-          t('story.parentsCompleted', { mother: hand.motherLevel, father: hand.fatherLevel }),
+          t('story.parentsCompleted', {
+            mother: hand.motherLevel,
+            father: hand.fatherLevel,
+            same: hand.motherLevel === hand.fatherLevel ? 'yes' : 'no',
+          }),
         ],
       },
     );

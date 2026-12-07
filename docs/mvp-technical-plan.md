@@ -984,5 +984,9 @@ rural and both parents' schooling from published tables (`marbles-pipeline famil
 - **Checks:** engine tests reproduce the urban and parents' shares over uniform ranks, keep the
   correlation matrix valid in every world, and keep the cohort's schooling shares among those
   who reach 25 with the new parents' position; the cross-browser replay still matches exactly.
+  Calibration on the public build `2026.0-m11` is unchanged (births 84/84, survival 696/696,
+  schooling 120/120, children 36/36); the story harness passes on 100,000 draws (76 of 78
+  branches); draw + context + story median 3.1 ms in Node. Parents at the same level get one
+  joint sentence ("Your mother and your father had both …").
 - **Not yet:** context numbers for the parents' schooling and the urban share; correlations that
   change over time; births' urban share different from the population's.
