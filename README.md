@@ -61,10 +61,14 @@ uv run marbles-pipeline fetch wpp2024-indicators wpp2024-lifetables pip-lineup p
     wic2023-backprojection wic2023-projections gdim-2023 wpp2024-fertility gdim-income-2025 \
     natural-earth-admin0 wup2025-urban
                                                    # ~1.6 GB into pipeline/data/raw (WPP life tables and WID ~785 MB each)
+# The World Bank's bilateral migrant stocks (1960-1980) have no download link: in DataBank
+# (databank.worldbank.org/source/global-bilateral-migration) select all origins, all
+# destinations, Female and Male, and all years, download as CSV and save the data file as
+# pipeline/data/raw/wb-gbmd/gbmd.csv (its checksum is in sources.lock.json).
 uv run marbles-pipeline wealth                     # → data/interim/wealth/ (global percentiles, report.json; ~20 s)
 uv run marbles-pipeline hands                      # → data/interim/hands/ (needs ingested MICS; optional)
 uv run marbles-pipeline mortality                  # → data/interim/mortality/ (DHS API rates; joint model if MICS ingested)
-uv run marbles-pipeline migration                  # → data/interim/migration/ (share abroad by age, destinations)
+uv run marbles-pipeline migration                  # → data/interim/migration/ (share abroad by age 1960-2024, destinations)
 uv run marbles-pipeline schooling                  # → data/interim/schooling/ (cohort shares, parent-child correlation)
 uv run marbles-pipeline fertility                  # → data/interim/fertility/ (cohort means, ratios by schooling, parity model)
 uv run marbles-pipeline family                     # → data/interim/family/ (urban share, parents' schooling, DHS API correlations)

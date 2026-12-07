@@ -33,19 +33,21 @@ was not fitted to, which shows where its simplifications show up.
   before 5 as the richest in the simulation, and 2.7 to 3.1 times in the surveys from 1993 to 2020. In Nigeria the simulation gives 2.2 to 2.3 times, the surveys 2.0 to 3.2 times. The
   comparison is approximate: survey rates cover births over the ten years before the interview.
 - **Where each cohort lives today** (World Population Prospects population by age): of 84
-  comparisons, 55 are within sampling error and most of the rest within 10%. The simulation
-  places more people in Bangladesh and Pakistan than published (up to 47% more for Bangladesh's
-  1975 cohort) and fewer in Germany and Russia (13 to 19% fewer for the 1955 and 1965 cohorts),
-  and 11% fewer in China for 1975. Possible causes: moves are taken from the share of each
-  cohort living abroad from 1990, which leaves out earlier emigration and returns, and the
-  population figures include people born elsewhere.
+  comparisons, 53 are within sampling error and most of the rest within 10%. The simulation
+  places more people in Bangladesh and Pakistan than published (up to 48% more for Bangladesh's
+  1975 cohort) and fewer in Russia (7 to 22% fewer) and Germany (11 to 15% fewer for the 1955
+  and 1965 cohorts), and 11% fewer in China for 1975. Possible causes: a migrant stays in the
+  first country they move to, and the population figures include people born elsewhere.
 - **People born abroad in 2020** (UN International Migrant Stock, by age, for eleven large
-  destinations): 46 of 63 matched. The simulated share born abroad is lower than published in
-  Germany (10 to 17% against 15 to 28%), Spain, Italy, the United Kingdom, Saudi Arabia (except for
-  the 1955 cohort) and the United Arab Emirates, and higher in Canada for the 1995 cohort (29% against 17%). Migrants
-  are given the ages of their destination's immigrants, and their destinations come from where
-  people born in their country lived abroad in the year they moved, so the timing of arrivals
-  is approximate.
+  destinations): 44 of 63 matched, and the simulated shares are closer to the published ones
+  than in the previous build (a mean gap of 17% of the published share, against 20%). The
+  simulated share born abroad is lower than published in Germany (12 to 23% against 15 to 28%
+  for the 1955 to 1985 cohorts), Russia (2 to 9% against 4 to 11%), the United Arab Emirates
+  and, for the 1975 and 1985 cohorts, Saudi Arabia; it is higher in Canada for the 1985 and
+  1995 cohorts (33% against 25%, 30% against 17%) and in Saudi Arabia for the 1955 cohort.
+  Migrants are given the ages of their destination's immigrants, and their destinations follow
+  where people born in their country were moving around the year they moved, so the timing of
+  arrivals is approximate.
 
 These differences are listed in [Limitations of this build](#limitations). The checks are
 repeated for every data build, and their report is kept with the build.

@@ -25,13 +25,13 @@ similar country and adjusted to the country's own published totals.
 - The wealth gaps in survival are held steady over time, from 1950 to the projections.
 - Moves follow the share of each birth cohort living abroad, so short stays abroad and moves
   between foreign countries are not simulated, and migrants are given their destination's
-  immigrant ages. Before 1990 the 1990 shares are used. Moves within a country are not
-  simulated yet.
+  immigrant ages. Before 1960 the 1960 shares are used, and the World Bank's counts for 1960
+  to 1980 leave out refugees. Moves within a country are not simulated yet.
 - A drawn person's schooling is that of the country of birth, also for those who moved abroad
   as children. It does not yet change
   their chance of dying.
-- Moves leave out emigration before 1990 and returns home, and the share born abroad comes out
-  lower than published in several European and Gulf destinations (see
+- A migrant stays in the first country they move to, so the share born abroad comes out lower
+  than published in several European and Gulf destinations and in Russia (see
   [How the model is checked](#checks)).
 - Income as an adult follows the household at birth and the drawn person's schooling through
   two correlations, one of them assumed. The household keeps one place in its country over

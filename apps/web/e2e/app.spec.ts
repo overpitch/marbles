@@ -102,7 +102,7 @@ test('the methodology page explains uncertainty and lists sources', async ({ pag
     'lifespan',
     'mortality-gradients-v1',
     'migration',
-    'assumed-migration-v1',
+    'assumed-migration-v2',
     'schooling',
     'schooling-parents',
     'schooling-v1',
@@ -118,7 +118,7 @@ test('the methodology page explains uncertainty and lists sources', async ({ pag
   ]) {
     await expect(page.locator(`#${id}`)).toBeVisible();
   }
-  await expect(page.locator('#sources + p + ul > li')).toHaveCount(20);
+  await expect(page.locator('#sources + p + ul > li')).toHaveCount(21);
   await expectAccessible(page);
   expect(offsite).toEqual([]);
 });

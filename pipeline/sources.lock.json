@@ -5719,6 +5719,11 @@
     "sha256": "0e10179d05186041a65cf5c6200943b2231701f9c1fd33cbbe21d23b8ea47316",
     "bytes": "6005287"
   },
+  "wb-gbmd/gbmd.csv": {
+    "url": "https://databank.worldbank.org/source/global-bilateral-migration (DataBank CSV export: all origins, all destinations, female and male, 1960-2000)",
+    "sha256": "b74f2940d3a8722e58dff0490accbbe12e1bdb3a61943cff62e08eb5e7551003",
+    "bytes": "5657573"
+  },
   "wic2023-backprojection/BPJresult_AGE_V02.csv": {
     "url": "https://zenodo.org/api/records/24003895/files/BPJresult_AGE_V02.csv/content",
     "sha256": "086d96e874d2703e3c646c7fce35a1ce031222d681f6cffe979e84aeaf3a972e",

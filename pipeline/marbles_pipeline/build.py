@@ -22,7 +22,7 @@ from .names import display_name
 from .paths import BUILD_DIR, INTERIM_DIR
 from .sources import SOURCES
 from .uncertainty import (
-    BASIS_ASSUMED_MIGRATION_V1,
+    BASIS_ASSUMED_MIGRATION_V2,
     BASIS_FAMILY_V1,
     BASIS_FERTILITY_V1,
     BASIS_SCHOOLING_V1,
@@ -61,7 +61,7 @@ MORTALITY_DIR = INTERIM_DIR / "mortality"
 SRC_GRADIENTS = ["dhs-statcompiler", "broadbent-2026"]
 BASIS_MORTALITY_V1 = "mortality-gradients-v1"
 MIGRATION_TABLE = INTERIM_DIR / "migration" / "migration.json"
-SRC_MIGRATION = ["un-ims2024", "un-ims2020-age", "wpp2024-population"]
+SRC_MIGRATION = ["un-ims2024", "un-ims2020-age", "wpp2024-population", "wb-gbmd"]
 SCHOOLING_TABLE = INTERIM_DIR / "schooling" / "schooling.json"
 SRC_WIC_BPJ, SRC_WIC_PROJ, SRC_GDIM = ("wic2023-backprojection", "wic2023-projections", "gdim-2023")
 SRC_SCHOOLING = [SRC_WIC_BPJ, SRC_WIC_PROJ, SRC_GDIM]
@@ -162,7 +162,7 @@ def _migration_block(entry: dict[str, Any] | None, available: set[str], start: i
         "male": entry["male"],
         "dest": {"iso3": [dest["iso3"][i] for i in keep], "share": share},
         "logitSd": MIGRATION_LOGIT_SD.series(start, end),
-        "uncertainty": basis(basis_id=BASIS_ASSUMED_MIGRATION_V1),
+        "uncertainty": basis(basis_id=BASIS_ASSUMED_MIGRATION_V2),
         "src": SRC_MIGRATION,
     }
 

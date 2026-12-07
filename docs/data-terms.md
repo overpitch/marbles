@@ -1,7 +1,7 @@
 # Data terms: what Marbles may publish from each source
 
 _The U5 checklist from the [technical plan](mvp-technical-plan.md). Each source's conditions,
-how Marbles meets them, and what is still to do. Last reviewed 2026-12-06._
+how Marbles meets them, and what is still to do. Last reviewed 2026-12-07._
 
 Marbles publishes data in two ways: the **shards** the website loads, and the same files as a
 **data release** on GitHub, which the site deploy downloads. Anything in a shard is public.
@@ -18,6 +18,7 @@ Marbles publishes data in two ways: the **shards** the website loads, and the sa
 | geoBoundaries ADM1                         | Per country; 1,468 of 3,282 units share-alike (ODbL/SA) | No: replaced by Natural Earth admin-1 (O4)    | Not used                |
 | Natural Earth admin-1 (1:10m)              | Public domain                                           | Planned: region boundaries and pins           | Clear                   |
 | UN WUP 2025 (urban shares, national def.)  | CC BY 3.0 IGO                                           | Yes, with citation                            | Clear                   |
+| World Bank Global Bilateral Migration      | CC BY 4.0                                               | Yes: shares abroad 1960-1980, with citation   | Clear                   |
 | DHS Program STATcompiler (published rates) | DHS Program terms of use: free, with citation           | Yes, with citation                            | Clear                   |
 | Broadbent et al. 2026 (article)            | CC BY 4.0                                               | One published estimate, cited                 | Clear                   |
 | UNICEF MICS (registered microdata)         | Per-survey access conditions, below                     | Yes: disclosed shares only, cited per survey  | Clear, with obligations |

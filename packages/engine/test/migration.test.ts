@@ -26,7 +26,7 @@ function tables(peak: number): MigrationTables {
       ],
     },
     logitSd: nga.qLogitSd.map(() => 0.2),
-    uncertainty: { kind: 'assumed', basis: 'assumed-migration-v1' },
+    uncertainty: { kind: 'assumed', basis: 'assumed-migration-v2' },
     src: ['un-ims2024'],
   };
 }
@@ -53,6 +53,32 @@ describe('share abroad', () => {
     expect(shareAbroad(home, 'male', 27.5, 2000, central)).toBeCloseTo((0.045 + 0.18) / 2, 12);
     expect(shareAbroad(home, 'male', 42.5, 1960, central)).toBeCloseTo(0.3, 12);
     expect(shareAbroad(dest('ZZZ'), 'male', 42.5, 2000, central)).toBe(0);
+  });
+
+  it('interpolates over unevenly spaced stock years (1960, 1970, 1980, 1990, …)', () => {
+    const m = tables(0.3);
+    const scaled = (f: number) => m.female[0]!.map((v) => v * f);
+    const early: CountryShard = {
+      ...home,
+      migration: {
+        ...m,
+        years: [1960, 1970, 1980, 1990, 1995],
+        female: [scaled(0.5), scaled(0.6), scaled(0.8), scaled(1), scaled(1)],
+        dest: {
+          iso3: m.dest.iso3,
+          share: [
+            [1, 0],
+            [1, 0],
+            [0.5, 0.5],
+            [0, 1],
+            [0, 1],
+          ],
+        },
+      },
+    };
+    expect(shareAbroad(early, 'female', 42.5, 1985, central)).toBeCloseTo(0.3 * 0.9, 12);
+    expect(shareAbroad(early, 'female', 42.5, 1950, central)).toBeCloseTo(0.3 * 0.5, 12);
+    expect(destinationWeights(early.migration!, 1975)).toEqual([0.75, 0.25]);
   });
 
   it('moves with one shock per birth country across worlds', () => {

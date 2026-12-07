@@ -990,3 +990,34 @@ rural and both parents' schooling from published tables (`marbles-pipeline famil
   joint sentence ("Your mother and your father had both …").
 - **Not yet:** context numbers for the parents' schooling and the urban share; correlations that
   change over time; births' urban share different from the population's.
+
+### Migration before 1990: World Bank stocks, destinations from flows (2026-12-07)
+
+Ruling O2.3 ("add pre-1990 stocks, keep the share-based method").
+
+- **Source:** World Bank Global Bilateral Migration Database (Özden et al. 2011; CC BY 4.0;
+  new source `wb-gbmd`), stocks by origin × destination × sex for 1960, 1970, 1980, 1990. It has
+  no download file or API; the DataBank CSV export (all origins and destinations, female and
+  male, 1960-2000) is saved as `pipeline/data/raw/wb-gbmd/gbmd.csv` with its checksum in the
+  lock file (README gives the steps).
+- **Splice:** 1960-1980 stocks are the World Bank's times the destination's ratio UN 1990 /
+  World Bank 1990, clipped to [0.8, 1.25]; 68% of the 1990 stock is inside that range. Pair
+  ratios were tried first and dropped: the larger gaps are mostly refugees (in the UN's figures,
+  not in the World Bank's pairs), and carrying them back multiplied correct census counts
+  (El Salvador → Honduras ×12). Serbia and Montenegro, the Netherlands Antilles, Sudan and the
+  Channel Islands are split among today's countries as the UN's 1990 pairs. Totals: 90, 101,
+  114 M for 1960, 1970, 1980, then the UN's 141 M in 1990 (the World Bank had 142 M). Ages for
+  1960-1980 use the 1990 destination profiles; population is WPP's. Years held before 1960.
+- **Destinations from flows:** with the earlier stocks, drawing a mover's destination from the
+  stock that year sent early movers to where earlier emigrants lived (Pakistan → India in the
+  1960s, from Partition), and the 2020 foreign-born shares fell further. Destinations are now
+  the shares of each destination's growth beyond survival (0.9 per decade) plus a turnover of
+  0.1 per decade of the stock, averaged over the intervals on either side of each year.
+- **Margins:** `assumed-migration-v2`: logit SD 0.4 in 1950 to 0.15 by 1990 (was 0.5, held
+  1990 shares).
+- **Checks on `2026.0-m11`:** foreign-born in 2020 44/63 within sampling error (46/63 before),
+  but the mean |log(sim/UN)| fell from 0.198 to 0.171; Germany, Spain, Italy and the UK came
+  closer, Russia moved further (shrinking post-Soviet stocks draw few moves there). Residence
+  53/84 (55/84), mean |log| 0.060 (0.059). Births, survival, schooling and children unchanged.
+- **Not yet:** onward moves between foreign countries; refugees before 1990; age profiles
+  before 1990.

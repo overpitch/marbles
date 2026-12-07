@@ -349,6 +349,21 @@ SOURCES: dict[str, Source] = {
             ),
         ),
         Source(
+            id="wb-gbmd",
+            title="Global Bilateral Migration Database: migrant stocks by origin, destination "
+            "and sex, 1960-2000",
+            publisher="World Bank",
+            edition="DataBank export (checksum in sources.lock.json)",
+            url="https://databank.worldbank.org/source/global-bilateral-migration",
+            license="CC BY 4.0",
+            citation=(
+                "Özden, Ç., Parsons, C. R., Schiff, M. and Walmsley, T. L. (2011). Where on "
+                "Earth is Everybody? The Evolution of Global Bilateral Migration 1960-2000. "
+                "World Bank Economic Review 25(1): 12-56. Data: World Bank, Global Bilateral "
+                "Migration Database."
+            ),
+        ),
+        Source(
             id="broadbent-2026",
             title="Childhood socioeconomic circumstances and adult mortality: a systematic "
             "review and meta-analysis",

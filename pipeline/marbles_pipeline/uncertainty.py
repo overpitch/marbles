@@ -53,10 +53,11 @@ BIRTHS_LOG_SD = Schedule(start=0.10, settled=0.03, projected=0.04)
 # Probability of dying by country x sex: logit-scale SD.
 Q_LOGIT_SD = Schedule(start=0.20, settled=0.06, projected=0.08)
 
-# Share of a birth cohort living abroad, by birth country: logit-scale SD. Before 1990 the
-# shares are held at their 1990 values, so the margin there is wide.
-MIGRATION_LOGIT_SD = Schedule(start=0.5, settled=0.15, projected=0.2, projected_from=2025)
-BASIS_ASSUMED_MIGRATION_V1 = "assumed-migration-v1"
+# Share of a birth cohort living abroad, by birth country: logit-scale SD. 1960-1980 come from
+# the World Bank's census-round stocks, with interpolation between decades and before 1960 the
+# 1960 shares, so the margin widens going back.
+MIGRATION_LOGIT_SD = Schedule(start=0.4, settled=0.15, projected=0.2, projected_from=2025)
+BASIS_ASSUMED_MIGRATION_V2 = "assumed-migration-v2"
 
 # Share of a birth cohort at each level of schooling (WCDE), by birth country: logit-scale SD on
 # the cumulative shares, by birth year. WCDE publishes no intervals for its reconstruction;

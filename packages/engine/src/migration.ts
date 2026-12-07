@@ -2,14 +2,15 @@
  * International migration (plan §5.2 step 4).
  *
  * For each birth country the shard stores the share of people born there who live abroad, by
- * sex, age group and the UN's stock years (1990–2024), and where they live. Along a drawn
- * person's life the engine follows their birth cohort's share abroad, A(age, year):
+ * sex, age group and stock year (the World Bank's 1960–1980, then the UN's 1990–2024; see the
+ * pipeline's migration stage), and where they live. Along a drawn person's life the engine
+ * follows their birth cohort's share abroad, A(age, year):
  *
  * - at home, they move abroad with probability max(0, A_next − A_now) / (1 − A_now);
  * - abroad, they move back with probability max(0, A_now − A_next) / A_now;
  *
  * where A_now = A(age, year) (0 at birth) and A_next = A(age + 1, year + 1). Across many draws
- * the share of each birth cohort living abroad then follows the UN's stock figures. A destination
+ * the share of each birth cohort living abroad then follows the stock figures. A destination
  * is drawn from the birth country's emigrants' destinations that year. People who leave and
  * return between two years, and moves between foreign countries, are not simulated.
  */
