@@ -94,7 +94,7 @@ cd .. && npx tsx tools/build-trade.ts fixtures/data/fixture --n 1000   # smaller
 
 ```bash
 cd pipeline
-uv run marbles-pipeline geo fetch      # geoBoundaries admin-1 + DHS survey regions (~15 min)
+uv run marbles-pipeline geo fetch      # Natural Earth admin-1 (~40 MB) + DHS survey regions
 uv run marbles-pipeline geo build      # → data/interim/geo/{admin1,dhs_regions,dhs_crosswalk}.parquet
 ```
 

@@ -1042,3 +1042,33 @@ Ruling O2.6 ("build it for launch"; requirements §10.3).
   reads "Published tables" for the family at birth.
 - **Also:** the fixture and `2026.0-m11` were rebuilt; the previous commit's builds still
   carried `assumed-migration-v1` margins, built before the margin change.
+
+### Admin-1 set from Natural Earth (2026-12-07)
+
+Ruling O4. The stable admin-1 set and the DHS crosswalks now come from Natural Earth's 1:10m
+admin-1 states and provinces (v5.1.2, public domain; new source `natural-earth-admin1`,
+`geoboundaries-adm1` removed).
+
+- **Places:** Natural Earth codes mapped to the UN's (SDS→SSD, PSX→PSE, SAH→ESH, KOS→XKX, and
+  Åland, Northern Cyprus, Somaliland, Baikonur to their UN country); units it files under a
+  country the UN lists separately go there (France's overseas departments, Tokelau). Antarctica,
+  uninhabited islands, bases and unnamed island slivers (`+99?`) are dropped. 3,822 units in 237
+  places, none share-alike (geoBoundaries: 3,282, 1,468 share-alike).
+- **Level:** where Natural Earth's units sit below the first level they are merged by its
+  `region` field (Burkina Faso, Spain, metropolitan France, Guinea, Italy, the Philippines,
+  Uganda, Malawi) or into the four UK nations. Sri Lanka keeps its 25 districts (its `region`
+  values are transliterated Sinhala).
+- **Names:** `name_en` (current English spellings: Lebap, Daşoguz, Issyk-Kul, Erbil, Oromia),
+  with Natural Earth's `name` kept as `name_alt` for matching. Where English names repeat in a
+  country (Moscow city and oblast; Washington state and DC) the unit takes `name`, then its
+  type ("Cork (City)"); one division split into several records of one name and type is merged.
+- **Crosswalks:** DHS level-1 regions match by name 69% (geoBoundaries 65%), nest 12%, split
+  19%; low area coverage 65 regions (113), the 1:10m coastlines fitting islands better. The
+  crosswalk tries `name` then `name_alt`.
+- **Out of date in 5.1.2:** Kenya (8 provinces, not the 47 counties of 2013), the DR Congo (11
+  provinces, not 26), Ghana (10 regions, not 16), Nepal (14 zones, not 7 provinces); crosswalks
+  still place survey regions by area. Laos's Xaisomboun (2013) has no unit: shown as itself.
+- **MICS:** region names remapped (Iraq, Laos, Kyrgyzstan, Turkmenistan); Bishkek is now its
+  own unit. Hands rebuilt; the public build is unchanged (no hands).
+- **Not yet:** region pins on the globe card (needs per-country admin-1 centroids or outlines
+  in the shards, and survey hands in the public build to show).

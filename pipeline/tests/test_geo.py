@@ -1,8 +1,11 @@
+import json
+from pathlib import Path
+
 import polars as pl
 import pytest
 import shapely
 
-from marbles_pipeline.geo.admin1 import area_km2, slug
+from marbles_pipeline.geo.admin1 import area_km2, read_units, slug
 from marbles_pipeline.geo.crosswalk import crosswalk, name_match, summarize
 
 
@@ -77,3 +80,50 @@ def test_slug_and_area() -> None:
     assert slug("Côte d'Ivoire — Lagunes") == "cote-d-ivoire-lagunes"
     # One degree square at the equator is about 12,300 km².
     assert area_km2(shapely.box(0, 0, 1, 1)) == pytest.approx(12_309, rel=0.01)
+
+
+def _feature(adm0: str, code: str, name: str, x: float, **props: object) -> dict[str, object]:
+    box = shapely.box(x, 0, x + 1, 1)
+    return {
+        "type": "Feature",
+        "properties": {"adm0_a3": adm0, "gu_a3": props.pop("gu_a3", adm0), "adm1_code": code,
+                       "name": name, "name_en": props.pop("name_en", name), **props},
+        "geometry": shapely.geometry.mapping(box),
+    }  # fmt: skip
+
+
+def test_natural_earth_units_map_merge_and_keep_names_apart(tmp_path: Path) -> None:
+
+    feats = [
+        # Natural Earth's code for South Sudan; an overseas department filed under France.
+        _feature("SDS", "SDS-1", "Juba", 0),
+        _feature("FRA", "FRA-1", "Guyane", 1, gu_a3="GUF"),
+        # Italy's provinces merge into their region.
+        _feature("ITA", "ITA-1", "Milano", 2, region="Lombardia"),
+        _feature("ITA", "ITA-2", "Bergamo", 3, region="Lombardia"),
+        # One division split into two records: merged. City and county of one name: kept apart.
+        _feature("AFG", "AFG-1", "Parwan", 4, type_en="Province"),
+        _feature("AFG", "AFG-2", "Parwan", 5, type_en="Province"),
+        _feature("IRL", "IRL-1", "Cork", 6, type_en="City"),
+        _feature("IRL", "IRL-2", "Cork", 7, type_en="County"),
+        # English names that repeat fall back to Natural Earth's own.
+        _feature("USA", "USA-1", "Washington", 8),
+        _feature("USA", "USA-2", "District of Columbia", 9, name_en="Washington"),
+        _feature("ATA", "ATA-1", "Antarctica", 10),
+        _feature("COL", "COL+99?", "", 11),
+    ]
+    path = tmp_path / "ne.geojson"
+    path.write_text(json.dumps({"type": "FeatureCollection", "features": feats}))
+    rows = read_units(path, {"SSD", "GUF", "FRA", "ITA", "AFG", "IRL", "USA", "COL"})
+    got = {(r["iso3"], r["name"]): r["source_shape_id"] for r in rows}
+    assert got == {
+        ("SSD", "Juba"): "SDS-1",
+        ("GUF", "Guyane"): "FRA-1",
+        ("ITA", "Lombardia"): "ITA-1,ITA-2",
+        ("AFG", "Parwan"): "AFG-1,AFG-2",
+        ("IRL", "Cork (City)"): "IRL-1",
+        ("IRL", "Cork (County)"): "IRL-2",
+        ("USA", "Washington"): "USA-1",
+        ("USA", "District of Columbia"): "USA-2",
+    }
+    assert all(not r["share_alike"] and r["license"] == "public domain" for r in rows)

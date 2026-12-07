@@ -2,13 +2,13 @@
 
 MICS publishes no region boundaries, so each survey's regions are listed here by hand, keyed by
 the survey's own region label (``HH7``). A region that is one admin-1 unit names it (``admin1``,
-as spelled in geoBoundaries); a region that groups several units (Viet Nam's six socio-economic
-regions, Algeria's programming regions) has ``admin1=None`` and is shown as the region itself.
-Splitting a grouped region into its provinces needs population shares (a population grid),
-a later refinement.
+as named in the stable set from Natural Earth); a region that groups several units (Viet Nam's
+six socio-economic regions, Algeria's programming regions) has ``admin1=None`` and is shown as
+the region itself. Splitting a grouped region into its provinces needs population shares (a
+population grid), a later refinement.
 
-Cities that are their own first-level unit but sit inside another unit in geoBoundaries
-(Bishkek, Osh city, Ashgabat) map to the surrounding unit and keep their own display name.
+Cities that are their own first-level unit but sit inside another unit in Natural Earth (Osh
+city, Ashgabat) map to the surrounding unit and keep their own display name.
 """
 
 from __future__ import annotations
@@ -25,7 +25,7 @@ class Place:
     label: str  # the survey's HH7 label, matched case-insensitively
     name: str  # short display name
     name_in: str  # as used after "in"/"of": "the Red River Delta", "Baghdad Governorate"
-    admin1: str | None = None  # geoBoundaries name of the matching unit, if one
+    admin1: str | None = None  # name of the matching unit in the stable admin-1 set, if one
 
 
 def _gov(label: str, name: str, admin1: str) -> Place:
@@ -42,48 +42,50 @@ def _group(label: str, name: str, name_in: str | None = None) -> Place:
 
 PLACES: dict[str, list[Place]] = {
     "IRQ": [
-        _gov("DUHOK", "Dohuk", "Dohuk"), _gov("NAINAWA", "Nineveh", "Ninawa"),
-        _gov("SULAIMANIYA", "Sulaymaniyah", "Al-Sulaimaniyah"), _gov("KIRKUK", "Kirkuk", "Kirkuk"),
+        _gov("DUHOK", "Dohuk", "Duhok"), _gov("NAINAWA", "Nineveh", "Nineveh"),
+        _gov("SULAIMANIYA", "Sulaymaniyah", "Sulaymaniyah"), _gov("KIRKUK", "Kirkuk", "Kirkuk"),
         _gov("ERBIL", "Erbil", "Erbil"), _gov("DIALA", "Diyala", "Diyala"),
-        _gov("ANBAR", "Anbar", "Al-Anbar"), _gov("BAGHDAD", "Baghdad", "Baghdad"),
-        _gov("BABIL", "Babil", "Babil"), _gov("KARBALAH", "Karbala", "Karbala"),
-        _gov("WASIT", "Wasit", "Wasit"), _gov("SALAHADDIN", "Salah al-Din", "Salah al-Din"),
-        _gov("NAJAF", "Najaf", "An-Najaf"), _gov("QADISYAH", "Al-Qadisiyah", "Al-Qadisiyah"),
-        _gov("MUTHANA", "Muthanna", "Al-Muthanna"), _gov("THIQAR", "Dhi Qar", "Dhi Qar"),
-        _gov("MISAN", "Maysan", "Maysan"), _gov("BASRAH", "Basra", "Al-Basrah"),
+        _gov("ANBAR", "Anbar", "Al Anbar"), _gov("BAGHDAD", "Baghdad", "Baghdad"),
+        _gov("BABIL", "Babil", "Babylon"), _gov("KARBALAH", "Karbala", "Karbala"),
+        _gov("WASIT", "Wasit", "Wasit"), _gov("SALAHADDIN", "Salah al-Din", "Saladin"),
+        _gov("NAJAF", "Najaf", "Najaf"), _gov("QADISYAH", "Al-Qadisiyah", "Al-Qādisiyyah"),
+        _gov("MUTHANA", "Muthanna", "Al Muthanna"), _gov("THIQAR", "Dhi Qar", "Dhi Qar"),
+        _gov("MISAN", "Maysan", "Maysan"), _gov("BASRAH", "Basra", "Basra"),
     ],
     "LAO": [
-        Place("VIENTIANE CAPITAL", "Vientiane Capital", "Vientiane Capital", "Vientiane Capital"),
+        Place("VIENTIANE CAPITAL", "Vientiane Capital", "Vientiane Capital",
+              "Vientiane Prefecture"),
         _prov("PHONGSALY", "Phongsaly", "Phongsaly"),
         _prov("LUANGNAMTHA", "Luang Namtha", "Luang Namtha"),
         _prov("OUDOMXAY", "Oudomxay", "Oudomxay"), _prov("BOKEO", "Bokeo", "Bokeo"),
         _prov("LUANGPRABANG", "Luang Prabang", "Luang Prabang"),
-        _prov("HUAPHANH", "Houaphanh", "Houaphan"),
-        _prov("XAYABURY", "Xayaboury", "Xaignabouli"),
+        _prov("HUAPHANH", "Houaphanh", "Houaphanh"),
+        _prov("XAYABURY", "Xayaboury", "Sainyabuli"),
         _prov("XIENGKHUANG", "Xiangkhouang", "Xiangkhouang"),
         _prov("VIENTIANE", "Vientiane", "Vientiane"),
         _prov("BORIKHAMXAY", "Bolikhamxay", "Bolikhamsai"),
         _prov("KHAMMUAN", "Khammouane", "Khammouane"),
         _prov("SAVANNAKHET", "Savannakhet", "Savannakhet"),
-        _prov("SARAVANE", "Salavan", "Salavan"), _prov("SEKONG", "Sekong", "Xekong"),
+        _prov("SARAVANE", "Salavan", "Salavan"), _prov("SEKONG", "Sekong", "Sekong"),
         _prov("CHAMPASACK", "Champasak", "Champasak"), _prov("ATTAPEU", "Attapeu", "Attapeu"),
-        _prov("XAYSOMBOUN", "Xaisomboun", "Xaisomboun"),
+        # Xaisomboun (2013) is not in Natural Earth 5.1.2: shown as itself, with no admin-1 unit.
+        Place("XAYSOMBOUN", "Xaisomboun", "Xaisomboun Province"),
     ],
     "KGZ": [
-        Place("Batken", "Batken", "Batken Region", "Batken Region"),
-        Place("Jalal-Abad", "Jalal-Abad", "Jalal-Abad Region", "Jalal-Abad Region"),
-        Place("Issyk-kul", "Issyk-Kul", "Issyk-Kul Region", "Issyk-Kul Region"),
-        Place("Naryn", "Naryn", "Naryn Region", "Naryn Region"),
-        Place("Osh", "Osh Region", "Osh Region", "Osh Region"),
-        Place("Talas", "Talas", "Talas Region", "Talas Region"),
-        Place("Chui", "Chuy", "Chuy Region", "Chuy Region"),
-        Place("Bishkek c", "Bishkek", "Bishkek", "Chuy Region"),
-        Place("Osh c", "Osh", "the city of Osh", "Osh Region"),
+        Place("Batken", "Batken", "Batken Region", "Batken"),
+        Place("Jalal-Abad", "Jalal-Abad", "Jalal-Abad Region", "Jalal-Abad"),
+        Place("Issyk-kul", "Issyk-Kul", "Issyk-Kul Region", "Issyk-Kul"),
+        Place("Naryn", "Naryn", "Naryn Region", "Naryn"),
+        Place("Osh", "Osh Region", "Osh Region", "Osh"),
+        Place("Talas", "Talas", "Talas Region", "Talas"),
+        Place("Chui", "Chuy", "Chuy Region", "Chuy"),
+        Place("Bishkek c", "Bishkek", "Bishkek", "Bishkek"),
+        Place("Osh c", "Osh", "the city of Osh", "Osh"),
     ],
     "TKM": [
-        Place("ASHGABAT CITY", "Ashgabat", "Ashgabat", "Ahai"),
-        _prov("AKHAL VELAYAT", "Ahal", "Ahai"), _prov("BALKAN VELAYAT", "Balkan", "Balkan"),
-        _prov("DASHOGUZ VELAYAT", "Daşoguz", "Dasoguz"), _prov("LEBAP VELAYAT", "Lebap", "Lebap"),
+        Place("ASHGABAT CITY", "Ashgabat", "Ashgabat", "Ahal"),
+        _prov("AKHAL VELAYAT", "Ahal", "Ahal"), _prov("BALKAN VELAYAT", "Balkan", "Balkan"),
+        _prov("DASHOGUZ VELAYAT", "Daşoguz", "Daşoguz"), _prov("LEBAP VELAYAT", "Lebap", "Lebap"),
         _prov("MARY VELAYAT", "Mary", "Mary"),
     ],
     "MNG": [
@@ -147,5 +149,5 @@ def admin1_ids(iso3: str) -> list[str | None]:
         elif p.admin1 in by_name:
             out.append(by_name[p.admin1])
         else:
-            raise ValueError(f"{iso3}: {p.admin1!r} is not an admin-1 name in geoBoundaries")
+            raise ValueError(f"{iso3}: {p.admin1!r} is not an admin-1 name in the stable set")
     return out

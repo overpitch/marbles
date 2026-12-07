@@ -7,7 +7,9 @@ import json
 import polars as pl
 
 from ..build import load_indicators
+from ..fetch import fetch_source
 from ..paths import INTERIM_DIR
+from ..sources import SOURCES
 from . import admin1, dhs_regions
 from .crosswalk import crosswalk, summarize
 
@@ -19,7 +21,7 @@ def wpp_countries() -> list[str]:
 
 
 def fetch(countries: list[str] | None) -> None:
-    admin1.fetch_boundaries(countries)
+    fetch_source(SOURCES[admin1.SOURCE_ID])
     s = dhs_regions.surveys()
     for row in s.iter_rows(named=True):
         if row["iso3"] and (not countries or row["iso3"] in countries):

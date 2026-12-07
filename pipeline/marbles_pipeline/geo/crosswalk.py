@@ -52,6 +52,11 @@ def crosswalk(regions: pl.DataFrame, admin1: pl.DataFrame) -> pl.DataFrame:
     geoms = shapely.from_wkb(units["geometry"].to_list())
     ids = units["admin1_id"].to_list()
     names = dict(zip(ids, units["name"].to_list(), strict=True))
+    alts = (
+        dict(zip(ids, units["name_alt"].to_list(), strict=True))
+        if "name_alt" in units.columns
+        else {}
+    )
     tree = shapely.STRtree(geoms)
     for r in regions.iter_rows(named=True):
         g = shapely.from_wkb(r["geometry"])
@@ -64,7 +69,10 @@ def crosswalk(regions: pl.DataFrame, admin1: pl.DataFrame) -> pl.DataFrame:
             if not inter.is_empty:
                 shares[ids[i]] = shares.get(ids[i], 0.0) + area_km2(inter) / total
         coverage = sum(shares.values())
-        named = name_match(r["label"], {k: names[k] for k, v in shares.items() if v >= NAME_MIN})
+        near = [k for k, v in shares.items() if v >= NAME_MIN]
+        named = name_match(r["label"], {k: names[k] for k in near}) or name_match(
+            r["label"], {k: alts.get(k) for k in near}
+        )
         if named:
             rows.append({**_ids(r), "admin1_id": named, "weight": 1.0, "match": "name",
                          "coverage": coverage})  # fmt: skip

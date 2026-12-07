@@ -260,17 +260,21 @@ SOURCES: dict[str, Source] = {
             ),
         ),
         Source(
-            id="geoboundaries-adm1",
-            title="geoBoundaries: first-level administrative boundaries (gbOpen ADM1)",
-            publisher="William & Mary geoLab",
-            edition="current release",
-            url="https://www.geoboundaries.org/",
-            # Each country's boundaries carry their own license, recorded per country in the
-            # admin-1 table; about half are share-alike (ODbL, CC BY-SA).
-            license="per country (see admin-1 table)",
+            id="natural-earth-admin1",
+            title="Natural Earth: Admin 1 states and provinces, 1:10m",
+            publisher="Natural Earth",
+            edition="5.1.2",
+            url="https://www.naturalearthdata.com/",
+            license="public domain",
             citation=(
-                "Runfola, D. et al. (2020) geoBoundaries: A global database of political "
-                "administrative boundaries. PLoS ONE 15(4): e0231866."
+                "Made with Natural Earth. Free vector and raster map data @ naturalearthdata.com."
+            ),
+            files=(
+                RemoteFile(
+                    "ne_10m_admin_1_states_provinces.geojson",
+                    "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/v5.1.2/"
+                    "geojson/ne_10m_admin_1_states_provinces.geojson",
+                ),
             ),
         ),
         Source(

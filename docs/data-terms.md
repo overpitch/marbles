@@ -16,7 +16,7 @@ Marbles publishes data in two ways: the **shards** the website loads, and the sa
 | Maddison Project Database 2023             | CC BY 4.0                                               | Yes, with citation                            | Clear                   |
 | Natural Earth admin-0 (1:50m)              | Public domain                                           | Yes: simplified outlines for the globe card   | Clear                   |
 | geoBoundaries ADM1                         | Per country; 1,468 of 3,282 units share-alike (ODbL/SA) | No: replaced by Natural Earth admin-1 (O4)    | Not used                |
-| Natural Earth admin-1 (1:10m)              | Public domain                                           | Planned: region boundaries and pins           | Clear                   |
+| Natural Earth admin-1 (1:10m)              | Public domain                                           | Yes: admin-1 ids for survey places            | Clear                   |
 | UN WUP 2025 (urban shares, national def.)  | CC BY 3.0 IGO                                           | Yes, with citation                            | Clear                   |
 | World Bank Global Bilateral Migration      | CC BY 4.0                                               | Yes: shares abroad 1960-1980, with citation   | Clear                   |
 | DHS Program STATcompiler (published rates) | DHS Program terms of use: free, with citation           | Yes, with citation                            | Clear                   |
