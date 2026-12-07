@@ -18,8 +18,10 @@ trade) is done. M10 has the story review harness, the globe card and the perform
 M11 has the calibration suite (`tools/calibrate.ts`, `marbles-pipeline validate`), whose results
 the methodology page summarizes.
 Birth-year mode draws a birth country (weighted by births), a sex (by sex ratio at birth), the
-household's global income percentile in the birth year (and, where a MICS survey covers the
-birth year, the region, urban or rural, household wealth decile and parents' schooling), and a
+household's global income percentile in the birth year, urban or rural and the parents'
+schooling (from a MICS survey where one covers the birth year, with the region and household
+wealth decile; elsewhere from UN urban shares, Wittgenstein Centre schooling and correlations
+fitted to DHS published tables), and a
 year-by-year survival walk on the cohort diagonal of UN WPP 2024 life tables, with death risk
 adjusted for the household and calibrated so each birth cohort still matches its life table, and
 moves to and from other countries that follow the UN's migrant stocks, for births from 1950 to 2026.
@@ -57,7 +59,7 @@ uv sync
 uv run marbles-pipeline fetch wpp2024-indicators wpp2024-lifetables pip-lineup pip-percentiles maddison-2023 wid \
     wpp2024-population un-ims2024 un-ims2020-age \
     wic2023-backprojection wic2023-projections gdim-2023 wpp2024-fertility gdim-income-2025 \
-    natural-earth-admin0
+    natural-earth-admin0 wup2025-urban
                                                    # ~1.6 GB into pipeline/data/raw (WPP life tables and WID ~785 MB each)
 uv run marbles-pipeline wealth                     # → data/interim/wealth/ (global percentiles, report.json; ~20 s)
 uv run marbles-pipeline hands                      # → data/interim/hands/ (needs ingested MICS; optional)
@@ -65,15 +67,16 @@ uv run marbles-pipeline mortality                  # → data/interim/mortality/
 uv run marbles-pipeline migration                  # → data/interim/migration/ (share abroad by age, destinations)
 uv run marbles-pipeline schooling                  # → data/interim/schooling/ (cohort shares, parent-child correlation)
 uv run marbles-pipeline fertility                  # → data/interim/fertility/ (cohort means, ratios by schooling, parity model)
-uv run marbles-pipeline build --build 2026.0-m8 --public   # → pipeline/data/build/2026.0-m8 (237 countries)
+uv run marbles-pipeline family                     # → data/interim/family/ (urban share, parents' schooling, DHS API correlations)
+uv run marbles-pipeline build --build 2026.0-m11 --public   # → pipeline/data/build/2026.0-m11 (237 countries)
                                                    # --public leaves out tables from registered microdata; releases use it
 cd ..
-npx tsx tools/build-trade.ts pipeline/data/build/2026.0-m8   # trade banks: 10,000 drawn persons per year (~3 min)
-node tools/link-data.mjs 2026.0-m8                 # copy into apps/web/static/data/
-npx tsx tools/review-samples.ts pipeline/data/build/2026.0-m8   # story harness: 100,000 draws → review/samples.md (~5 min)
-npx tsx tools/calibrate.ts pipeline/data/build/2026.0-m8   # calibration run: 200,000 per cohort, 7 cohorts (~1 min)
-(cd pipeline && uv run marbles-pipeline validate --build 2026.0-m8)   # → <build>/validation/report.md (plan §8)
-VITE_DATA_BUILD=2026.0-m8 pnpm dev
+npx tsx tools/build-trade.ts pipeline/data/build/2026.0-m11   # trade banks: 10,000 drawn persons per year (~3 min)
+node tools/link-data.mjs 2026.0-m11                 # copy into apps/web/static/data/
+npx tsx tools/review-samples.ts pipeline/data/build/2026.0-m11   # story harness: 100,000 draws → review/samples.md (~5 min)
+npx tsx tools/calibrate.ts pipeline/data/build/2026.0-m11   # calibration run: 200,000 per cohort, 7 cohorts (~1 min)
+(cd pipeline && uv run marbles-pipeline validate --build 2026.0-m11)   # → <build>/validation/report.md (plan §8)
+VITE_DATA_BUILD=2026.0-m11 pnpm dev
 ```
 
 Regenerate the fixture after changing the shard format:

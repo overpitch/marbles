@@ -246,6 +246,59 @@ describe('story harness (fixture data)', () => {
     ]);
   });
 
+  it('tells the area and the parents when the family comes from published tables', () => {
+    const p: DrawnPerson = {
+      seed: 1,
+      replicate: 0,
+      build: 'x',
+      referenceYear: 2026,
+      birthYear: 1975,
+      birth: {
+        iso3: 'NGA',
+        countryName: 'Nigeria',
+        countryNameIn: 'Nigeria',
+        sex: 'male',
+        wealth: { rank: 0.3, globalPercentile: 10, basis: 'survey' },
+        hand: {
+          tier: 'tables',
+          urban: false,
+          motherLevel: 'none',
+          fatherLevel: 'somePrimary',
+          parentsZ: -0.5,
+        },
+      },
+      life: { status: 'alive', ageToday: 51, expectedAgeAtDeath: 70 },
+      moves: [],
+      residence: { iso3: 'NGA', name: 'Nigeria', nameIn: 'Nigeria' },
+      schooling: null,
+      children: null,
+      adultWealth: null,
+      endWealth: { year: 2026, globalPercentile: 10 },
+      schoolYears: 0,
+      sources: [],
+    };
+    expect(renderStory(p, [], manifest, t).map(blockText).slice(1, 3)).toEqual([
+      'Your family lived in a rural area.',
+      'Your mother had never been to school, and your father had been to primary school but had not finished it.',
+    ]);
+    const town = {
+      ...p,
+      birth: {
+        ...p.birth,
+        hand: {
+          ...p.birth.hand,
+          urban: true,
+          motherLevel: 'postSecondary' as const,
+          fatherLevel: 'upperSecondary' as const,
+        },
+      },
+    };
+    expect(renderStory(town, [], manifest, t).map(blockText).slice(1, 3)).toEqual([
+      'Your family lived in a town or city.',
+      'Your mother had finished secondary school, then a course at a college or university, and your father had finished secondary school.',
+    ]);
+  });
+
   it('tells moves, and where the drawn person lives or died', () => {
     const usa = { iso3: 'USA', name: 'United States', nameIn: 'the United States' };
     const ind = { iso3: 'IND', name: 'India', nameIn: 'India' };

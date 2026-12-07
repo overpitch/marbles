@@ -17,6 +17,7 @@ Marbles publishes data in two ways: the **shards** the website loads, and the sa
 | Natural Earth admin-0 (1:50m)              | Public domain                                           | Yes: simplified outlines for the globe card   | Clear                   |
 | geoBoundaries ADM1                         | Per country; 1,468 of 3,282 units share-alike (ODbL/SA) | No: replaced by Natural Earth admin-1 (O4)    | Not used                |
 | Natural Earth admin-1 (1:10m)              | Public domain                                           | Planned: region boundaries and pins           | Clear                   |
+| UN WUP 2025 (urban shares, national def.)  | CC BY 3.0 IGO                                           | Yes, with citation                            | Clear                   |
 | DHS Program STATcompiler (published rates) | DHS Program terms of use: free, with citation           | Yes, with citation                            | Clear                   |
 | Broadbent et al. 2026 (article)            | CC BY 4.0                                               | One published estimate, cited                 | Clear                   |
 | UNICEF MICS (registered microdata)         | Per-survey access conditions, below                     | Yes: disclosed shares only, cited per survey  | Clear, with obligations |
@@ -104,6 +105,13 @@ The fertility ratios by schooling (M8) come from the projections record's
 The children-ever-born distributions of women aged 45-49 (indicators FE_CEBA_W_*) are published
 aggregates from the DHS Program API, under the same terms as the mortality rates: free, with
 citation. Shards carry only 20 fitted coefficients (one line per parity), not the survey tables.
+
+## DHS STATcompiler: wealth by residence, schooling by wealth
+
+The shares of the urban and rural population in each wealth quintile (HC_WIXQ_P__) and of women
+and men by schooling in each wealth quintile (ED_EDUC_W__, ED_EDUC_M_*) are published aggregates
+from the DHS Program API, under the same terms as the mortality rates. Shards carry only three
+fitted correlations per country, not the survey tables.
 
 ## IHME GBD
 

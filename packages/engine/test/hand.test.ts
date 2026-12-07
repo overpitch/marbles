@@ -95,10 +95,10 @@ describe('birth hands', () => {
     }
   });
 
-  it('has no hand before any survey covers the birth year', async () => {
+  it('uses the published tables before any survey covers the birth year', async () => {
     for (let seed = 0; seed < 300; seed++) {
       const p = await drawPerson(data, { seed, birthYear: 1970 });
-      expect(p.birth.hand.tier).toBe('none');
+      expect(p.birth.hand.tier).toBe('tables');
       expect(p.sources).not.toContain('unicef-mics');
     }
   });

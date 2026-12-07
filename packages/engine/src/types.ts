@@ -3,7 +3,7 @@
  * Bump SCHEMA_VERSION on any breaking change, in both places.
  */
 
-export const SCHEMA_VERSION = 9;
+export const SCHEMA_VERSION = 10;
 
 export interface SourceRef {
   id: string;
@@ -277,6 +277,45 @@ export interface FertilityTables {
   src: { mean: string[]; relative: string[]; shape: string[] };
 }
 
+/**
+ * The family a drawn person is born into where no survey hand applies, from published tables:
+ * urban or rural (WUP's urban share) and each parent's schooling (shares of the mothers and of
+ * the fathers of the year's births, from WCDE cohorts and WPP births by mother's age). Each is a
+ * standard normal position tied to the household's wealth position by a correlation (fitted to
+ * DHS published tables, or assumed). Indexed by birth year (yearIndex = birthYear − startYear).
+ */
+export interface FamilyTables {
+  /** [yearIndex] share of the population living in urban areas. */
+  urban: number[];
+  /** [yearIndex] SD of the logit-scale shock on the urban share. */
+  urbanLogitSd: number[];
+  urbanRho: number;
+  urbanRhoSd: number;
+  /** [yearIndex] over SCHOOL_LEVELS: the mothers, and the fathers, of the year's births. */
+  mothers: number[][];
+  fathers: number[][];
+  /** [yearIndex] SD of the logit-scale shock on the parents' cumulative shares. */
+  parentsLogitSd: number[];
+  motherRho: number;
+  motherRhoSd: number;
+  fatherRho: number;
+  fatherRhoSd: number;
+  /** Correlation of the mother's and the father's positions (assumed). */
+  parentsRho: number;
+  parentsRhoSd: number;
+  basis: {
+    urban: 'country' | 'region';
+    parents: 'country' | 'region';
+    urbanRho: RhoBasis;
+    motherRho: RhoBasis;
+    fatherRho: RhoBasis;
+  };
+  uncertainty: UncertaintyBasis;
+  src: { urban: string[]; parents: string[]; rho: string[] };
+}
+
+export type RhoBasis = 'country' | 'region' | 'pooled' | 'assumed';
+
 export interface CountryShard {
   schema: number;
   iso3: string;
@@ -299,6 +338,7 @@ export interface CountryShard {
   migration: MigrationTables | null;
   schooling: SchoolingTables;
   fertility: FertilityTables;
+  family: FamilyTables;
   adultWealth: AdultWealthTables;
   src: { srb: string[]; q: string[] };
 }
@@ -343,10 +383,20 @@ export interface BirthWealth {
 
 /**
  * The circumstances a drawn person is born into. "survey": drawn from a household survey's
- * tables; "none": no survey covers this country and birth year yet.
+ * tables; "tables": drawn from published tables (FamilyTables) where no survey applies; "none":
+ * neither (shards without family tables).
  */
 export type BirthHand =
   | { tier: 'none' }
+  | {
+      tier: 'tables';
+      urban: boolean;
+      /** Highest level each parent completed (WCDE basis). */
+      motherLevel: SchoolLevel;
+      fatherLevel: SchoolLevel;
+      /** The parents' position among the cohort's parents, on the standard normal scale. */
+      parentsZ: number;
+    }
   | {
       tier: 'survey';
       survey: string;

@@ -11,12 +11,14 @@
  * Where a household survey covers the country and birth year, the birth hand (region, urban,
  * household wealth decile, parents' schooling) comes from it, and the within-country rank is
  * drawn inside the hand's wealth decile. Elsewhere the rank is uniform within the country, its
- * correct marginal distribution.
+ * correct marginal distribution, and urban or rural and the parents' schooling follow it through
+ * published tables (family.ts).
  */
 
 import { ADULT_MIN_AGE, sampleAdultRank } from './adult-wealth.ts';
 import { dexp } from './dmath.ts';
 import { CHILDREN_MIN_AGE, fertilitySources, sampleChildren } from './fertility.ts';
+import { familySources, sampleFamily } from './family.ts';
 import { sampleHand } from './hand.ts';
 import { destinationWeights, moveProbability } from './migration.ts';
 import {
@@ -269,14 +271,18 @@ export async function drawPerson(data: DataSource, opts: DrawOptions): Promise<D
   const entry = core.countries[ci]!;
   const country = await data.country(entry.iso3);
   const sex = sampleSex(country, birthYear, new Stream(seed, 'birth.sex'));
-  const hand = sampleHand(country, birthYear, world, seed);
+  const surveyHand = sampleHand(country, birthYear, world, seed);
   const wealth = sampleBirthWealth(
     country,
     birthYear,
     world,
     new Stream(seed, 'birth.wealth'),
-    hand,
+    surveyHand,
   );
+  const hand =
+    surveyHand.tier === 'none' && country.family
+      ? sampleFamily(country, birthYear, wealth.rank, world, seed)
+      : surveyHand;
   const profile = mortalityProfile(country, birthYear, wealth.rank, hand, world);
   const { life, moves, residence } = await walkLife(
     country,
@@ -349,6 +355,7 @@ export async function drawPerson(data: DataSource, opts: DrawOptions): Promise<D
         ...entry.src,
         ...country.src.srb,
         ...(hand.tier === 'survey' ? (country.hands?.src ?? []) : []),
+        ...(hand.tier === 'tables' ? familySources(country) : []),
         ...country.wealth.src,
         ...country.src.q,
         ...country.mortality.src,

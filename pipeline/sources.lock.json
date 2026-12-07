@@ -4654,6 +4654,36 @@
     "sha256": "e5a1dc850bb1c7d1806449b2f6637fc4e4d73dcb441139345e492c3d8b00d316",
     "bytes": "311442"
   },
+  "dhs-statcompiler-family/schooling_men_1.json": {
+    "url": "https://api.dhsprogram.com/rest/dhs/data?f=json&indicatorIds=ED_EDUC_M_NED,ED_EDUC_M_SPR,ED_EDUC_M_CPR,ED_EDUC_M_SSC,ED_EDUC_M_CSC,ED_EDUC_M_HGH&breakdown=all&characteristicCategory=wealth%20quintile&perpage=5000&page=1&returnFields=SurveyId,IndicatorId,CharacteristicCategory,CharacteristicLabel,Value,IsPreferred",
+    "sha256": "9f46ef833da6c216b741fa183596229f895deb85000ae9fa7174549de7f7b4c2",
+    "bytes": "787341"
+  },
+  "dhs-statcompiler-family/schooling_men_2.json": {
+    "url": "https://api.dhsprogram.com/rest/dhs/data?f=json&indicatorIds=ED_EDUC_M_NED,ED_EDUC_M_SPR,ED_EDUC_M_CPR,ED_EDUC_M_SSC,ED_EDUC_M_CSC,ED_EDUC_M_HGH&breakdown=all&characteristicCategory=wealth%20quintile&perpage=5000&page=2&returnFields=SurveyId,IndicatorId,CharacteristicCategory,CharacteristicLabel,Value,IsPreferred",
+    "sha256": "e77878b3590bb340153316d80bb68580513cd2dce034079ec09ba7aaad80031a",
+    "bytes": "265342"
+  },
+  "dhs-statcompiler-family/schooling_women_1.json": {
+    "url": "https://api.dhsprogram.com/rest/dhs/data?f=json&indicatorIds=ED_EDUC_W_NED,ED_EDUC_W_SPR,ED_EDUC_W_CPR,ED_EDUC_W_SSC,ED_EDUC_W_CSC,ED_EDUC_W_HGH&breakdown=all&characteristicCategory=wealth%20quintile&perpage=5000&page=1&returnFields=SurveyId,IndicatorId,CharacteristicCategory,CharacteristicLabel,Value,IsPreferred",
+    "sha256": "f52669fb83eb7833c0f3f0d82c52ec182280b9cb4b30b1df95286c7778aaead5",
+    "bytes": "787184"
+  },
+  "dhs-statcompiler-family/schooling_women_2.json": {
+    "url": "https://api.dhsprogram.com/rest/dhs/data?f=json&indicatorIds=ED_EDUC_W_NED,ED_EDUC_W_SPR,ED_EDUC_W_CPR,ED_EDUC_W_SSC,ED_EDUC_W_CSC,ED_EDUC_W_HGH&breakdown=all&characteristicCategory=wealth%20quintile&perpage=5000&page=2&returnFields=SurveyId,IndicatorId,CharacteristicCategory,CharacteristicLabel,Value,IsPreferred",
+    "sha256": "ba6355b84ccef110d2c0719034d709dafaddcd61878336d1bee87065894e5de1",
+    "bytes": "787066"
+  },
+  "dhs-statcompiler-family/schooling_women_3.json": {
+    "url": "https://api.dhsprogram.com/rest/dhs/data?f=json&indicatorIds=ED_EDUC_W_NED,ED_EDUC_W_SPR,ED_EDUC_W_CPR,ED_EDUC_W_SSC,ED_EDUC_W_CSC,ED_EDUC_W_HGH&breakdown=all&characteristicCategory=wealth%20quintile&perpage=5000&page=3&returnFields=SurveyId,IndicatorId,CharacteristicCategory,CharacteristicLabel,Value,IsPreferred",
+    "sha256": "0d24b07aa3490076e5ba4988e0467c8f48f1fa9aa1e3658e39a6050d91c2f764",
+    "bytes": "12670"
+  },
+  "dhs-statcompiler-family/wealth_residence_1.json": {
+    "url": "https://api.dhsprogram.com/rest/dhs/data?f=json&indicatorIds=HC_WIXQ_P_LOW,HC_WIXQ_P_2ND,HC_WIXQ_P_MID,HC_WIXQ_P_4TH,HC_WIXQ_P_HGH&breakdown=all&characteristicCategory=residence&perpage=5000&page=1&returnFields=SurveyId,IndicatorId,CharacteristicCategory,CharacteristicLabel,Value,IsPreferred",
+    "sha256": "476a45950597012ec3ff3f348d9ecbf5c2eae7eb9ef0c40fb8af295bba34f10d",
+    "bytes": "510117"
+  },
   "gdim-2023/GDIM_2023_03.csv": {
     "url": "https://datacatalogfiles.worldbank.org/ddh-published/0050771/3/DR0065670/GDIM_2023_03.csv",
     "sha256": "3c7994f6f7a899f43a07225651b92a78a18d62ed9237efd1a784aedfcba5bf4f",
@@ -5748,5 +5778,10 @@
     "url": "https://population.un.org/wpp/assets/Excel%20Files/1_Indicator%20(Standard)/CSV_FILES/WPP2024_PopulationByAge5GroupSex_Medium.csv.gz",
     "sha256": "a04d7d1486a5eb2832cc812d599448f0a71e8ac9e1e7e6fa4066673d6a2487cd",
     "bytes": "29948947"
+  },
+  "wup2025-urban/WUP2025-DB-National-Definitions-Population-Data.csv.gz": {
+    "url": "https://population.un.org/wup/assets/Download/Countries%20and%20Aggregates/WUP2025-DB-National-Definitions-Population-Data.csv.gz",
+    "sha256": "6f7f9fdb2b2acccfd6d250e61ae058ace5b818fee6245f352505be655004ddac",
+    "bytes": "3427394"
   }
 }

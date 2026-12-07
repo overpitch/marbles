@@ -47,11 +47,12 @@ The drawn person's place among their cohort's families is:
 - where a household survey covers the birth (see [The family you are born into](#birth-hand)),
   the schooling of the more schooled parent, ranked among all the cohort's parents. Parents
   with the same level are placed at random among themselves;
-- elsewhere, the household's place on the country's income scale, standing in for the
-  parents' schooling (an assumption).
+- elsewhere, the mother's and the father's places among the year's mothers and fathers, drawn
+  from published tables (see [Where no survey covers the birth](#family-tables)), averaged.
 
 The surveys in this build cover births from 2003 at the earliest, so no one they cover has
-reached 25 yet: for now, every drawn person's schooling follows the household's income.
+reached 25 yet: for now, every drawn person's schooling follows the parents' schooling drawn from
+the published tables.
 
 The drawn person's own place among their cohort is then drawn so that it follows the family's
 place with that correlation, and the level is read from the cohort's shares. Those shares

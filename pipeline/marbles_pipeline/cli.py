@@ -36,6 +36,7 @@ def main() -> None:
     sub.add_parser("migration", help="share living abroad by birth country (UN migrant stock)")
     sub.add_parser("schooling", help="schooling attained by cohort (WCDE) and persistence (GDIM)")
     sub.add_parser("fertility", help="children ever born by cohort (WPP, WIC2023, DHS)")
+    sub.add_parser("family", help="urban or rural birth and parents' schooling (WUP, WCDE, DHS)")
     p_world = sub.add_parser("world", help="add globe outlines (Natural Earth) to a data build")
     p_world.add_argument("--build", required=True, help="data build id or directory")
     p_v = sub.add_parser("validate", help="calibration report from tools/calibrate.ts tallies")
@@ -101,6 +102,11 @@ def main() -> None:
         from .fertility import run as fertility
 
         for path in fertility.build():
+            print(path)
+    elif args.stage == "family":
+        from .family import run as family
+
+        for path in family.build():
             print(path)
     elif args.stage == "schooling":
         from .schooling import run as schooling

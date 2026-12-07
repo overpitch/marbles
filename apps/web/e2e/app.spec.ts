@@ -94,6 +94,8 @@ test('the methodology page explains uncertainty and lists sources', async ({ pag
     'assumed-wealth-v1',
     'birth-hand',
     'survey-sampling-v1',
+    'family-tables',
+    'family-v1',
     'fidelity',
     'survival',
     'survival-calibration',
@@ -116,7 +118,7 @@ test('the methodology page explains uncertainty and lists sources', async ({ pag
   ]) {
     await expect(page.locator(`#${id}`)).toBeVisible();
   }
-  await expect(page.locator('#sources + p + ul > li')).toHaveCount(18);
+  await expect(page.locator('#sources + p + ul > li')).toHaveCount(20);
   await expectAccessible(page);
   expect(offsite).toEqual([]);
 });

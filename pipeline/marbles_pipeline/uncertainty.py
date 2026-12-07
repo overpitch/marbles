@@ -87,5 +87,17 @@ ADULT_KAPPA_SD = 0.1
 BASIS_ADULT_WEALTH_V1 = "adult-wealth-v1"
 
 
+# The family a drawn person is born into, from published tables (family stage). The urban share
+# (WUP, no published intervals): logit-scale SD by birth year (assumed). The parents' shares by
+# level: the schooling schedule at the mothers' typical birth year (birth year - 28), plus
+# SCHOOLING_BORROWED_SD where the country takes its region's mean. The correlation between the
+# mother's and father's positions is assumed.
+URBAN_LOGIT_SD = Schedule(start=0.3, settled=0.1, projected=0.15, projected_from=2025)
+PARENTS_MOTHER_AGE = 28
+PARENTS_RHO = 0.6
+PARENTS_RHO_SD = 0.1
+BASIS_FAMILY_V1 = "family-v1"
+
+
 def basis(kind: str = "assumed", basis_id: str = BASIS_ASSUMED_WPP_V1) -> dict[str, str]:
     return {"kind": kind, "basis": basis_id}

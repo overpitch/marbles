@@ -195,7 +195,7 @@ for (let i = 0; i < N; i++) {
     p.life.status,
     `age ${ageBand(reached)}`,
     p.moves.length ? 'moved' : 'stayed',
-    p.birth.hand.tier === 'survey' ? 'survey' : 'no survey',
+    p.birth.hand.tier === 'survey' ? 'survey' : p.birth.hand.tier === 'tables' ? 'tables' : 'none',
   ].join(', ');
   inc(strata, stratum);
   const s: Sample = { label, stratum, branches: current, story };

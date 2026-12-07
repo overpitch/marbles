@@ -207,6 +207,20 @@ export function renderStory(
     },
   ];
 
+  const share = stats.find((s) => s.kind === 'birthShare');
+  if (share) {
+    blocks.push({
+      id: 'birthContext',
+      segments: withNumber(
+        t,
+        'context.birthShare',
+        { birthYear: String(share.birthYear), country: share.place.nameIn },
+        numberRef('birthShare', share, manifest, t),
+      ),
+    });
+  }
+
+  // The family the drawn person was born into, after the birth's place among the year's births.
   const { hand } = p.birth;
   if (hand.tier === 'survey') {
     blocks.push(
@@ -221,19 +235,16 @@ export function renderStory(
         segments: [t('story.parents', { mother: hand.motherEdu, father: hand.fatherEdu })],
       },
     );
-  }
-
-  const share = stats.find((s) => s.kind === 'birthShare');
-  if (share) {
-    blocks.push({
-      id: 'birthContext',
-      segments: withNumber(
-        t,
-        'context.birthShare',
-        { birthYear: String(share.birthYear), country: share.place.nameIn },
-        numberRef('birthShare', share, manifest, t),
-      ),
-    });
+  } else if (hand.tier === 'tables') {
+    blocks.push(
+      { id: 'place', segments: [t('story.area', { urban: hand.urban ? 'yes' : 'no' })] },
+      {
+        id: 'parents',
+        segments: [
+          t('story.parentsCompleted', { mother: hand.motherLevel, father: hand.fatherLevel }),
+        ],
+      },
+    );
   }
 
   const wealth = stats.find((s) => s.kind === 'livedOnLess');

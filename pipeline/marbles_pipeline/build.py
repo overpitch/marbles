@@ -23,19 +23,24 @@ from .paths import BUILD_DIR, INTERIM_DIR
 from .sources import SOURCES
 from .uncertainty import (
     BASIS_ASSUMED_MIGRATION_V1,
+    BASIS_FAMILY_V1,
     BASIS_FERTILITY_V1,
     BASIS_SCHOOLING_V1,
     BIRTHS_LOG_SD,
     FERTILITY_GRADIENT_SD,
     MIGRATION_LOGIT_SD,
+    PARENTS_MOTHER_AGE,
+    PARENTS_RHO,
+    PARENTS_RHO_SD,
     Q_LOGIT_SD,
     SCHOOLING_BASE_YEAR_SD,
     SCHOOLING_BORROWED_SD,
     SCHOOLING_LOGIT_SD,
+    URBAN_LOGIT_SD,
     basis,
 )
 
-SCHEMA_VERSION = 9  # keep in step with packages/engine/src/types.ts
+SCHEMA_VERSION = 10  # keep in step with packages/engine/src/types.ts
 MIN_BIRTH_YEAR = 1950
 REPLICATES = 200
 Q_SCALE = 10_000_000  # probabilities stored as integers per 10 million
@@ -62,6 +67,8 @@ SRC_WIC_BPJ, SRC_WIC_PROJ, SRC_GDIM = ("wic2023-backprojection", "wic2023-projec
 SRC_SCHOOLING = [SRC_WIC_BPJ, SRC_WIC_PROJ, SRC_GDIM]
 FERTILITY_TABLE = INTERIM_DIR / "fertility" / "fertility.json"
 SRC_WPP_FERTILITY, SRC_CEB = "wpp2024-fertility", "dhs-statcompiler-ceb"
+FAMILY_TABLE = INTERIM_DIR / "family" / "family.json"
+SRC_WUP, SRC_FAMILY_RHO = "wup2025-urban", "dhs-statcompiler-family"
 
 
 def load_hands(iso3: str) -> tuple[dict[str, Any] | None, list[dict[str, str]]]:
@@ -191,6 +198,57 @@ def _fertility_block(table: dict[str, Any], iso3: str, start: int, end: int) -> 
             "mean": [SRC_WPP_FERTILITY],
             "relative": [SRC_WIC_PROJ],
             "shape": [SRC_CEB],
+        },
+    }
+
+
+def load_family() -> dict[str, Any]:
+    if not FAMILY_TABLE.exists():
+        raise FileNotFoundError(f"{FAMILY_TABLE} is missing: run `marbles-pipeline family`")
+    data: dict[str, Any] = json.loads(FAMILY_TABLE.read_text())
+    return data
+
+
+def _family_block(table: dict[str, Any], iso3: str, start: int, end: int) -> dict[str, Any]:
+    """Urban share and the parents' shares by level, per birth year, with their margins, and
+    the correlations that tie urban living and each parent's schooling to household wealth."""
+    entry = table["countries"][iso3]
+    lo, hi = start - table["start"], end - table["start"] + 1
+    if lo < 0 or end > table["end"]:
+        raise ValueError(f"family table covers {table['start']}-{table['end']}")
+    borrowed = SCHOOLING_BORROWED_SD if entry["parentsBasis"] == "region" else 0.0
+
+    def parents_sd(year: int) -> float:
+        base = SCHOOLING_LOGIT_SD.sd(year - PARENTS_MOTHER_AGE)
+        return round(math.sqrt(base * base + borrowed * borrowed), 4)
+
+    years = range(start, end + 1)
+    return {
+        "urban": entry["urban"][lo:hi],
+        "urbanLogitSd": URBAN_LOGIT_SD.series(start, end),
+        "urbanRho": entry["urbanRho"]["rho"],
+        "urbanRhoSd": entry["urbanRho"]["sd"],
+        "mothers": entry["mothers"][lo:hi],
+        "fathers": entry["fathers"][lo:hi],
+        "parentsLogitSd": [parents_sd(y) for y in years],
+        "motherRho": entry["motherRho"]["rho"],
+        "motherRhoSd": entry["motherRho"]["sd"],
+        "fatherRho": entry["fatherRho"]["rho"],
+        "fatherRhoSd": entry["fatherRho"]["sd"],
+        "parentsRho": PARENTS_RHO,
+        "parentsRhoSd": PARENTS_RHO_SD,
+        "basis": {
+            "urban": entry["urbanBasis"],
+            "parents": entry["parentsBasis"],
+            "urbanRho": entry["urbanRho"]["basis"],
+            "motherRho": entry["motherRho"]["basis"],
+            "fatherRho": entry["fatherRho"]["basis"],
+        },
+        "uncertainty": basis("mixed", BASIS_FAMILY_V1),
+        "src": {
+            "urban": [SRC_WUP],
+            "parents": [SRC_WIC_BPJ, SRC_WIC_PROJ, SRC_WPP_FERTILITY],
+            "rho": [SRC_FAMILY_RHO],
         },
     }
 
@@ -380,6 +438,7 @@ def build(
     migration = load_migration()
     schooling = load_schooling()
     fertility = load_fertility()
+    family = load_family()
     from .wealth.inputs import load_lineup
 
     lineup_regions = dict(load_lineup().select("iso3", "region").unique().iter_rows())
@@ -443,6 +502,7 @@ def build(
             "migration": _migration_block(migration.get(iso3), available, start, end),
             "schooling": _schooling_block(schooling, iso3, start, end),
             "fertility": _fertility_block(fertility, iso3, start, end),
+            "family": _family_block(family, iso3, start, end),
             "adultWealth": adult[iso3],
             "src": {"srb": [SRC_INDICATORS], "q": [SRC_LIFETABLES]},
         }
@@ -487,6 +547,8 @@ def build(
         + [
             {**SOURCES[SRC_WPP_FERTILITY].manifest_entry(), "projectedFrom": WPP_PROJECTED_FROM},
             SOURCES[SRC_CEB].manifest_entry(),
+            SOURCES[SRC_WUP].manifest_entry(),
+            SOURCES[SRC_FAMILY_RHO].manifest_entry(),
             SOURCES[SRC_INCOME_MOBILITY].manifest_entry(),
             SOURCES[world.SOURCE_ID].manifest_entry(),
         ]

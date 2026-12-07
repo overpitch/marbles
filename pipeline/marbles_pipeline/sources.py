@@ -315,6 +315,40 @@ SOURCES: dict[str, Source] = {
             ),
         ),
         Source(
+            id="dhs-statcompiler-family",
+            title="The DHS Program STATcompiler: household population by wealth quintile and "
+            "residence, and women's and men's schooling by wealth quintile, all surveys",
+            publisher="ICF, The DHS Program",
+            edition="retrieved at fetch time (checksums in sources.lock.json)",
+            url="https://www.statcompiler.com/",
+            license="The DHS Program terms of use (free, with citation)",
+            citation=(
+                "ICF, 2026. The DHS Program STATcompiler. Funded by USAID. "
+                "http://www.statcompiler.com. Indicators HC_WIXQ_P_LOW to HC_WIXQ_P_HGH by "
+                "residence, ED_EDUC_W_* and ED_EDUC_M_* by wealth quintile, all surveys."
+            ),
+        ),
+        Source(
+            id="wup2025-urban",
+            title="World Urbanization Prospects 2025: urban and rural population by national "
+            "definitions, 1950-2050",
+            publisher="UN DESA Population Division",
+            edition="2025",
+            url="https://population.un.org/wup/",
+            license="CC BY 3.0 IGO",
+            citation=(
+                "United Nations, Department of Economic and Social Affairs, Population Division "
+                "(2025). World Urbanization Prospects: The 2025 Revision, Online Edition."
+            ),
+            files=(
+                RemoteFile(
+                    "WUP2025-DB-National-Definitions-Population-Data.csv.gz",
+                    "https://population.un.org/wup/assets/Download/Countries%20and%20Aggregates/"
+                    "WUP2025-DB-National-Definitions-Population-Data.csv.gz",
+                ),
+            ),
+        ),
+        Source(
             id="broadbent-2026",
             title="Childhood socioeconomic circumstances and adult mortality: a systematic "
             "review and meta-analysis",

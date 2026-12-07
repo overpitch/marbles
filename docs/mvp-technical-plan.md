@@ -949,3 +949,40 @@ files arrive.
 
 Also: the public data release `data-2026.0-m8` (schema v9) was published on 2026-12-06; the
 repository variable `DATA_BUILD` is unchanged.
+
+### Starting hand for everyone: town or country and parents' schooling (2026-12-06)
+
+Per the ruling on requirements §3.4: every drawn person without a survey hand now gets urban or
+rural and both parents' schooling from published tables (`marbles-pipeline family`, engine
+`family.ts`, hand tier `tables`).
+
+- **Urban share:** UN WUP 2025, national definitions (CC BY 3.0 IGO; new source
+  `wup2025-urban`), mid-year share of the population in the birth year, used for births
+  (assumed). All 237 countries covered.
+- **Parents' shares by level:** mothers of the year's births = WPP 2024 `PASFR` (share of births
+  by mother's 5-year age group) × WCDE shares of each mothers' cohort (read at 30-34, or for
+  cohorts born before 1918 at their age in 1950), weighted within each cohort by the WIC2023
+  fertility ratios by level (the children model's). Fathers 4 years older, men's shares, same
+  weights (assumed). 37 small places take region means.
+- **Correlations with the household's wealth position** (Gaussian copula, positions tied to
+  z_w = Φ⁻¹(rank)), fitted to DHS STATcompiler published tables (new source
+  `dhs-statcompiler-family`): urban vs wealth from the urban and rural population by wealth
+  quintile (339 surveys; mean 0.81), mother from women's schooling by quintile (325; 0.56),
+  father from men's (211; 0.53). Country mean of its surveys (SD: spread, at least 0.05), else
+  region mean (≥ 3 countries), else pooled. Countries without a fit and with a 2019 PIP mean
+  above the richest fitted country (Brazil, $24.05 a day) take assumed values (urban 0.25,
+  parents 0.4, SD 0.15): the DHS index is asset-based and ties wealth to towns more than income
+  does. Mother-father correlation 0.6 (SD 0.1), assumed; clamped to keep the 3 × 3 matrix
+  positive definite.
+- **Engine:** the rank is drawn first (unchanged stream), then `sampleFamily` (stream
+  `birth.family`). Schooling uses the parents' mean position z_p = (z_m + z_f)/√(2 + 2r); the
+  survivor cut points use z_c | z_w ~ N(ρλ z_w, 1 − ρ²λ²), λ = corr(z_p, z_w). Mortality is
+  unchanged (fifths only; urban and mother's schooling enter only through the MICS model). Shard
+  **schema v10** (`family`). Basis `family-v1`.
+- **Story:** "Your family lived in a town or city / a rural area." and the parents' completed
+  levels, after the birth's share of the year's births. No region.
+- **Checks:** engine tests reproduce the urban and parents' shares over uniform ranks, keep the
+  correlation matrix valid in every world, and keep the cohort's schooling shares among those
+  who reach 25 with the new parents' position; the cross-browser replay still matches exactly.
+- **Not yet:** context numbers for the parents' schooling and the urban share; correlations that
+  change over time; births' urban share different from the population's.

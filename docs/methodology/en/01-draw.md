@@ -14,9 +14,9 @@ This early build simulates eight things:
 1. **Country of birth**, in proportion to the number of babies born in each country that year.
 2. **Sex at birth**, from each country's sex ratio at birth that year.
 3. **The household's place on the world's income scale** in the birth year (see
-   [The world's income scale](#wealth)). Where a household survey covers the country and
-   birth year, the place in the country, rural or urban, and the parents' schooling are drawn
-   with it (see [The family you are born into](#birth-hand)).
+   [The world's income scale](#wealth)), and with it whether the family lived in a town or a
+   rural area and the parents' schooling, and where a household survey covers the country and
+   birth year, the region (see [The family you are born into](#birth-hand)).
 4. **Survival**, year by year. In each year of life, the drawn person may die, with the chance
    of dying at that age, in that country, in that calendar year. A baby born in 1962 uses the
    1962 chance of dying in the first year of life, the 1963 chance of dying at age one, and so

@@ -44,3 +44,13 @@ export function perturbDist(dist: Dist, world: World, group: string): number[] {
   }
   return out;
 }
+
+/** Index of the level whose band of `shares` contains u. */
+export function levelAt(shares: readonly number[], u: number): number {
+  let cum = 0;
+  for (let k = 0; k < shares.length - 1; k++) {
+    cum += shares[k]!;
+    if (u < cum) return k;
+  }
+  return shares.length - 1;
+}

@@ -10,6 +10,7 @@
  * The parents' position is their rank among the cohort's parents:
  * - where a survey hand applies, by the higher of the mother's and father's schooling, drawn
  *   uniformly within that level's band of the cohort's parents (the hand tables give the band);
+ * - where the family comes from published tables (family.ts), the parents' drawn position z_p;
  * - elsewhere, by the household's wealth rank within the country (assumed to stand in for the
  *   parents' schooling, with the same ρ).
  *
@@ -18,14 +19,17 @@
  * reach SCHOOLING_MIN_AGE: the parents' positions are weighted by the birth cohort's mix of
  * wealth fifths at that age (the same mortality model the life walk uses), and the cut points
  * on z_c solve, for each level k, P(z_c < c_k | reached the age) = the cohort's share below k.
- * Where a survey hand ranks parents by schooling, the wealth fifths stand in for it.
+ * Where the parents' position is drawn from the tables, it follows the wealth position with
+ * correlation λ (family.ts), so within a fifth z_c ~ N(ρλ·z_w, 1 − ρ²λ²). Where a survey hand
+ * ranks parents by schooling, the wealth fifths stand in for it (λ = 1).
  */
 
 import { normCdf, probit, shiftLogit } from './dmath.ts';
+import { familyRhos, parentsLambda } from './family.ts';
 import { surveyFor } from './hand.ts';
 import { baseDeathProbability, CohortCalibration, mortalityProfile } from './mortality.ts';
 import { Stream } from './prng.ts';
-import { perturbDist } from './sample.ts';
+import { levelAt, perturbDist } from './sample.ts';
 import {
   EDU_LEVELS,
   SCHOOL_LEVELS,
@@ -162,15 +166,7 @@ function parentsRank(
   return below + stream.uniform() * shares[k]!;
 }
 
-/** Index of the level whose band of `shares` contains u. */
-export function levelAt(shares: number[], u: number): number {
-  let cum = 0;
-  for (let k = 0; k < shares.length - 1; k++) {
-    cum += shares[k]!;
-    if (u < cum) return k;
-  }
-  return shares.length - 1;
-}
+export { levelAt };
 
 export function sampleSchooling(
   country: CountryShard,
@@ -230,13 +226,14 @@ export function survivorCuts(
   const v = [0, 0, 0, 0, 0];
   for (let st = 0; st < mix.length; st++) v[Math.floor(st / perFifth)]! += mix[st]!;
 
-  const rho = schoolingRho(country, birthYear, world);
-  const sd = Math.sqrt(1 - rho * rho);
+  const lambda = hand.tier === 'tables' ? parentsLambda(familyRhos(country, world)) : 1;
+  const slope = schoolingRho(country, birthYear, world) * lambda;
+  const sd = Math.sqrt(1 - slope * slope);
   const below = (c: number) => {
     let t = 0;
     for (let q = 0; q < 5; q++) {
       let m = 0;
-      for (const zp of FIFTH_Z[q]!) m += normCdf((c - rho * zp) / sd);
+      for (const zw of FIFTH_Z[q]!) m += normCdf((c - slope * zw) / sd);
       t += (v[q]! * m) / FIFTH_POINTS;
     }
     return t;
@@ -278,7 +275,10 @@ export function schoolingPosition(
 ): { level: SchoolLevel; z: number } {
   const stream = new Stream(seed, 'life.schooling');
   const clamp = (u: number) => Math.min(1 - EDGE, Math.max(EDGE, u));
-  const zp = probit(clamp(parentsRank(country, birthYear, hand, wealthRank, world, stream)));
+  const zp =
+    hand.tier === 'tables'
+      ? hand.parentsZ
+      : probit(clamp(parentsRank(country, birthYear, hand, wealthRank, world, stream)));
   const rho = schoolingRho(country, birthYear, world);
   const zc = rho * zp + Math.sqrt(1 - rho * rho) * probit(clamp(stream.uniform()));
   const cuts = survivorCuts(country, sex, birthYear, hand, world);
