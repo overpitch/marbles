@@ -1,18 +1,20 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { resolve } from '$app/paths';
-  import type { Manifest } from '@marbles/engine';
+  import type { CoreCountry, Manifest } from '@marbles/engine';
+  import FidelityTable from '#lib/FidelityTable.svelte';
   import { getData } from '#lib/data.ts';
   import { t } from '#lib/i18n.ts';
   import type { PageProps } from './$types';
 
   let { data }: PageProps = $props();
   let manifest = $state<Manifest | null>(null);
+  let countries = $state<CoreCountry[]>([]);
 
   onMount(() => {
-    getData()
-      .manifest()
-      .then((m: Manifest) => (manifest = m));
+    const data = getData();
+    data.manifest().then((m: Manifest) => (manifest = m));
+    data.core().then((c) => (countries = c.countries));
   });
 </script>
 
@@ -29,6 +31,9 @@
       <!-- Trusted: our own markdown, converted at build time. -->
       <!-- eslint-disable-next-line svelte/no-at-html-tags -->
       {@html html}
+      {#if html.includes('id="fidelity"') && manifest}
+        <FidelityTable {manifest} {countries} />
+      {/if}
       {#if i === 2}
         <h2 id="sources">{t('methods.sources')}</h2>
         {#if manifest}
@@ -69,7 +74,8 @@
     margin-top: 1.5rem;
     font-size: 1.1rem;
   }
-  .prose :global(table) {
+  /* Tables written in the markdown scroll on their own; components lay out their own. */
+  .prose > :global(table) {
     border-collapse: collapse;
     width: 100%;
     font-size: 0.9rem;

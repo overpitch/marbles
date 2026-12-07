@@ -5,7 +5,9 @@ const WCAG = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
 async function expectAccessible(page: Page) {
   const { violations } = await new AxeBuilder({ page }).withTags(WCAG).analyze();
-  expect(violations.map((v) => `${v.id}: ${v.help}`)).toEqual([]);
+  expect(
+    violations.map((v) => `${v.id}: ${v.help} (${v.nodes.map((n) => n.target).join(', ')})`),
+  ).toEqual([]);
 }
 
 /** Records any request that leaves the site's own origin. */
@@ -119,6 +121,13 @@ test('the methodology page explains uncertainty and lists sources', async ({ pag
     await expect(page.locator(`#${id}`)).toBeVisible();
   }
   await expect(page.locator('#sources + p + ul > li')).toHaveCount(21);
+  // The table of what each country's figures rest on, from the build's manifest.
+  await page.getByText(/^What each country.s figures rest on/).click();
+  const brazil = page.getByRole('row', { name: /^Brazil/ });
+  await expect(brazil).toContainText('Published tables');
+  await expect(brazil).toContainText('Surveys, 1981–2024');
+  await expect(brazil).toContainText('1960–2024');
+  await expect(page.getByRole('row', { name: /^United States/ })).toContainText('Assumed');
   await expectAccessible(page);
   expect(offsite).toEqual([]);
 });

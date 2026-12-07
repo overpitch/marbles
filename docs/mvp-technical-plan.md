@@ -1021,3 +1021,24 @@ Ruling O2.3 ("add pre-1990 stocks, keep the share-based method").
   53/84 (55/84), mean |log| 0.060 (0.059). Births, survival, schooling and children unchanged.
 - **Not yet:** onward moves between foreign countries; refugees before 1990; age profiles
   before 1990.
+
+### Fidelity table on the methodology page (2026-12-07)
+
+Ruling O2.6 ("build it for launch"; requirements §10.3).
+
+- **Manifest:** `fidelity{}` by ISO3 (`fidelity_entry` in the build): first birth year a survey
+  hand covers (or null: published tables), the span of years resting on PIP surveys (PIP labels
+  most survey years "interpolation" because their reference years fall mid-year, so survey and
+  interpolation years count together), or "modeled" / "donor", and the grade of each fitted part
+  (survival gaps by wealth, schooling shares, the family correlations, children by schooling,
+  adult income: country, region, pooled, base-year or assumed; for several fits the weakest),
+  and the span of migrant stock years. Optional in the engine's `Manifest` type; no schema bump.
+- **Page:** "Data quality" moved to its own file (`05-data-quality.md`); after it a collapsed
+  table by country (`FidelityTable.svelte`) with a count of countries with survey hands and the
+  meaning of each grade. The table sits in a focusable, labelled region that scrolls sideways
+  (axe `scrollable-region-focusable`); the page's scrolling style now applies only to tables
+  written in the markdown. The e2e accessibility message now names the failing element.
+- **Public build:** no survey hands (they come from registered microdata), so every country
+  reads "Published tables" for the family at birth.
+- **Also:** the fixture and `2026.0-m11` were rebuilt; the previous commit's builds still
+  carried `assumed-migration-v1` margins, built before the margin change.

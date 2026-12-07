@@ -38,6 +38,26 @@ export interface Manifest {
   replicates: number;
   sources: SourceRef[];
   shards: Record<string, { bytes: number; sha256: string }>;
+  /** What each country's figures rest on, by ISO3 (requirements §10.3; methodology page). */
+  fidelity?: Record<string, FidelityEntry>;
+}
+
+/** How directly a part of the model was fitted for a country. */
+export type FidelityGrade = 'country' | 'region' | 'pooled' | 'base-year' | 'assumed';
+
+export interface FidelityEntry {
+  /** First birth year a survey covers (later ones are covered too); null: published tables. */
+  hand: number | null;
+  /** [first, last] year resting on PIP's surveys, or how the distribution was made without. */
+  wealth: [number, number] | 'modeled' | 'donor';
+  survival: FidelityGrade;
+  schooling: FidelityGrade;
+  /** Weakest of the urban and parents' correlations with household wealth. */
+  family: FidelityGrade | null;
+  children: FidelityGrade;
+  adult: FidelityGrade;
+  /** [first, last] migrant stock year; null where people born there stay. */
+  migration: [number, number] | null;
 }
 
 export interface CoreCountry {

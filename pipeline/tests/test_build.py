@@ -70,3 +70,40 @@ def test_schedules_widen_for_early_and_projected_years() -> None:
         assert sched.sd(1950) > sched.sd(1970) > sched.sd(1990) == sched.sd(2023)
         assert sched.sd(2024) > sched.sd(2023)
         assert sched.sd(1940) == sched.sd(1950)
+
+
+def test_fidelity_entry_summarizes_what_each_part_rests_on() -> None:
+    from marbles_pipeline.build import fidelity_entry
+
+    shard = {
+        "startYear": 1950,
+        "endYear": 1954,
+        "hands": {"surveys": [{"fromYear": 1990}, {"fromYear": 1975}]},
+        "wealth": {"basis": ["backcast", "survey", "interpolation", "survey", "extrapolation"]},
+        "mortality": {"wealth": {"basis": ["region", "region", "assumed"]}},
+        "schooling": {"basis": {"shares": "country", "rho": "pooled"}},
+        "family": {
+            "basis": {
+                "urban": "country",
+                "urbanRho": "country",
+                "motherRho": "assumed",
+                "fatherRho": "region",
+            }
+        },  # fmt: skip
+        "fertility": {"basis": {"relative": "country"}},
+        "adultWealth": {"basis": "region"},
+        "migration": {"years": [1960, 1990, 2024]},
+    }
+    assert fidelity_entry(shard) == {
+        "hand": 1975,
+        "wealth": [1951, 1953],
+        "survival": "region",
+        "schooling": "pooled",
+        "family": "assumed",
+        "children": "country",
+        "adult": "region",
+        "migration": [1960, 2024],
+    }
+    shard.update(hands=None, migration=None, wealth={"basis": ["donor"] * 5})
+    entry = fidelity_entry(shard)
+    assert (entry["hand"], entry["wealth"], entry["migration"]) == (None, "donor", None)

@@ -400,6 +400,45 @@ def _write_json(path: Path, obj: Any) -> None:
     path.write_text(json.dumps(obj, separators=(",", ":"), ensure_ascii=False))
 
 
+GRADES = ("country", "region", "pooled", "base-year", "assumed")
+
+
+def _weakest(*grades: str) -> str:
+    """The least direct of several grades (country, then region, pooled, base-year, assumed)."""
+    return max(grades, key=lambda g: GRADES.index(g) if g in GRADES else len(GRADES))
+
+
+def fidelity_entry(shard: dict[str, Any]) -> dict[str, Any]:
+    """What a country's figures rest on, for the methodology page's table (requirements §10.3):
+
+    - ``hand``: first birth year a survey covers (every later one is covered too), or None
+      where the family at birth comes from published tables;
+    - ``wealth``: [first, last] year resting on PIP's surveys (a survey year, or between two),
+      or "modeled" / "donor";
+    - ``survival``, ``schooling``, ``family``, ``children``, ``adult``: country, region,
+      pooled, base-year or assumed (the weakest of a part's fits);
+    - ``migration``: [first, last] stock year, or None where people born there stay.
+    """
+    hands = shard.get("hands")
+    years = range(shard["startYear"], shard["endYear"] + 1)
+    basis = shard["wealth"]["basis"]
+    surveys = [y for y, b in zip(years, basis, strict=True) if b in ("survey", "interpolation")]
+    fam = shard.get("family")
+    mig = shard.get("migration")
+    return {
+        "hand": min(s["fromYear"] for s in hands["surveys"]) if hands else None,
+        "wealth": [surveys[0], surveys[-1]] if surveys
+        else ("donor" if "donor" in basis else "modeled"),
+        "survival": shard["mortality"]["wealth"]["basis"][0],
+        "schooling": _weakest(*shard["schooling"]["basis"].values()),
+        "family": _weakest(*(fam["basis"][k] for k in ("urbanRho", "motherRho", "fatherRho")))
+        if fam else None,
+        "children": shard["fertility"]["basis"]["relative"],
+        "adult": shard["adultWealth"]["basis"],
+        "migration": [mig["years"][0], mig["years"][-1]] if mig else None,
+    }  # fmt: skip
+
+
 RESTRICTED_SOURCES = ("mics-", "unicef-mics", "dhs-microdata", "ipums")
 
 
@@ -449,6 +488,7 @@ def build(
 
     available = set(ind["iso3"].unique().to_list())
     core_countries = []
+    fidelity: dict[str, Any] = {}
     hand_sources: dict[str, dict[str, str]] = {}
     for (iso3,), g in ind.group_by("iso3", maintain_order=True):
         g = g.sort("year")
@@ -507,6 +547,7 @@ def build(
             "src": {"srb": [SRC_INDICATORS], "q": [SRC_LIFETABLES]},
         }
         hand_sources.update({c["id"]: c for c in cites})
+        fidelity[iso3] = fidelity_entry(shard)
         _write_json(out_dir / "country" / f"{iso3}.json", shard)
 
     _write_json(
@@ -554,6 +595,7 @@ def build(
         ]
         + [hand_sources[k] for k in sorted(hand_sources)],
         "shards": shards,
+        "fidelity": fidelity,
     }
     if public:
         _check_public(out_dir, manifest)
