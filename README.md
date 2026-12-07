@@ -12,8 +12,11 @@ wealth scale) are done. M3 (microdata ingest and geography) runs on the MICS fil
 waits on registered access. IPUMS International refused access (it requires an institutional
 affiliation), so the plan uses public-use files and donor countries instead. M4 (birth hands)
 has a first pass for the 8 MICS countries with birth histories. M6 (mortality gradients and
-expected lifespan) and M7 (moves to other countries) have a first pass, and M8 has started with
-schooling, children and income as an adult.
+expected lifespan) and M7 (moves to other countries) have a first pass. M8 covers schooling,
+children and income as an adult (causes of death wait on the IHME account). M9 (the 100-marble
+trade) is done. M10 has the story review harness, the globe card and the performance budget;
+M11 has the calibration suite (`tools/calibrate.ts`, `marbles-pipeline validate`), whose results
+the methodology page summarizes.
 Birth-year mode draws a birth country (weighted by births), a sex (by sex ratio at birth), the
 household's global income percentile in the birth year (and, where a MICS survey covers the
 birth year, the region, urban or rural, household wealth decile and parents' schooling), and a
