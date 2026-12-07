@@ -8,7 +8,7 @@
  *   ("plausible versions of the data").
  */
 
-import { birthWeights, deathProbability, globalPercentile } from './draw.ts';
+import { birthShareAt, deathProbability, globalPercentile } from './draw.ts';
 import { cohortFertility } from './fertility.ts';
 import { shareAbroad } from './migration.ts';
 import { expectedAgeAtDeath, mortalityProfile, quintileOf } from './mortality.ts';
@@ -139,11 +139,8 @@ export function estimateAcross(replicates: number, f: (world: World) => number):
 }
 
 export function birthShare(core: CoreShard, iso3: string, birthYear: number, world: World): number {
-  const weights = birthWeights(core, birthYear, world);
   const i = core.countries.findIndex((c) => c.iso3 === iso3);
-  let total = 0;
-  for (const w of weights) total += w;
-  return total > 0 ? weights[i]! / total : 0;
+  return i < 0 ? 0 : birthShareAt(core, i, birthYear, world);
 }
 
 /** Probability of surviving from birth to exact age `ages`, on the cohort diagonal. */

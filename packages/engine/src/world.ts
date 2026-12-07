@@ -22,14 +22,31 @@ export class World {
     this.worldSeed = hash32(replicate, REPLICATE_SALT);
   }
 
+  /**
+   * Worlds are shared: a shock depends only on (replicate, group), so one instance per
+   * replicate keeps its shocks for every later draw and context number (a context number
+   * reads all R replicates).
+   */
+  private static readonly cache = new Map<number, World>();
+
+  private static of(replicate: number): World {
+    let w = World.cache.get(replicate);
+    if (!w) {
+      w = new World(replicate, true);
+      World.cache.set(replicate, w);
+    }
+    return w;
+  }
+
   /** The world a draw lands in: replicate chosen from the draw seed. */
   static forDraw(drawSeed: number, replicates: number, enabled = true): World {
-    return new World(new Stream(drawSeed, 'replicate').int(replicates), enabled);
+    const r = new Stream(drawSeed, 'replicate').int(replicates);
+    return enabled ? World.of(r) : new World(r, false);
   }
 
   /** A specific replicate, e.g. to compute a statistic's range across all of them. */
   static forReplicate(replicate: number): World {
-    return new World(replicate, true);
+    return World.of(replicate);
   }
 
   /** The central world: every shock is zero, so tables are used exactly as published. */

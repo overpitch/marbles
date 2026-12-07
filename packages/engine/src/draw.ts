@@ -63,12 +63,46 @@ export interface DrawOptions {
 }
 
 /** Births per country in `birthYear`, with this world's uncertainty shocks applied. */
+/** Per core shard and world: each country's births shock, and the weights' total by year. */
+const birthCache = new WeakMap<
+  CoreShard,
+  WeakMap<World, { z: number[]; totals: Map<number, number> }>
+>();
+
+function birthEntry(core: CoreShard, world: World) {
+  let byWorld = birthCache.get(core);
+  if (!byWorld) {
+    byWorld = new WeakMap();
+    birthCache.set(core, byWorld);
+  }
+  let e = byWorld.get(world);
+  if (!e) {
+    e = { z: core.countries.map((c) => world.shock(`births:${c.iso3}`)), totals: new Map() };
+    byWorld.set(world, e);
+  }
+  return e;
+}
+
 export function birthWeights(core: CoreShard, birthYear: number, world: World): number[] {
   const yi = birthYear - core.startYear;
   const sd = core.birthsLogSd[yi] ?? 0;
-  return core.countries.map(
-    (c) => (c.births[yi] ?? 0) * dexp(sd * world.shock(`births:${c.iso3}`)),
-  );
+  const { z } = birthEntry(core, world);
+  return core.countries.map((c, i) => (c.births[yi] ?? 0) * dexp(sd * z[i]!));
+}
+
+/** Share of the world's births in `birthYear` that were in country index `i`. */
+export function birthShareAt(core: CoreShard, i: number, birthYear: number, world: World): number {
+  const e = birthEntry(core, world);
+  let total = e.totals.get(birthYear);
+  if (total === undefined) {
+    total = 0;
+    for (const w of birthWeights(core, birthYear, world)) total += w;
+    e.totals.set(birthYear, total);
+  }
+  const yi = birthYear - core.startYear;
+  const sd = core.birthsLogSd[yi] ?? 0;
+  const w = (core.countries[i]?.births[yi] ?? 0) * dexp(sd * e.z[i]!);
+  return total > 0 ? w / total : 0;
 }
 
 export function sampleBirthCountry(

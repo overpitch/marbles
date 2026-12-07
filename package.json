@@ -17,6 +17,7 @@
     "build": "pnpm --filter @marbles/web build",
     "data:link": "node tools/link-data.mjs",
     "check:origins": "node tools/check-origins.mjs apps/web/build",
+    "check:budget": "tsx tools/check-budget.ts apps/web/build",
     "data:package": "node tools/package-data.mjs"
   },
   "devDependencies": {
