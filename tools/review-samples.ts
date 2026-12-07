@@ -22,7 +22,9 @@ import {
   blockText,
   findBannedWords,
   messages,
+  renderCards,
   renderStory,
+  type DataCard,
   type StoryBlock,
   type Values,
 } from '../packages/content/src/index.ts';
@@ -139,8 +141,12 @@ const fail = (check: string, what: string) => {
   failures.set(check, list);
 };
 
-function check(p: DrawnPerson, story: StoryBlock[], label: string) {
+function check(p: DrawnPerson, story: StoryBlock[], cards: DataCard[], label: string) {
   const texts: string[] = story.map(blockText);
+  for (const c of cards) {
+    texts.push(c.title);
+    for (const r of c.rows) if (r.kind === 'fact') texts.push(r.label, r.value);
+  }
   for (const b of story) {
     for (const s of b.segments) {
       if (typeof s !== 'string') texts.push(s.display, s.range, ...s.details);
@@ -164,6 +170,19 @@ function check(p: DrawnPerson, story: StoryBlock[], label: string) {
   if (ids.includes('children') !== (p.children !== null)) fail('children block', label);
   if (ids.includes('moves') !== p.moves.length > 0) fail('moves block when moved', label);
   if (new Set(ids).size !== ids.length) fail('no repeated block', label);
+
+  // Data cards: every story number in exactly one card; no empty labels or values.
+  const storyKeys = story.flatMap((b) =>
+    b.segments.flatMap((x) => (typeof x === 'string' ? [] : [x.key])),
+  );
+  const cardKeys = cards.flatMap((c) =>
+    c.rows.flatMap((r) => (r.kind === 'context' ? r.refs.map((x) => x.key) : [])),
+  );
+  if (storyKeys.sort().join() !== cardKeys.sort().join()) fail('cards carry every number', label);
+  if (
+    cards.some((c) => !c.title || c.rows.some((r) => r.kind === 'fact' && (!r.label || !r.value)))
+  )
+    fail('cards have no empty fields', label);
 }
 
 // --- Strata and sample selection ----------------------------------------------------------
@@ -175,6 +194,7 @@ interface Sample {
   stratum: string;
   branches: Set<string>;
   story: StoryBlock[];
+  cards: DataCard[];
 }
 const byStratum = new Map<string, Sample>();
 const candidates: Sample[] = [];
@@ -187,8 +207,9 @@ for (let i = 0; i < N; i++) {
   const p = await drawPerson(data, { seed, birthYear });
   current = new Set();
   const story = renderStory(p, await contextFor(data, p), manifest, t);
+  const cards = renderCards(p, story, t);
   const label = `seed ${seed}, born ${birthYear}`;
-  check(p, story, label);
+  check(p, story, cards, label);
 
   const reached = p.life.status === 'dead' ? p.life.ageAtDeath : p.life.ageToday;
   const stratum = [
@@ -198,7 +219,7 @@ for (let i = 0; i < N; i++) {
     p.birth.hand.tier === 'survey' ? 'survey' : p.birth.hand.tier === 'tables' ? 'tables' : 'none',
   ].join(', ');
   inc(strata, stratum);
-  const s: Sample = { label, stratum, branches: current, story };
+  const s: Sample = { label, stratum, branches: current, story, cards };
   if (!byStratum.has(stratum)) byStratum.set(stratum, s);
   // Keep a draw as a candidate if it shows a branch seen fewer than 3 times so far.
   if ([...current].some((b) => (hits.get(b) ?? 0) <= 3)) candidates.push(s);
@@ -261,6 +282,8 @@ const CHECKS = [
   'children block',
   'moves block when moved',
   'no repeated block',
+  'cards carry every number',
+  'cards have no empty fields',
 ];
 for (const c of CHECKS) {
   const f = failures.get(c);
@@ -281,11 +304,11 @@ md.push(
   '## Branch coverage',
   '',
   `${allBranches.length - missed.length} of the ${allBranches.length} branches (select and ` +
-    'plural options) in the messages the story uses turned up. Branches never taken:',
+    'plural options) in the messages the story and data cards use turned up. Branches never taken:',
   '',
   ...(missed.length ? missed.map((b) => `- \`${b}\``) : ['- none']),
   '',
-  'Messages the story never uses (shown elsewhere in the app, or not yet):',
+  'Messages the story and data cards never use (shown elsewhere in the app, or not yet):',
   '',
   unusedKeys.map((k) => `\`${k}\``).join(', '),
   '',
@@ -321,6 +344,11 @@ chosen.forEach((s, k) => {
   }
   if (notes.length)
     md.push('<details><summary>Number details</summary>', '', ...notes, '', '</details>', '');
+  const facts = s.cards.flatMap((c) => [
+    `- **${c.title}**`,
+    ...c.rows.flatMap((r) => (r.kind === 'fact' ? [`  - ${r.label}: ${r.value}`] : [])),
+  ]);
+  md.push('<details><summary>Data cards</summary>', '', ...facts, '', '</details>', '');
 });
 
 mkdirSync(dirname(OUT), { recursive: true });

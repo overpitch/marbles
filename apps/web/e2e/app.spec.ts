@@ -23,7 +23,7 @@ function watchThirdParty(page: Page): string[] {
 async function drawFor(page: Page, year: string) {
   await page.getByLabel('Your birth year').fill(year);
   await page.getByRole('button', { name: /Draw (a|another) marble/ }).click();
-  await expect(page.getByRole('heading', { name: 'Your marble' })).toBeFocused();
+  await expect(page.getByRole('heading', { name: 'Your marble', exact: true })).toBeFocused();
 }
 
 test('a draw shows a story with context numbers, accessibly and privately', async ({ page }) => {
@@ -63,6 +63,27 @@ test('a draw shows a story with context numbers, accessibly and privately', asyn
   await expect(num).toHaveAttribute('aria-expanded', 'false');
 
   expect(offsite).toEqual([]);
+});
+
+test('data cards list the profile and the figures behind the story', async ({ page }) => {
+  await page.goto('/');
+  await drawFor(page, '1962');
+  const cards = page.locator('section.cards');
+  await expect(cards.getByRole('heading', { name: 'The data behind your marble' })).toBeVisible();
+  const birth = cards.locator('details[data-card="birth"]');
+  await expect(birth).not.toHaveAttribute('open');
+  await birth.locator('summary').click();
+  await expect(birth).toHaveAttribute('open');
+  await expect(birth.locator('dt').first()).toHaveText('Year');
+  await expect(birth.locator('dd').first()).toHaveText('1962');
+  await expect(birth).toContainText('babies born in the world');
+  await expect(birth).toContainText('Source: World Population Prospects 2024');
+  // Every card opens; the last is always the lifespan.
+  await expect(cards.locator('details.card').last()).toHaveAttribute('data-card', 'life');
+  const closed = cards.locator('details.card:not([open]) > summary');
+  while ((await closed.count()) > 0) await closed.first().click();
+  await expect(cards.locator('details.card:not([open])')).toHaveCount(0);
+  await expectAccessible(page);
 });
 
 test('invalid birth years get plain messages', async ({ page }) => {

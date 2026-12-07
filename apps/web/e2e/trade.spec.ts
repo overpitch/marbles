@@ -9,7 +9,7 @@ test('the trade shows 100 marbles on four measures and swaps once', async ({ pag
   await page.goto('/');
   await page.getByLabel('Your birth year').fill('1962');
   await page.getByRole('button', { name: 'Draw a marble' }).click();
-  await expect(page.getByRole('heading', { name: 'Your marble' })).toBeFocused();
+  await expect(page.getByRole('heading', { name: 'Your marble', exact: true })).toBeFocused();
 
   const trade = page.getByRole('region', { name: 'The 100-marble trade' });
   await expect(trade).toBeVisible();

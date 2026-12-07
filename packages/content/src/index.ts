@@ -12,5 +12,14 @@ export {
   type NumberRef,
   type BlockId,
 } from './story.ts';
+export {
+  renderCards,
+  cardText,
+  type DataCard,
+  type CardRow,
+  type CardFact,
+  type CardContext,
+  type CardId,
+} from './cards.ts';
 export { toFrequency, boundLike, freqValue, type Freq } from './frequency.ts';
 export { BANNED_WORDS, findBannedWords } from './lint.ts';

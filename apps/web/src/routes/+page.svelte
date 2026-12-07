@@ -15,8 +15,9 @@
     type Manifest,
     type TradeBank,
   } from '@marbles/engine';
-  import { renderStory, type StoryBlock } from '@marbles/content';
+  import { renderCards, renderStory, type DataCard, type StoryBlock } from '@marbles/content';
   import { getData } from '#lib/data.ts';
+  import DataCards from '#lib/DataCards.svelte';
   import GlobeCard from '#lib/GlobeCard.svelte';
   import Story from '#lib/Story.svelte';
   import TradePanel from '#lib/TradePanel.svelte';
@@ -30,6 +31,7 @@
   // The draw lives only in memory: nothing about the user leaves the device or enters the URL.
   let person = $state<DrawnPerson | null>(null);
   let story = $state<StoryBlock[]>([]);
+  const cards = $derived<DataCard[]>(person ? renderCards(person, story, t) : []);
   let resultHeading = $state<HTMLHeadingElement | null>(null);
   // The trade: 100 of the birth year's bank, chosen with the draw's seed; one swap per draw.
   let bank = $state<TradeBank | null>(null);
@@ -187,6 +189,7 @@
         {#if swapped}<p class="hint">{t('trade.swapped')}</p>{/if}
         <GlobeCard {person} />
         <Story blocks={story} />
+        <DataCards {cards} />
         {#if bank && !swapped}
           <TradePanel {person} {bank} {indices} onswap={swap} />
         {:else if swapped}

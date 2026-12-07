@@ -11,4 +11,12 @@ Numbers are rounded as far as their uncertainty allows: Marbles uses the coarses
 that stays inside the range and close to the estimate (within a quarter of the range's width). A well-known figure may read "about 1 in 73"; a less certain one,
 "about 1 in 70".
 
+Below the story, **data cards** list everything drawn for the person, topic by topic (birth,
+the household they were born into, schooling, children, moves, their household as an adult,
+lifespan), each with the story's figures for that topic and their ranges and sources written
+out in full. The cards add no new estimates. They show two values the story leaves out: where
+the household at birth ranked among the country's households, which is drawn like the rest of
+the life and so has no range, and the years of schooling, an approximate count for the level
+completed.
+
 Marbles describes and compares. It leaves any judgment about a life to you.

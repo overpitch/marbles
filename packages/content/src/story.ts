@@ -48,7 +48,7 @@ export interface StoryBlock {
 
 const TOKEN = '\u0001';
 /** Before this age, a living person's children are counted "so far". */
-const CHILDBEARING_END = 50;
+export const CHILDBEARING_END = 50;
 
 export function formatFreq(f: Freq, t: Translate, bound = false): string {
   switch (f.kind) {

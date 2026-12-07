@@ -912,7 +912,7 @@ also include 0.01–0.04 and 0.96–0.99 (rank 0.01 → 39th, 0.02 → 60th).
   31 small places are a point only. SVG orthographic globe (d3-geo, loaded after the first
   draw with the outlines), turned to the birth country, or between birth and residence after a
   move; jumps with reduced motion; aria-hidden with a visible caption.
-- **Not yet:** admin-1 pins (geoBoundaries licences, O4); data cards; manual screen-reader
+- **Not yet:** admin-1 pins (geoBoundaries licences, O4); data cards (done 2026-12-07); manual screen-reader
   pass; Lighthouse on a throttled device.
 
 ### Schooling among those who reach 25 (2026-12-06)
@@ -1075,3 +1075,23 @@ admin-1 states and provinces (v5.1.2, public domain; new source `natural-earth-a
   own unit. Hands rebuilt; the public build is unchanged (no hands).
 - **Not yet:** region pins on the globe card (needs per-country admin-1 centroids or outlines
   in the shards, and survey hands in the public build to show).
+
+### Data cards (2026-12-07)
+
+Requirements §8, third layer of the reveal.
+
+- **Model:** `renderCards(p, story, t)` in `@marbles/content` groups the profile into up to
+  seven cards (birth, household at birth, schooling, children, moves, adult household,
+  lifespan). Fact rows (label and value) come from the drawn person; context rows reuse the
+  story's context blocks, so every story number appears in exactly one card with its range and
+  source lines written out. Cards with nothing to show are left out (schooling and the adult
+  household from 25, children as in the story, moves only after a move).
+- **New on screen:** the household at birth's rank among the country's households ("about 23
+  out of 100"), a drawn value like the adult rank, so no range; years of schooling; region
+  (survey hands only) and what the family at birth was drawn from.
+- **App:** `DataCards.svelte` below the story, before the trade: a labelled section of native
+  `<details>` cards (keyboard and screen-reader support without script), a two-column grid of
+  facts, and a link to the methodology page.
+- **Checks:** unit tests (1,500 fixture draws: no placeholders or judgment words, every story
+  number carried, card presence); the review harness renders cards with every story, adds two
+  checks and lists each sample's card facts; e2e opens every card and runs axe.
