@@ -14,6 +14,7 @@
  * correct marginal distribution.
  */
 
+import { ADULT_MIN_AGE, sampleAdultRank } from './adult-wealth.ts';
 import { dexp } from './dmath.ts';
 import { CHILDREN_MIN_AGE, fertilitySources, sampleChildren } from './fertility.ts';
 import { sampleHand } from './hand.ts';
@@ -27,7 +28,7 @@ import {
 } from './mortality.ts';
 import { Stream } from './prng.ts';
 import { pickWeighted } from './sample.ts';
-import { sampleSchooling, SCHOOLING_MIN_AGE, schoolingSources } from './schooling.ts';
+import { SCHOOLING_MIN_AGE, schoolingPosition, schoolingSources } from './schooling.ts';
 import type {
   BirthHand,
   BirthWealth,
@@ -255,13 +256,25 @@ export async function drawPerson(data: DataSource, opts: DrawOptions): Promise<D
   const reached = life.status === 'dead' ? life.ageAtDeath : life.ageToday;
   // Schooling is drawn for everyone old enough to have had a child (children depend on it),
   // and shown from SCHOOLING_MIN_AGE.
-  const level =
+  const position =
     reached > country.fertility.minAge
-      ? sampleSchooling(country, sex, birthYear, hand, wealth.rank, world, seed)
+      ? schoolingPosition(country, sex, birthYear, hand, wealth.rank, world, seed)
       : null;
+  const level = position?.level ?? null;
   const schooling = level && reached >= SCHOOLING_MIN_AGE ? { level } : null;
   const born = level ? sampleChildren(country, sex, birthYear, level, reached, world, seed) : 0;
   const children = reached >= CHILDREN_MIN_AGE || born > 0 ? { count: born } : null;
+  let adultWealth: DrawnPerson['adultWealth'] = null;
+  if (position && reached >= ADULT_MIN_AGE) {
+    const rank = sampleAdultRank(country, birthYear, wealth.rank, position.z, world, seed);
+    const year = life.status === 'dead' ? life.deathYear : manifest.referenceYear;
+    adultWealth = {
+      rank,
+      year,
+      iso3: residence.iso3,
+      globalPercentile: globalPercentile(residence, year, rank, world),
+    };
+  }
 
   return {
     seed,
@@ -282,6 +295,7 @@ export async function drawPerson(data: DataSource, opts: DrawOptions): Promise<D
     residence: placeOf(residence),
     schooling,
     children,
+    adultWealth,
     sources: [
       ...new Set([
         ...entry.src,
@@ -294,6 +308,7 @@ export async function drawPerson(data: DataSource, opts: DrawOptions): Promise<D
         ...(moves.length > 0 ? (country.migration?.src ?? []) : []),
         ...(schooling || children ? schoolingSources(country, birthYear, true) : []),
         ...(children ? fertilitySources(country) : []),
+        ...(adultWealth ? [...country.adultWealth.src, ...residence.wealth.src] : []),
       ]),
     ],
   };

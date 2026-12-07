@@ -13,6 +13,8 @@ from typing import Any
 
 import polars as pl
 
+from .adult import SOURCE_ID as SRC_INCOME_MOBILITY
+from .adult import persistence
 from .fetch import source_dir
 from .hands.run import mics_citation
 from .names import display_name
@@ -32,7 +34,7 @@ from .uncertainty import (
     basis,
 )
 
-SCHEMA_VERSION = 8  # keep in step with packages/engine/src/types.ts
+SCHEMA_VERSION = 9  # keep in step with packages/engine/src/types.ts
 MIN_BIRTH_YEAR = 1950
 REPLICATES = 200
 Q_SCALE = 10_000_000  # probabilities stored as integers per 10 million
@@ -377,6 +379,10 @@ def build(
     migration = load_migration()
     schooling = load_schooling()
     fertility = load_fertility()
+    from .wealth.inputs import load_lineup
+
+    lineup_regions = dict(load_lineup().select("iso3", "region").unique().iter_rows())
+    adult = persistence(sorted(ind["iso3"].unique().to_list()), lineup_regions)
     if countries:
         ind = ind.filter(pl.col("iso3").is_in(countries))
         lt = lt.filter(pl.col("iso3").is_in(countries))
@@ -436,6 +442,7 @@ def build(
             "migration": _migration_block(migration.get(iso3), available, start, end),
             "schooling": _schooling_block(schooling, iso3, start, end),
             "fertility": _fertility_block(fertility, iso3, start, end),
+            "adultWealth": adult[iso3],
             "src": {"srb": [SRC_INDICATORS], "q": [SRC_LIFETABLES]},
         }
         hand_sources.update({c["id"]: c for c in cites})
@@ -477,6 +484,7 @@ def build(
         + [
             {**SOURCES[SRC_WPP_FERTILITY].manifest_entry(), "projectedFrom": WPP_PROJECTED_FROM},
             SOURCES[SRC_CEB].manifest_entry(),
+            SOURCES[SRC_INCOME_MOBILITY].manifest_entry(),
         ]
         + [hand_sources[k] for k in sorted(hand_sources)],
         "shards": shards,

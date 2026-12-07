@@ -9,7 +9,7 @@ statistics, so across many draws, the drawn people look like the real people bor
 
 ## How a life is simulated in this build {#simulation}
 
-This early build simulates seven things:
+This early build simulates eight things:
 
 1. **Country of birth**, in proportion to the number of babies born in each country that year.
 2. **Sex at birth**, from each country's sex ratio at birth that year.
@@ -31,6 +31,9 @@ This early build simulates seven things:
    [Schooling](#schooling)).
 7. **Children**, for drawn people who reach 25 or have a child earlier: the number born, from the
    average of their birth cohort and their level of schooling (see [Children](#children)).
+8. **Income as an adult**, for drawn people who reach 25: their household's place in the country
+   they live in and on the world's scale, following the household they were born into and their
+   schooling (see [Income as an adult](#adult-wealth)).
 
 Countries are today's countries, as defined by the UN for its population estimates. More
 surveys, moves within countries and causes of death will be added in later builds.

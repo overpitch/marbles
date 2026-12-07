@@ -823,3 +823,24 @@ repository variable is not set. The local build with MICS tables is `2026.0-m7-m
   within 4%; fixture women born 1960 alive in 2026: 6% with no children.
 - **Not yet:** fertility by household income or residence; men's own fertility; the children's
   own lives.
+
+### M8, third part (2026-12-06): income as an adult
+
+- **Deviation from §5.5:** not a fitted P(adult wealth | education, age, urban, country) table
+  (that needs adult microdata: DHS is pending, MICS covers 8 countries and IPUMS was refused).
+  Instead a Gaussian copula on two correlations:
+  - parents → adult household, r = the World Bank GDIM income database's IGE (father-son,
+    TSTSLS, cohorts 1980s-90s, 87 economies, CC BY 4.0), read as a correlation of log incomes
+    (equal dispersion across generations, assumed), capped at 0.85; region mean (≥ 3 countries)
+    or pooled mean elsewhere;
+  - own schooling position → adult household, kappa = 0.45 everywhere (assumed).
+  - z_a = a·z_s + b·z_p + c·ε, with a, b solved from r, kappa and the schooling persistence rho;
+    b < 0 is clamped to 0 (a = kappa). Stream `life.adultWealth`; world shocks `adult:r:ISO`
+    (SD 0.08, 0.15 borrowed) and `adult:kappa` (SD 0.1).
+- **Placement:** one rank over adult life, in the country of residence (migrants placed like
+  everyone there), on the world scale in the reference year or the death year. Shown from 25.
+- **Story.** "As an adult, you live in X, where about N out of 100 households live on less than
+  yours." and the world-scale context number (range from the wealth scale only). Schema **v9**
+  (`adultWealth`).
+- **Not yet:** adult mortality by adult household; urban/rural and age in the adult table;
+  migrants' place in the destination distribution.

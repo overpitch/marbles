@@ -4659,6 +4659,11 @@
     "sha256": "3c7994f6f7a899f43a07225651b92a78a18d62ed9237efd1a784aedfcba5bf4f",
     "bytes": "5675654"
   },
+  "gdim-income-2025/IGE_Munoz_VanderWeide_June2025.dta": {
+    "url": "https://datacatalogfiles.worldbank.org/ddh-published/0066878/DR0095414/IGE_Munoz_VanderWeide_June2025.dta",
+    "sha256": "5c24608f6d9cca8c7c094c767c392ad0d145ae7ee17e1c0eb40305ff0cfa9df3",
+    "bytes": "1031961"
+  },
   "geoboundaries-adm1/AFG.geojson": {
     "url": "https://www.geoboundaries.org/data/snapshots/1c423398df24ddf6e730b116567d2181c9782778d0459c3f3b76ca2f9f12b6bc/gbOpen/AFG/ADM1/geoBoundaries-AFG-ADM1_simplified.geojson",
     "sha256": "bcffb6a439a1ce21af573c9110e0f17c70d9026d6498d459a3897a3dba68c5e7",

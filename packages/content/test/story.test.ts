@@ -70,6 +70,8 @@ describe('story harness (fixture data)', () => {
       expect(ids.includes('schooling')).toBe(reached >= 25);
       expect(ids.includes('schoolingContext')).toBe(reached >= 25);
       if (p.schooling) seen.add(`school:${p.schooling.level}`);
+      expect(ids.includes('adultWealth')).toBe(reached >= 25);
+      expect(ids.includes('adultWealthContext')).toBe(reached >= 25);
       // Children: shown from 25 or after a first child, with the cohort's average.
       expect(ids.includes('children')).toBe(p.children !== null);
       expect(ids.includes('childrenContext')).toBe(p.children !== null);
@@ -117,6 +119,7 @@ describe('story harness (fixture data)', () => {
       residence: { iso3: 'NGA', name: 'Nigeria', nameIn: 'Nigeria' },
       schooling: null,
       children: null,
+      adultWealth: null,
       sources: [],
     };
     const story = renderStory(p, await contextFor(data, p), manifest, t);
@@ -165,6 +168,7 @@ describe('story harness (fixture data)', () => {
       residence: { iso3: 'USA', name: 'United States', nameIn: 'the United States' },
       schooling: null,
       children: null,
+      adultWealth: null,
       sources: [],
     };
     expect(blockText(renderStory(p, [], manifest, t)[0]!)).toBe(
@@ -217,6 +221,7 @@ describe('story harness (fixture data)', () => {
       residence: { iso3: 'VNM', name: 'Viet Nam', nameIn: 'Viet Nam' },
       schooling: null,
       children: null,
+      adultWealth: null,
       sources: [],
     };
     const text = renderStory(p, [], manifest, t).map(blockText);
@@ -257,6 +262,7 @@ describe('story harness (fixture data)', () => {
       residence: usa,
       schooling: null,
       children: null,
+      adultWealth: null,
       sources: [],
     };
     const text = renderStory(p, [], manifest, t).map(blockText);
@@ -306,6 +312,7 @@ describe('story harness (fixture data)', () => {
       residence: { iso3: 'IND', name: 'India', nameIn: 'India' },
       schooling: { level: 'none' },
       children: null,
+      adultWealth: null,
       sources: [],
     };
     const text = renderStory(base, await contextFor(data, base), manifest, t).map(blockText);
@@ -366,6 +373,7 @@ describe('story harness (fixture data)', () => {
       residence: { iso3: 'NGA', name: 'Nigeria', nameIn: 'Nigeria' },
       schooling: { level: 'primary' },
       children: { count: 6 },
+      adultWealth: null,
       sources: [],
     };
     const story = renderStory(base, await contextFor(data, base), manifest, t);

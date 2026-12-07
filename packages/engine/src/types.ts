@@ -3,7 +3,7 @@
  * Bump SCHEMA_VERSION on any breaking change, in both places.
  */
 
-export const SCHEMA_VERSION = 8;
+export const SCHEMA_VERSION = 9;
 
 export interface SourceRef {
   id: string;
@@ -231,6 +231,21 @@ export interface SchoolingTables {
 }
 
 /**
+ * Income as an adult: the household's position among the country's households follows the
+ * parents' household (correlation r, from GDIM's income elasticity) and the drawn person's own
+ * schooling position (correlation kappa, assumed).
+ */
+export interface AdultWealthTables {
+  r: number;
+  rSd: number;
+  kappa: number;
+  kappaSd: number;
+  basis: 'country' | 'region' | 'pooled';
+  uncertainty: UncertaintyBasis;
+  src: string[];
+}
+
+/**
  * Children ever born. A birth cohort's mean (WPP, women) is scaled by relative fertility at each
  * level of schooling (WIC2023), and the number of children is drawn from a distribution with
  * that mean (parity progression ratios fitted to DHS distributions of women aged 45-49).
@@ -284,6 +299,7 @@ export interface CountryShard {
   migration: MigrationTables | null;
   schooling: SchoolingTables;
   fertility: FertilityTables;
+  adultWealth: AdultWealthTables;
   src: { srb: string[]; q: string[] };
 }
 
@@ -369,6 +385,12 @@ export interface DrawnPerson {
   /** Children born by the reference year (or death), for a drawn person who reached
    * CHILDREN_MIN_AGE or had a child; else null. */
   children: { count: number } | null;
+  /**
+   * The drawn person's household as an adult, for one who reached ADULT_MIN_AGE: its rank among
+   * the households of the country they live in (0-1), held over adult life, and its place on
+   * the world's income scale in `year` (the reference year, or the year of death).
+   */
+  adultWealth: { rank: number; year: number; iso3: string; globalPercentile: number } | null;
   /** Source ids used for this draw, in the order they matter to the narrative. */
   sources: string[];
 }

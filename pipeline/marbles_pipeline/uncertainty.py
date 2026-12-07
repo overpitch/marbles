@@ -77,6 +77,15 @@ FERTILITY_LOG_SD = Schedule(start=0.10, settled=0.04, projected=0.04)
 FERTILITY_GRADIENT_SD = 0.25
 BASIS_FERTILITY_V1 = "fertility-v1"
 
+# Income as an adult: correlation of the drawn person's household position with the parents'
+# (GDIM income elasticity, no published SE: assumed SD, wider where borrowed from the region),
+# and with their own schooling position (assumed).
+ADULT_R_SD = 0.08
+ADULT_R_BORROWED_SD = 0.15
+ADULT_KAPPA = 0.45
+ADULT_KAPPA_SD = 0.1
+BASIS_ADULT_WEALTH_V1 = "adult-wealth-v1"
+
 
 def basis(kind: str = "assumed", basis_id: str = BASIS_ASSUMED_WPP_V1) -> dict[str, str]:
     return {"kind": kind, "basis": basis_id}

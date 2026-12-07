@@ -222,6 +222,26 @@ SOURCES: dict[str, Source] = {
             ),
         ),
         Source(
+            id="gdim-income-2025",
+            title="Global Database on Intergenerational Income Mobility",
+            publisher="World Bank",
+            edition="2025-06",
+            url="https://datacatalog.worldbank.org/search/dataset/0066878",
+            license="CC BY 4.0",
+            citation=(
+                "Munoz, E. and van der Weide, R. (2025). Intergenerational Income Mobility around "
+                "the World: A New Database. Policy Research Working Paper 11166, World Bank, "
+                "Washington, D.C."
+            ),
+            files=(
+                RemoteFile(
+                    "IGE_Munoz_VanderWeide_June2025.dta",
+                    "https://datacatalogfiles.worldbank.org/ddh-published/0066878/DR0095414/"
+                    "IGE_Munoz_VanderWeide_June2025.dta",
+                ),
+            ),
+        ),
+        Source(
             id="geoboundaries-adm1",
             title="geoBoundaries: first-level administrative boundaries (gbOpen ADM1)",
             publisher="William & Mary geoLab",

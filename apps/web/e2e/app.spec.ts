@@ -101,12 +101,14 @@ test('the methodology page explains uncertainty and lists sources', async ({ pag
     'children',
     'children-number',
     'fertility-v1',
+    'adult-wealth',
+    'adult-wealth-v1',
     'sources',
     'privacy',
   ]) {
     await expect(page.locator(`#${id}`)).toBeVisible();
   }
-  await expect(page.locator('#sources + p + ul > li')).toHaveCount(16);
+  await expect(page.locator('#sources + p + ul > li')).toHaveCount(17);
   await expectAccessible(page);
   expect(offsite).toEqual([]);
 });

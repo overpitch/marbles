@@ -32,6 +32,8 @@ export type BlockId =
   | 'schoolingContext'
   | 'children'
   | 'childrenContext'
+  | 'adultWealth'
+  | 'adultWealthContext'
   | 'death'
   | 'alive'
   | 'lifeContext'
@@ -129,6 +131,18 @@ function numberRef(key: string, stat: ContextStat, manifest: Manifest, t: Transl
       if (stat.basis === 'region' || stat.readAtBase) {
         details.push(t('num.schoolingBasis', { basis: stat.basis, country }));
       }
+      break;
+    case 'adultLivedOnLess':
+      details.push(
+        t('num.basedOn.adultLivedOnLess', {
+          year: String(stat.year),
+          country: stat.residence.nameIn,
+        }),
+      );
+      if (stat.persistence !== 'country') {
+        details.push(t('num.adultPersistence', { basis: stat.persistence, country }));
+      }
+      details.push(t('num.wealthBasis', { basis: stat.basis, country: stat.residence.nameIn }));
       break;
     case 'children':
       details.push(
@@ -310,6 +324,32 @@ export function renderStory(
           projected: kids.projected ? 'yes' : 'no',
         },
         numberRef('children', kids, manifest, t),
+      ),
+    });
+  }
+
+  if (p.adultWealth) {
+    const k = Math.min(99, Math.max(1, Math.round(p.adultWealth.rank * 100)));
+    blocks.push({
+      id: 'adultWealth',
+      segments: [
+        t('story.adultRank', {
+          dead: p.life.status === 'dead' ? 'yes' : 'no',
+          country: p.residence.nameIn,
+          freq: t('freq.outOf', { k, of: 100 }),
+        }),
+      ],
+    });
+  }
+  const adult = stats.find((s) => s.kind === 'adultLivedOnLess');
+  if (adult) {
+    blocks.push({
+      id: 'adultWealthContext',
+      segments: withNumber(
+        t,
+        'context.adultLivedOnLess',
+        { dead: adult.dead ? 'yes' : 'no', year: String(adult.year) },
+        numberRef('adultLivedOnLess', adult, manifest, t),
       ),
     });
   }

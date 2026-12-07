@@ -97,6 +97,21 @@ export type ContextStat =
    */
   | (ContextBase & { kind: 'children'; sex: Sex; projected: boolean })
   /**
+   * Share of everyone alive in the world in `year` (the reference year, or the year of death)
+   * living on less than the drawn person's household as an adult, at its `rank` among the
+   * households of `residence`.
+   */
+  | (ContextBase & {
+      kind: 'adultLivedOnLess';
+      rank: number;
+      year: number;
+      dead: boolean;
+      residence: { iso3: string; name: string; nameIn: string };
+      basis: WealthBasis;
+      /** Where the parent-child correlation comes from. */
+      persistence: 'country' | 'region' | 'pooled';
+    })
+  /**
    * Share of everyone alive in the world in `birthYear` living on less than the household the
    * drawn person was born into, at its within-country `rank`.
    */
@@ -232,6 +247,26 @@ export async function contextFor(data: DataSource, person: DrawnPerson): Promise
       dataYears: [Y + f.minAge, Y + lastAge],
       sources: f.src.mean,
       uncertainty: f.meanUncertainty,
+    });
+  }
+
+  if (person.adultWealth) {
+    const { rank, year } = person.adultWealth;
+    const wb = residence.wealth.basis[year - residence.startYear];
+    if (wb === undefined) throw new Error(`${residence.iso3}: no wealth basis for ${year}`);
+    stats.push({
+      ...common,
+      kind: 'adultLivedOnLess',
+      rank,
+      year,
+      dead: person.life.status === 'dead',
+      residence: { iso3: residence.iso3, name: residence.name, nameIn: residence.nameIn },
+      basis: wb,
+      persistence: country.adultWealth.basis,
+      estimate: estimateAcross(R, (w) => globalPercentile(residence, year, rank, w) / 100),
+      dataYears: [year, year],
+      sources: [...country.adultWealth.src, ...residence.wealth.src],
+      uncertainty: residence.wealth.uncertainty,
     });
   }
 

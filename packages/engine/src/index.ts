@@ -33,10 +33,12 @@ export {
   levelAt,
   parentsSchooling,
   sampleSchooling,
+  schoolingPosition,
   schoolingRho,
   shareAtLeast,
   SCHOOLING_MIN_AGE,
 } from './schooling.ts';
+export { ADULT_MIN_AGE, adultWeights, sampleAdultRank } from './adult-wealth.ts';
 export {
   CHILDREN_MIN_AGE,
   MALE_AGE_OFFSET,

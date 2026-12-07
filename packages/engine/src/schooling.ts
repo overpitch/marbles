@@ -173,13 +173,29 @@ export function sampleSchooling(
   world: World,
   seed: number,
 ): SchoolLevel {
+  return schoolingPosition(country, sex, birthYear, hand, wealthRank, world, seed).level;
+}
+
+/**
+ * The drawn person's level and their position among the cohort on the normal scale (z), which
+ * income as an adult also follows.
+ */
+export function schoolingPosition(
+  country: CountryShard,
+  sex: Sex,
+  birthYear: number,
+  hand: BirthHand,
+  wealthRank: number,
+  world: World,
+  seed: number,
+): { level: SchoolLevel; z: number } {
   const stream = new Stream(seed, 'life.schooling');
   const clamp = (u: number) => Math.min(1 - EDGE, Math.max(EDGE, u));
   const zp = probit(clamp(parentsRank(country, birthYear, hand, wealthRank, world, stream)));
   const rho = schoolingRho(country, birthYear, world);
   const zc = rho * zp + Math.sqrt(1 - rho * rho) * probit(clamp(stream.uniform()));
   const shares = cohortSchooling(country, sex, birthYear, world);
-  return SCHOOL_LEVELS[levelAt(shares, normCdf(zc))]!;
+  return { level: SCHOOL_LEVELS[levelAt(shares, normCdf(zc))]!, z: zc };
 }
 
 /** Share of the birth cohort at `level` or above (for "none", the share with no schooling). */

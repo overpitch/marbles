@@ -19,6 +19,7 @@ Marbles publishes data in two ways: the **shards** the website loads, and the sa
 | Broadbent et al. 2026 (article)            | CC BY 4.0                                               | One published estimate, cited                 | Clear                   |
 | UNICEF MICS (registered microdata)         | Per-survey access conditions, below                     | Yes: disclosed shares only, cited per survey  | Clear, with obligations |
 | DHS Program (registered microdata)         | No redistribution of micro-level data in any tool       | Disclosed shares only                         | Files not yet received  |
+| World Bank GDIM income database (2025)     | CC BY 4.0                                               | One correlation per country, cited            | Clear                   |
 | World Bank GDIM 2023                       | CC BY 4.0                                               | One correlation per country and decade, cited | Clear                   |
 | Wittgenstein Centre WIC2023 (Zenodo)       | CC BY 4.0                                               | Yes, with citation                            | Clear                   |
 | IHME GBD                                   | Non-commercial, CC BY-NC style                          | Not yet used                                  | To review (M8)          |
