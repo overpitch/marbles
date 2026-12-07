@@ -424,7 +424,10 @@ All answered on 2026-12-06 (requirements change log):
 - **O3. GBD start year:** GBD starts in 1990; deaths before 1990 take the 1990 causes for the
   same country, sex and age, and the number's sources say they are modeled from 1990.
 - **O4. Share-alike boundaries:** Natural Earth admin-1 (public domain) replaces geoBoundaries
-  for every country.
+  for every country. Where Natural Earth 5.1.2 predates a reform (Kenya, the DR Congo, Ghana,
+  Nepal), a drawn person's region shows the survey's own region name; Natural Earth's unit is
+  used only for the crosswalk and the globe pin. No geoBoundaries for any country (ruled
+  2026-12-07).
 
 ---
 

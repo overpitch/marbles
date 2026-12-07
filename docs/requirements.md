@@ -381,5 +381,7 @@ Rulings of 2026-12-06 on where the build departs from v1:
 - **Causes of death:** GBD starts in 1990; earlier deaths use the 1990 pattern, marked (§3.3,
   §10.5).
 - **Admin-1 boundaries:** Natural Earth (public domain), replacing geoBoundaries, about half of
-  whose countries are share-alike (§10.1).
+  whose countries are share-alike (§10.1). Region names shown come from the survey, so they
+  follow reforms Natural Earth predates; its units serve the crosswalks and the globe pin
+  (ruled 2026-12-07).
 - **Fidelity tiers:** a generated table by country on the methodology page for launch (§10.3).
