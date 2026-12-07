@@ -37,6 +37,12 @@ test('a draw shows a story with context numbers, accessibly and privately', asyn
   await expect(page.locator('[data-block="birthContext"]')).toContainText(
     'babies born in the world',
   );
+  // The globe: a decorative picture with its caption in words.
+  await expect(page.locator('figure.globe figcaption')).toHaveText(
+    /^Map: .+, where you were born(, and .+, where you (live|lived when you died))?\.$/,
+  );
+  await expect(page.locator('figure.globe svg')).toHaveAttribute('aria-hidden', 'true');
+  await expect(page.locator('figure.globe svg path.birth')).toHaveAttribute('d', /^M/);
 
   const num = page.locator('button.num').first();
   await expect(num).toHaveText(/^about /);
@@ -110,7 +116,7 @@ test('the methodology page explains uncertainty and lists sources', async ({ pag
   ]) {
     await expect(page.locator(`#${id}`)).toBeVisible();
   }
-  await expect(page.locator('#sources + p + ul > li')).toHaveCount(17);
+  await expect(page.locator('#sources + p + ul > li')).toHaveCount(18);
   await expectAccessible(page);
   expect(offsite).toEqual([]);
 });

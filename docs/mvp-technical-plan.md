@@ -894,3 +894,26 @@ also include 0.01–0.04 and 0.96–0.99 (rank 0.01 → 39th, 0.02 → 60th).
 - **Not yet:** survivor-conditioned schooling cut points (would close the India gap); migration
   before 1990 and returns; global wealth percentiles of the living cohort vs PIP/WID; causes of
   death (GBD needs the IHME account); urban/rural U5 check.
+
+### M10, first part (2026-12-06): story review, performance budget, globe card
+
+- **Story harness** (`tools/review-samples.ts`, plan §6.3): renders 100,000 seeded draws from a
+  data build, checks each story (no placeholders, no judgment words, spacing, block coherence:
+  birth first, one of death/alive, schooling and adult income from 25, children, moves, no
+  repeats), records which option of every ICU select and plural each message took, and writes
+  `review/samples.md`: check results, branch coverage (with the branches never taken), draws by
+  stratum (alive/dead × age band × moved × survey hand), and stories picked to show one per
+  stratum plus every branch seen, with each number's popover text. The committed file is from
+  the public build (no survey hands); the MICS build's version stays in its build directory.
+- **Performance budget** (`pnpm check:budget`, in CI): home-page JS 66.5 KB gz (≤ 90),
+  core.json + world.json 57.5 + 18.2 KB gz on the full build (≤ 120), draw + context + story
+  2.7 ms median in Node. Context numbers were 10 ms: each replicate's world was rebuilt per
+  number, and the births share summed 237 countries × 200 worlds each time. Worlds are now
+  shared per replicate and births totals cached per world and year (same values).
+- **Globe card** (plan §6.2): Natural Earth 1:50m countries (public domain), simplified to
+  0.25° and quantized to 0.1° (`marbles-pipeline world`, also part of `build`): 18 KB gz;
+  31 small places are a point only. SVG orthographic globe (d3-geo, loaded after the first
+  draw with the outlines), turned to the birth country, or between birth and residence after a
+  move; jumps with reduced motion; aria-hidden with a visible caption.
+- **Not yet:** admin-1 pins (geoBoundaries licences, O4); data cards; manual screen-reader
+  pass; Lighthouse on a throttled device.

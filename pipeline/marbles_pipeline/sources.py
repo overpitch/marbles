@@ -242,6 +242,24 @@ SOURCES: dict[str, Source] = {
             ),
         ),
         Source(
+            id="natural-earth-admin0",
+            title="Natural Earth: Admin 0 countries, 1:50m",
+            publisher="Natural Earth",
+            edition="5.1.2",
+            url="https://www.naturalearthdata.com/",
+            license="public domain",
+            citation=(
+                "Made with Natural Earth. Free vector and raster map data @ naturalearthdata.com."
+            ),
+            files=(
+                RemoteFile(
+                    "ne_50m_admin_0_countries.geojson",
+                    "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/v5.1.2/"
+                    "geojson/ne_50m_admin_0_countries.geojson",
+                ),
+            ),
+        ),
+        Source(
             id="geoboundaries-adm1",
             title="geoBoundaries: first-level administrative boundaries (gbOpen ADM1)",
             publisher="William & Mary geoLab",

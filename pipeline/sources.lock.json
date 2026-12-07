@@ -5664,6 +5664,11 @@
     "sha256": "ecc5916ca12789b983fc4be437f8a354bbf4291323605324ac3e0aea4c57cbb6",
     "bytes": "4903804"
   },
+  "natural-earth-admin0/ne_50m_admin_0_countries.geojson": {
+    "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/v5.1.2/geojson/ne_50m_admin_0_countries.geojson",
+    "sha256": "3e458fc036ad0a66411f2c1e6cac49c5d7bfb81cb1123bc513b22511a2b7fdeb",
+    "bytes": "3083490"
+  },
   "pip-lineup/pip_lineup_2021ppp.csv": {
     "url": "https://api.worldbank.org/pip/v1/pip?country=all&year=all&fill_gaps=true&povline=3&format=csv&ppp_version=2021",
     "sha256": "d180d3e52855ee84fef862b41b7b4356ca46c4ccc4ab43bab83cee3664144d37",

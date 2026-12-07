@@ -53,7 +53,8 @@ cd pipeline
 uv sync
 uv run marbles-pipeline fetch wpp2024-indicators wpp2024-lifetables pip-lineup pip-percentiles maddison-2023 wid \
     wpp2024-population un-ims2024 un-ims2020-age \
-    wic2023-backprojection wic2023-projections gdim-2023 wpp2024-fertility gdim-income-2025
+    wic2023-backprojection wic2023-projections gdim-2023 wpp2024-fertility gdim-income-2025 \
+    natural-earth-admin0
                                                    # ~1.6 GB into pipeline/data/raw (WPP life tables and WID ~785 MB each)
 uv run marbles-pipeline wealth                     # → data/interim/wealth/ (global percentiles, report.json; ~20 s)
 uv run marbles-pipeline hands                      # → data/interim/hands/ (needs ingested MICS; optional)
@@ -66,6 +67,7 @@ uv run marbles-pipeline build --build 2026.0-m8 --public   # → pipeline/data/b
 cd ..
 npx tsx tools/build-trade.ts pipeline/data/build/2026.0-m8   # trade banks: 10,000 drawn persons per year (~3 min)
 node tools/link-data.mjs 2026.0-m8                 # copy into apps/web/static/data/
+npx tsx tools/review-samples.ts pipeline/data/build/2026.0-m8   # story harness: 100,000 draws → review/samples.md (~5 min)
 npx tsx tools/calibrate.ts pipeline/data/build/2026.0-m8   # calibration run: 200,000 per cohort, 7 cohorts (~1 min)
 (cd pipeline && uv run marbles-pipeline validate --build 2026.0-m8)   # → <build>/validation/report.md (plan §8)
 VITE_DATA_BUILD=2026.0-m8 pnpm dev
@@ -114,6 +116,7 @@ before export.
 pnpm lint && pnpm typecheck && pnpm test           # JS/TS
 cd pipeline && uv run ruff check . && uv run mypy marbles_pipeline && uv run pytest
 pnpm build && pnpm check:origins                    # privacy gate: no third-party requests
+pnpm check:budget                                   # performance budget (plan §7.3)
 pnpm --filter @marbles/web exec playwright install chromium   # once
 pnpm --filter @marbles/web test:e2e                 # end-to-end + axe (WCAG 2.2 AA), fixture data
 ```

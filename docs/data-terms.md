@@ -14,6 +14,7 @@ Marbles publishes data in two ways: the **shards** the website loads, and the sa
 | World Bank PIP (line-up, percentiles)      | CC BY 4.0                                               | Yes, with citation                            | Clear                   |
 | World Inequality Database                  | CC BY 4.0                                               | Yes, with citation                            | Clear                   |
 | Maddison Project Database 2023             | CC BY 4.0                                               | Yes, with citation                            | Clear                   |
+| Natural Earth admin-0 (1:50m)              | Public domain                                           | Yes: simplified outlines for the globe card   | Clear                   |
 | geoBoundaries ADM1                         | Per country; 1,468 of 3,282 units share-alike (ODbL/SA) | Not yet shipped                               | Open question O4        |
 | DHS Program STATcompiler (published rates) | DHS Program terms of use: free, with citation           | Yes, with citation                            | Clear                   |
 | Broadbent et al. 2026 (article)            | CC BY 4.0                                               | One published estimate, cited                 | Clear                   |

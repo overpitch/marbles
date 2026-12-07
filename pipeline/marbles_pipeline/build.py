@@ -13,6 +13,7 @@ from typing import Any
 
 import polars as pl
 
+from . import world
 from .adult import SOURCE_ID as SRC_INCOME_MOBILITY
 from .adult import persistence
 from .fetch import source_dir
@@ -460,6 +461,8 @@ def build(
         },
     )
 
+    world.write(out_dir, [c["iso3"] for c in core_countries])
+
     shards = {}
     for p in sorted(out_dir.rglob("*.json")):
         data = p.read_bytes()
@@ -485,6 +488,7 @@ def build(
             {**SOURCES[SRC_WPP_FERTILITY].manifest_entry(), "projectedFrom": WPP_PROJECTED_FROM},
             SOURCES[SRC_CEB].manifest_entry(),
             SOURCES[SRC_INCOME_MOBILITY].manifest_entry(),
+            SOURCES[world.SOURCE_ID].manifest_entry(),
         ]
         + [hand_sources[k] for k in sorted(hand_sources)],
         "shards": shards,

@@ -4,5 +4,8 @@
   "private": true,
   "license": "MIT",
   "type": "module",
-  "description": "Repository scripts: guard, data linking, trade banks and calibration."
+  "description": "Repository scripts: guard, data linking, trade banks, calibration and story review.",
+  "dependencies": {
+    "intl-messageformat": "^12.2.1"
+  }
 }

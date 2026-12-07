@@ -36,6 +36,8 @@ def main() -> None:
     sub.add_parser("migration", help="share living abroad by birth country (UN migrant stock)")
     sub.add_parser("schooling", help="schooling attained by cohort (WCDE) and persistence (GDIM)")
     sub.add_parser("fertility", help="children ever born by cohort (WPP, WIC2023, DHS)")
+    p_world = sub.add_parser("world", help="add globe outlines (Natural Earth) to a data build")
+    p_world.add_argument("--build", required=True, help="data build id or directory")
     p_v = sub.add_parser("validate", help="calibration report from tools/calibrate.ts tallies")
     p_v.add_argument("--build", required=True, help="data build id")
     sub.add_parser("mortality", help="mortality gradients (DHS published rates, MICS, literature)")
@@ -82,6 +84,14 @@ def main() -> None:
         from .migration import run as migration
 
         migration.build()
+    elif args.stage == "world":
+        from pathlib import Path
+
+        from . import world
+        from .paths import BUILD_DIR
+
+        d = Path(args.build) if "/" in args.build else BUILD_DIR / args.build
+        print(world.add_to_build(d))
     elif args.stage == "validate":
         from . import validate
 

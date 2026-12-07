@@ -91,5 +91,6 @@
   "methods.back": "← Back to Marbles",
   "methods.sources": "Sources",
   "methods.sourcesIntro": "Data build {build} uses these sources:",
-  "methods.license": "License: {license}."
+  "methods.license": "License: {license}.",
+  "globe.caption": "{moved, select, yes {Map: {birth}, where you were born, and {residence}, where you {status, select, dead {lived when you died} other {live}}.} other {Map: {birth}, where you were born.}}"
 }

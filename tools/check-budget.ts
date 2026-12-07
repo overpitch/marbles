@@ -1,12 +1,12 @@
 #!/usr/bin/env -S npx tsx
 // Performance budget (plan §7.3), the parts that can be measured without a device:
 // - JS (gzipped) the home page loads before the first interaction: its module preloads;
-// - core.json (gzipped) of a data build (the world topology joins it when the globe lands);
+// - core.json and world.json (gzipped) of a data build;
 // - draw compute in Node: drawing, context numbers and the story, median over many draws.
 //   Node on a laptop is several times faster than a low-end phone, so the bar here is a
 //   fifth of the 50 ms budget.
 // Usage: npx tsx tools/check-budget.ts [site dir = apps/web/build] [--data <build dir>]
-import { readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import {
@@ -46,10 +46,14 @@ console.log(
 );
 if (js > JS_BUDGET) problems.push('JS over budget');
 
-// core.json.
+// core.json and the globe's outlines, loaded on the first draw.
 const core = gz(join(dataDir, 'core.json'));
-console.log(`core.json of ${dataDir} (gzipped): ${kb(core)} (budget ${kb(CORE_BUDGET)})`);
-if (core > CORE_BUDGET) problems.push('core.json over budget');
+const world = existsSync(join(dataDir, 'world.json')) ? gz(join(dataDir, 'world.json')) : 0;
+console.log(
+  `core.json + world.json of ${dataDir} (gzipped): ${kb(core)} + ${kb(world)} ` +
+    `(budget ${kb(CORE_BUDGET)})`,
+);
+if (core + world > CORE_BUDGET) problems.push('core.json + world.json over budget');
 
 // Draw compute.
 const read = <T>(p: string): T => JSON.parse(readFileSync(join(dataDir, p), 'utf8')) as T;

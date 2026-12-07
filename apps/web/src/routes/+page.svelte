@@ -17,6 +17,7 @@
   } from '@marbles/engine';
   import { renderStory, type StoryBlock } from '@marbles/content';
   import { getData } from '#lib/data.ts';
+  import GlobeCard from '#lib/GlobeCard.svelte';
   import Story from '#lib/Story.svelte';
   import TradePanel from '#lib/TradePanel.svelte';
   import { t } from '#lib/i18n.ts';
@@ -184,6 +185,7 @@
           {swapped ? t('trade.newHeading') : t('draw.heading')}
         </h2>
         {#if swapped}<p class="hint">{t('trade.swapped')}</p>{/if}
+        <GlobeCard {person} />
         <Story blocks={story} />
         {#if bank && !swapped}
           <TradePanel {person} {bank} {indices} onswap={swap} />
