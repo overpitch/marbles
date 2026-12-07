@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { normCdf, probit } from '../src/dmath.ts';
+import { baseDeathProbability, CohortCalibration, mortalityProfile } from '../src/mortality.ts';
 import { Stream } from '../src/prng.ts';
 import {
   cohortSchooling,
   levelAt,
   parentsSchooling,
   sampleSchooling,
+  SCHOOLING_MIN_AGE,
   schoolingRho,
   shareAtLeast,
 } from '../src/schooling.ts';
@@ -91,14 +93,58 @@ describe('drawing schooling', () => {
     return counts.map((k) => k / count);
   }
 
-  it('reproduces the cohort shares when household ranks are uniform', () => {
+  it('reproduces the cohort shares when survival does not depend on the household', () => {
+    const flatMortality: CountryShard = {
+      ...withSchooling(SHARES, 0.6),
+      mortality: {
+        ...nga.mortality,
+        wealth: {
+          ...nga.mortality.wealth,
+          g: nga.mortality.wealth.g.map(() => 0),
+          sd: nga.mortality.wealth.sd.map(() => 0),
+        },
+      },
+    };
     const N = 20000;
     const stream = new Stream(7, 'test.ranks');
     const ranks = Array.from({ length: N }, () => stream.uniform());
-    const got = simulate(withSchooling(SHARES, 0.6), (i) => ranks[i]!, N);
+    const got = simulate(flatMortality, (i) => ranks[i]!, N);
     SHARES.forEach((p, k) => {
       expect(Math.abs(got[k]! - p)).toBeLessThan(4 * Math.sqrt((p * (1 - p)) / N));
     });
+  });
+
+  it('reproduces the cohort shares among those who reach 25', () => {
+    // Each birth counts with its chance of reaching 25, from the same mortality model.
+    const c = withSchooling(SHARES, 0.6);
+    const N = 20000;
+    const stream = new Stream(8, 'test.ranks');
+    const survival = (rank: number) => {
+      const cohort = new CohortCalibration(mortalityProfile(c, 1980, rank, none, central));
+      let s = 1;
+      for (let age = 0; age < SCHOOLING_MIN_AGE; age++) {
+        s *= 1 - cohort.next(baseDeathProbability(c, 'female', 1980 + age, age, central));
+      }
+      return s;
+    };
+    const byFifth = [0, 1, 2, 3, 4].map((q) => survival((q + 0.5) / 5));
+    const weighted = new Array<number>(6).fill(0);
+    const plain = new Array<number>(6).fill(0);
+    let total = 0;
+    for (let i = 0; i < N; i++) {
+      const rank = stream.uniform();
+      const w = byFifth[Math.min(4, Math.floor(rank * 5))]!;
+      const k = SCHOOL_LEVELS.indexOf(sampleSchooling(c, 'female', 1980, none, rank, central, i));
+      weighted[k]! += w;
+      plain[k]! += 1 / N;
+      total += w;
+    }
+    SHARES.forEach((p, k) => {
+      expect(Math.abs(weighted[k]! / total - p)).toBeLessThan(4 * Math.sqrt((p * (1 - p)) / N));
+    });
+    // Among all births, a little more of the cohort has no schooling than among survivors.
+    expect(byFifth[0]!).toBeLessThan(byFifth[4]!);
+    expect(plain[0]!).toBeGreaterThan(weighted[0]! / total);
   });
 
   it('follows the household: richer households, more schooling; none without correlation', () => {

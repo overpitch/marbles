@@ -240,6 +240,11 @@ export class CohortCalibration {
     this.w = normalized(profile.weights);
   }
 
+  /** The mix of strata among the cohort still alive at the current age. */
+  mix(): number[] {
+    return [...this.w];
+  }
+
   /**
    * The person's death probability at the next age. `qBase` is the birth country's life-table
    * value, which moves the cohort; `qHere` is the life-table value where the person lives now

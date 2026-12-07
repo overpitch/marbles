@@ -891,8 +891,7 @@ also include 0.01–0.04 and 0.96–0.99 (rank 0.01 → 39th, 0.02 → 60th).
   for the 1985 cohort's age group (source mismatch).
 - **Docs.** Methodology section "How the model is checked" (`07-checks.md`); limitations
   updated.
-- **Not yet:** survivor-conditioned schooling cut points (would close the India gap); migration
-  before 1990 and returns; global wealth percentiles of the living cohort vs PIP/WID; causes of
+- **Not yet:** migration before 1990 and returns; global wealth percentiles of the living cohort vs PIP/WID; causes of
   death (GBD needs the IHME account); urban/rural U5 check.
 
 ### M10, first part (2026-12-06): story review, performance budget, globe card
@@ -917,3 +916,18 @@ also include 0.01–0.04 and 0.96–0.99 (rank 0.01 → 39th, 0.02 → 60th).
   move; jumps with reduced motion; aria-hidden with a visible caption.
 - **Not yet:** admin-1 pins (geoBoundaries licences, O4); data cards; manual screen-reader
   pass; Lighthouse on a throttled device.
+
+### Schooling among those who reach 25 (2026-12-06)
+
+- WIC shares describe adult survivors, but the copula applied them at birth, so wealth-linked
+  child mortality left the drawn people who reached 25 with too little "none" (India 1955
+  women 61% vs 65%). `survivorCuts` now places the level cut points on z_c among those who
+  reach 25: the cohort's mix of wealth fifths at 25 comes from `CohortCalibration` (new
+  `mix()`), parents' positions are integrated over 10 points per fifth, and each cut is found by
+  bisection. Cached per shard × world × sex × year × hand tier; worlds (central included) are
+  now shared per replicate so the cache holds across draws. Survey-hand parents (ranked by
+  schooling) use the wealth fifths' weights as a stand-in; no survey-hand birth has reached 25
+  yet.
+- Calibration on 2026.0-m8: schooling 120/120 (was 112/120; India 1955 women 65.0% vs 64.7%);
+  births, survival, children unchanged. Draws change, so trade banks were rebuilt (fixture and
+  local builds). Calibration run ~95 s (was 46 s).

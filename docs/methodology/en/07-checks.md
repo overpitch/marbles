@@ -18,13 +18,12 @@ was not fitted to, which shows where its simplifications show up.
   all 696 comparisons matched. Survival depends on the household at birth, and these checks
   confirm that the wealth gaps leave the country's overall survival unchanged.
 - **Children ever born** to women who reached 50 (World Population Prospects): all 36 matched.
-- **Schooling by level** (Wittgenstein Centre): 112 of 120 matched. The others are in India for
-  the 1955 to 1985 cohorts and Egypt for 1955, where the simulated share with no schooling is 1
-  to 8 points lower than published (India 1955, women: 61% simulated, 65% published). The
-  Wittgenstein Centre's shares describe the people of a cohort who are alive as adults, while
-  Marbles applies them to the whole birth cohort; because more children die in households with
-  less income, which also tend to have less schooling, the drawn people who reach 25 end up
-  with a little more schooling than published where child deaths were frequent.
+- **Schooling by level** (Wittgenstein Centre), among the drawn people who reached 25: all 120
+  matched. The Wittgenstein Centre's shares describe the people of a cohort who are alive as
+  adults, so Marbles divides the levels up among the drawn people who reach 25 (see
+  [Where in the cohort the drawn person lands](#schooling-parents)). Before it did, the share
+  with no schooling came out 1 to 8 points lower than published where child deaths were
+  frequent (India, 1955 to 1985 births; Egypt, 1955).
 
 ### Figures the model is not fitted to {#checks-outside}
 

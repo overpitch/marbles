@@ -54,8 +54,12 @@ The surveys in this build cover births from 2003 at the earliest, so no one they
 reached 25 yet: for now, every drawn person's schooling follows the household's income.
 
 The drawn person's own place among their cohort is then drawn so that it follows the family's
-place with that correlation, and the level is read from the cohort's shares. Across many draws,
-the drawn people match the cohort's shares, and their schooling follows their families' as
+place with that correlation, and the level is read from the cohort's shares. Those shares
+describe the people of the cohort who are alive as adults, and more children die in households
+with less income, so the levels are divided up among the drawn people who reach 25: the
+families are weighted by how many of their children reach that age, with the same survival
+model as the drawn person's own life (see [Survival](#survival)). Across many draws, the drawn
+people who reach 25 match the cohort's shares, and their schooling follows their families' as
 strongly as the surveys found.
 
 The schooling is that of the country of birth, also for a drawn person who moved abroad as a

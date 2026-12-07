@@ -12,10 +12,18 @@
  *   uniformly within that level's band of the cohort's parents (the hand tables give the band);
  * - elsewhere, by the household's wealth rank within the country (assumed to stand in for the
  *   parents' schooling, with the same ρ).
+ *
+ * The cohort's shares describe the people who reach adulthood, and child deaths fall more on
+ * households with less income, so the level cut points are placed among the drawn persons who
+ * reach SCHOOLING_MIN_AGE: the parents' positions are weighted by the birth cohort's mix of
+ * wealth fifths at that age (the same mortality model the life walk uses), and the cut points
+ * on z_c solve, for each level k, P(z_c < c_k | reached the age) = the cohort's share below k.
+ * Where a survey hand ranks parents by schooling, the wealth fifths stand in for it.
  */
 
 import { normCdf, probit, shiftLogit } from './dmath.ts';
 import { surveyFor } from './hand.ts';
+import { baseDeathProbability, CohortCalibration, mortalityProfile } from './mortality.ts';
 import { Stream } from './prng.ts';
 import { perturbDist } from './sample.ts';
 import {
@@ -176,6 +184,85 @@ export function sampleSchooling(
   return schoolingPosition(country, sex, birthYear, hand, wealthRank, world, seed).level;
 }
 
+/** Parents' positions (probit of rank) at M midpoints of each wealth fifth. */
+const FIFTH_POINTS = 10;
+const FIFTH_Z: number[][] = Array.from({ length: 5 }, (_, q) =>
+  Array.from({ length: FIFTH_POINTS }, (_, j) => probit((q + (j + 0.5) / FIFTH_POINTS) / 5)),
+);
+const CUT_BOUND = 8;
+const CUT_STEPS = 48;
+
+const cutCache = new WeakMap<CountryShard, WeakMap<World, Map<string, number[]>>>();
+
+/**
+ * Cut points on z_c between the levels (one fewer than the levels), placed so that the cohort's
+ * shares hold among the drawn persons who reach SCHOOLING_MIN_AGE (see the header).
+ */
+export function survivorCuts(
+  country: CountryShard,
+  sex: Sex,
+  birthYear: number,
+  hand: BirthHand,
+  world: World,
+): number[] {
+  const key = `${sex}:${birthYear}:${hand.tier}`;
+  let byWorld = cutCache.get(country);
+  if (!byWorld) {
+    byWorld = new WeakMap();
+    cutCache.set(country, byWorld);
+  }
+  let byKey = byWorld.get(world);
+  if (!byKey) {
+    byKey = new Map();
+    byWorld.set(world, byKey);
+  }
+  const hit = byKey.get(key);
+  if (hit) return hit;
+
+  // The cohort's mix of wealth fifths at SCHOOLING_MIN_AGE.
+  const profile = mortalityProfile(country, birthYear, 0.5, hand, world);
+  const cohort = new CohortCalibration(profile);
+  for (let age = 0; age < SCHOOLING_MIN_AGE; age++) {
+    cohort.next(baseDeathProbability(country, sex, birthYear + age, age, world));
+  }
+  const mix = cohort.mix();
+  const perFifth = mix.length / 5; // 1 stratum per fifth, or 8 with a survey hand
+  const v = [0, 0, 0, 0, 0];
+  for (let st = 0; st < mix.length; st++) v[Math.floor(st / perFifth)]! += mix[st]!;
+
+  const rho = schoolingRho(country, birthYear, world);
+  const sd = Math.sqrt(1 - rho * rho);
+  const below = (c: number) => {
+    let t = 0;
+    for (let q = 0; q < 5; q++) {
+      let m = 0;
+      for (const zp of FIFTH_Z[q]!) m += normCdf((c - rho * zp) / sd);
+      t += (v[q]! * m) / FIFTH_POINTS;
+    }
+    return t;
+  };
+  const shares = cohortSchooling(country, sex, birthYear, world);
+  const cuts: number[] = [];
+  let cum = 0;
+  for (let k = 0; k < shares.length - 1; k++) {
+    cum += shares[k]!;
+    let lo = cuts.length ? cuts[cuts.length - 1]! : -CUT_BOUND;
+    let hi = CUT_BOUND;
+    if (cum <= 0) {
+      cuts.push(-CUT_BOUND);
+      continue;
+    }
+    for (let it = 0; it < CUT_STEPS; it++) {
+      const mid = (lo + hi) / 2;
+      if (below(mid) < cum) lo = mid;
+      else hi = mid;
+    }
+    cuts.push((lo + hi) / 2);
+  }
+  byKey.set(key, cuts);
+  return cuts;
+}
+
 /**
  * The drawn person's level and their position among the cohort on the normal scale (z), which
  * income as an adult also follows.
@@ -194,8 +281,10 @@ export function schoolingPosition(
   const zp = probit(clamp(parentsRank(country, birthYear, hand, wealthRank, world, stream)));
   const rho = schoolingRho(country, birthYear, world);
   const zc = rho * zp + Math.sqrt(1 - rho * rho) * probit(clamp(stream.uniform()));
-  const shares = cohortSchooling(country, sex, birthYear, world);
-  return { level: SCHOOL_LEVELS[levelAt(shares, normCdf(zc))]!, z: zc };
+  const cuts = survivorCuts(country, sex, birthYear, hand, world);
+  let k = 0;
+  while (k < cuts.length && zc >= cuts[k]!) k++;
+  return { level: SCHOOL_LEVELS[k]!, z: zc };
 }
 
 /** Share of the birth cohort at `level` or above (for "none", the share with no schooling). */

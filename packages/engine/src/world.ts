@@ -24,24 +24,25 @@ export class World {
 
   /**
    * Worlds are shared: a shock depends only on (replicate, group), so one instance per
-   * replicate keeps its shocks for every later draw and context number (a context number
-   * reads all R replicates).
+   * replicate keeps its shocks, and the tables cached against it, for every later draw and
+   * context number (a context number reads all R replicates).
    */
   private static readonly cache = new Map<number, World>();
+  private static readonly centralCache = new Map<number, World>();
 
-  private static of(replicate: number): World {
-    let w = World.cache.get(replicate);
+  private static of(replicate: number, enabled = true): World {
+    const cache = enabled ? World.cache : World.centralCache;
+    let w = cache.get(replicate);
     if (!w) {
-      w = new World(replicate, true);
-      World.cache.set(replicate, w);
+      w = new World(replicate, enabled);
+      cache.set(replicate, w);
     }
     return w;
   }
 
   /** The world a draw lands in: replicate chosen from the draw seed. */
   static forDraw(drawSeed: number, replicates: number, enabled = true): World {
-    const r = new Stream(drawSeed, 'replicate').int(replicates);
-    return enabled ? World.of(r) : new World(r, false);
+    return World.of(new Stream(drawSeed, 'replicate').int(replicates), enabled);
   }
 
   /** A specific replicate, e.g. to compute a statistic's range across all of them. */
@@ -51,7 +52,7 @@ export class World {
 
   /** The central world: every shock is zero, so tables are used exactly as published. */
   static central(): World {
-    return new World(0, false);
+    return World.of(0, false);
   }
 
   /** Standard normal shock for a parameter group, e.g. "births:NGA" or "q:NGA:female". */
