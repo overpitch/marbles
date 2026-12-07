@@ -7,8 +7,40 @@ alive that year, in every country, whose income or consumption per person was lo
 ### Where a household sits in its country {#wealth-rank}
 
 Every household has a place in its own country's distribution, from the poorest (0) to the
-richest (1). In this build that place is drawn at random, so every place is equally likely. Later
-builds will draw it together with the region and the parents' schooling, from household surveys.
+richest (1): the share of the country's people living on less. Where a household survey covers
+the birth year, the place is drawn with the region and the parents' schooling, from the
+survey's births. Elsewhere it is drawn from the country's births, as below.
+
+### Births by household wealth {#births-wealth}
+
+Poorer households have more children, so a country's births are not spread over its households
+the way its people are. Marbles draws the birth first, then reads the household's place from it:
+in each fifth of the country's people, from the poorest to the richest, births are in proportion
+to how many children women there have.
+
+That gradient comes from the Demographic and Health Surveys, which publish the total fertility
+rate by household wealth fifth for 316 surveys in 77 countries. In a typical survey, women in
+the poorest fifth have about twice as many children as women in the richest. The gradient is
+steepest where women have about three children on average (the poorest fifth then has about 2
+times the richest fifth's births) and flatter both where families are very large and where
+they are small (about 1.8 times at a total fertility rate of 6 and about 1.6 times at 1.5).
+Marbles reads it for every country and year from the country's total fertility rate (World
+Population Prospects). A country with surveys keeps its own difference from that curve, halved
+for a country with one survey and kept more fully with more. Countries never surveyed, which
+include all high-income countries, take the curve alone (an assumption; where incomes are
+counted per person, households with more children have less per person, so births lean toward
+the poorer fifths there too).
+
+Each plausible version of the data shifts a country's gradient by its margin of error: the
+spread of surveys around the curve, narrowed by the number of the country's own surveys.
+
+Within a fifth, births are spread evenly. With a typical gradient, about 27 in 100 births fall
+in the poorest fifth of people and about 14 in the richest.
+
+The drawn person's family at birth (town or country, the parents' schooling) and their place
+among their cohort's schooling follow their place among the year's births, because the tables
+behind them describe births. Survival follows the household's fifth, and the life tables are
+matched for the cohort's actual mix of fifths at birth.
 
 ### From a country's distribution to the world's {#wealth-scale}
 

@@ -29,8 +29,8 @@ was not fitted to, which shows where its simplifications show up.
 
 - **Deaths before 5 by household wealth fifth** (Demographic and Health Surveys): the
   simulated gap between the poorest and richest fifth points the same way as published and is
-  of similar size, though usually a little smaller. In India the poorest fifth has 2.4 to 2.8 times as many deaths
-  before 5 as the richest in the simulation, and 2.7 to 3.1 times in the surveys from 1993 to 2020. In Nigeria the simulation gives 2.2 to 2.3 times, the surveys 2.0 to 3.2 times. The
+  of similar size, though usually a little smaller. In India the poorest fifth has 2.7 to 2.8 times as many deaths
+  before 5 as the richest in the simulation, and 2.7 to 3.1 times in the surveys from 1993 to 2020. In Nigeria the simulation gives 2.1 to 2.4 times, the surveys 2.0 to 3.2 times. The
   comparison is approximate: survey rates cover births over the ten years before the interview.
 - **Where each cohort lives today** (World Population Prospects population by age): of 84
   comparisons, 53 are within sampling error and most of the rest within 10%. The simulation
@@ -50,16 +50,17 @@ was not fitted to, which shows where its simplifications show up.
   arrivals is approximate.
 
 - **Households of the living on the income scales** (Poverty and Inequality Platform and World
-  Inequality Database): the world income scale ranks everyone alive in a year, so the drawn
-  people alive in 2026 should spread over it as the scale implies for the countries they live
-  in and their ages. They do, to within a point in every tenth: pooled over the seven cohorts,
-  9.1% of them are in the world's poorest tenth against 9.2% implied, and 9.8% in the richest
-  against 10.1%. Within the country they live in, the living should also fill each tenth of
-  households equally, since the surveys describe the households of the living. Here the
-  poorest tenth comes out short, more so with age: 9.9% for the 2015 cohort, 9.4% for 1995 and
-  8.3% for 1955. Children born into poorer households die more often, and the household of a
-  drawn person's adult life follows the household they were born into, so fewer of the poorest
-  remain among the living.
+  Inequality Database): the world income scale ranks everyone alive in a year, and the surveys
+  behind it describe the households of the living. So the drawn adults alive in 2026 should fill
+  each tenth of their country's households equally, and spread over the world scale as it
+  implies for the countries they live in and their ages. Pooled over the cohorts aged 31 to 71,
+  9.9% are in their country's poorest tenth and 10.2% in its richest, and 7.0% are in the world's
+  poorest tenth against 6.8% implied, 11.1% in its richest against 11.5%. The oldest come out
+  slightly richer in their country (9.4% in the poorest tenth at 71): adult deaths still fall
+  more on households that were poorer at birth. Children and young people are shown with the
+  household they were born into, and they lean toward poorer households (13% of those aged 11
+  in their country's poorest tenth), as children do in surveys, because poorer households have
+  more of them; the check sets no target for them.
 
 These differences are listed in [Limitations of this build](#limitations). The checks are
 repeated for every data build, and their report is kept with the build.

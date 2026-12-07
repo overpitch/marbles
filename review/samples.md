@@ -39,25 +39,25 @@ Messages the story and data cards never use (shown elsewhere in the app, or not 
 | alive, age 0, stayed, tables | 1,312 |
 | alive, age 1–4, moved, tables | 83 |
 | alive, age 1–4, stayed, tables | 4,980 |
-| alive, age 25–49, moved, tables | 1,355 |
-| alive, age 25–49, stayed, tables | 26,335 |
-| alive, age 50–74, moved, tables | 1,130 |
-| alive, age 50–74, stayed, tables | 19,847 |
+| alive, age 25–49, moved, tables | 1,349 |
+| alive, age 25–49, stayed, tables | 26,319 |
+| alive, age 50–74, moved, tables | 1,121 |
+| alive, age 50–74, stayed, tables | 19,841 |
 | alive, age 5–24, moved, tables | 535 |
-| alive, age 5–24, stayed, tables | 23,772 |
-| alive, age 75+, moved, tables | 84 |
-| alive, age 75+, stayed, tables | 1,034 |
-| dead, age 0, stayed, tables | 7,262 |
+| alive, age 5–24, stayed, tables | 23,760 |
+| alive, age 75+, moved, tables | 85 |
+| alive, age 75+, stayed, tables | 1,029 |
+| dead, age 0, stayed, tables | 7,271 |
 | dead, age 1–4, moved, tables | 11 |
-| dead, age 1–4, stayed, tables | 3,304 |
-| dead, age 25–49, moved, tables | 117 |
-| dead, age 25–49, stayed, tables | 2,844 |
-| dead, age 50–74, moved, tables | 171 |
-| dead, age 50–74, stayed, tables | 3,147 |
-| dead, age 5–24, moved, tables | 29 |
-| dead, age 5–24, stayed, tables | 2,631 |
+| dead, age 1–4, stayed, tables | 3,308 |
+| dead, age 25–49, moved, tables | 125 |
+| dead, age 25–49, stayed, tables | 2,845 |
+| dead, age 50–74, moved, tables | 168 |
+| dead, age 50–74, stayed, tables | 3,161 |
+| dead, age 5–24, moved, tables | 30 |
+| dead, age 5–24, stayed, tables | 2,649 |
 | dead, age 75+, moved, tables | 2 |
-| dead, age 75+, stayed, tables | 15 |
+| dead, age 75+, stayed, tables | 16 |
 
 ## Stories (29)
 
@@ -75,7 +75,7 @@ Your family lived in a rural area.
 
 Your mother and your father had both studied at a college or university after secondary school.
 
-In 2025, **about 25 out of 100** people in the world lived on less than the household you were born into.
+In 2025, **about 22 out of 100** people in the world lived on less than the household you were born into.
 
 In 2026, you are alive and one year old.
 
@@ -86,9 +86,9 @@ If you stay in India, you can expect to live to **about 81**, on current project
 <details><summary>Number details</summary>
 
 - **about 17 out of 100**: Range: 17 out of 100 to 19 out of 100. Based on: all births in the world in 2025. Data for 2025. Source: World Population Prospects 2024: Demographic Indicators (medium variant) (UN DESA Population Division). Figures for 2024 and later are projections, not estimates. 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
-- **about 25 out of 100**: Range: 22 out of 100 to 29 out of 100. Based on: income or consumption per person of everyone in the world in 2025. Your household's place among households in India is drawn at random, because no household survey covers it yet. For this year, the figures for India are extended from its nearest household survey with economic growth. Data for 2025. Source: World Population Prospects 2024: Demographic Indicators (medium variant) (UN DESA Population Division). Source: Poverty and Inequality Platform: country estimates for every year (line-up, 2021 PPP) (World Bank). Source: Poverty and Inequality Platform: Percentiles (survey years, 2021 PPP) (World Bank). Source: World Inequality Database: top 1% pre-tax national income shares (World Inequality Lab). Source: Maddison Project Database 2023: GDP per capita (Groningen Growth and Development Centre). Figures for 2024 and later are projections, not estimates. 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
+- **about 22 out of 100**: Range: 19 out of 100 to 25 out of 100. Based on: income or consumption per person of everyone in the world in 2025. Your household's place among households in India is drawn at random, because no household survey covers it yet. For this year, the figures for India are extended from its nearest household survey with economic growth. Data for 2025. Source: World Population Prospects 2024: Demographic Indicators (medium variant) (UN DESA Population Division). Source: Poverty and Inequality Platform: country estimates for every year (line-up, 2021 PPP) (World Bank). Source: Poverty and Inequality Platform: Percentiles (survey years, 2021 PPP) (World Bank). Source: World Inequality Database: top 1% pre-tax national income shares (World Inequality Lab). Source: Maddison Project Database 2023: GDP per capita (Groningen Growth and Development Centre). Figures for 2024 and later are projections, not estimates. 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
 - **about 98 out of 100**: Range: 97 out of 100 to 98 out of 100. Based on: boys born in India in 2025. Data for 2025. Source: World Population Prospects 2024: Complete life tables by sex (estimates 1950-2023, medium-variant projections 2024-2100) (UN DESA Population Division). Figures for 2024 and later are projections, not estimates. 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
-- **about 81**: Range: 79 to 82 years. Based on: life tables and projections for men in India, with death risk adjusted for the household you were born into (its wealth fifth: the 2nd fifth in India). Data for 2025–2125. Source: World Population Prospects 2024: Complete life tables by sex (estimates 1950-2023, medium-variant projections 2024-2100) (UN DESA Population Division). Source: The DHS Program STATcompiler: infant and child mortality by household wealth quintile (ten years before each survey) (ICF, The DHS Program). Source: Childhood socioeconomic circumstances and adult mortality: a systematic review and meta-analysis (The Lancet Public Health). Figures for 2024 and later are projections, not estimates. 90% of 200 plausible versions of the data fall in this range. The range combines the margins of error published with the sources and, where none is published, assumed ones.
+- **about 81**: Range: 80 to 83 years. Based on: life tables and projections for men in India, with death risk adjusted for the household you were born into (its wealth fifth: the 2nd fifth in India). Data for 2025–2125. Source: World Population Prospects 2024: Complete life tables by sex (estimates 1950-2023, medium-variant projections 2024-2100) (UN DESA Population Division). Source: The DHS Program STATcompiler: infant and child mortality by household wealth quintile (ten years before each survey) (ICF, The DHS Program). Source: Childhood socioeconomic circumstances and adult mortality: a systematic review and meta-analysis (The Lancet Public Health). Figures for 2024 and later are projections, not estimates. 90% of 200 plausible versions of the data fall in this range. The range combines the margins of error published with the sources and, where none is published, assumed ones.
 
 </details>
 
@@ -100,7 +100,7 @@ If you stay in India, you can expect to live to **about 81**, on current project
   - Sex: Male
   - Area: Rural area
 - **The household you were born into**
-  - Households in India living on less than yours, at your birth: about 32 out of 100
+  - Households in India living on less than yours, at your birth: about 23 out of 100
   - Your mother's schooling: College or university
   - Your father's schooling: College or university
   - Drawn from: Published tables
@@ -139,17 +139,17 @@ In 2026, you are alive and 66 years old.
 
 Of the boys born in Japan in 1960, **about 83 out of 100** are still alive in 2026.
 
-If you stay in Japan, you can expect to live to **about 87**, on current projections.
+If you stay in Japan, you can expect to live to **about 86**, on current projections.
 
 <details><summary>Number details</summary>
 
 - **about 1 in 60**: Range: 1 in 70 to 1 in 55. Based on: all births in the world in 1960. Data for 1960. Source: World Population Prospects 2024: Demographic Indicators (medium variant) (UN DESA Population Division). 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
-- **about 70 out of 100**: Range: 61 out of 100 to 84 out of 100. Based on: income or consumption per person of everyone in the world in 1960. Your household's place among households in Japan is drawn at random, because no household survey covers it yet. Figures before 1981 are carried back from later surveys with economic growth, so they are less certain. Data for 1960. Source: World Population Prospects 2024: Demographic Indicators (medium variant) (UN DESA Population Division). Source: Poverty and Inequality Platform: country estimates for every year (line-up, 2021 PPP) (World Bank). Source: Poverty and Inequality Platform: Percentiles (survey years, 2021 PPP) (World Bank). Source: World Inequality Database: top 1% pre-tax national income shares (World Inequality Lab). Source: Maddison Project Database 2023: GDP per capita (Groningen Growth and Development Centre). 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
+- **about 70 out of 100**: Range: 55 out of 100 to 81 out of 100. Based on: income or consumption per person of everyone in the world in 1960. Your household's place among households in Japan is drawn at random, because no household survey covers it yet. Figures before 1981 are carried back from later surveys with economic growth, so they are less certain. Data for 1960. Source: World Population Prospects 2024: Demographic Indicators (medium variant) (UN DESA Population Division). Source: Poverty and Inequality Platform: country estimates for every year (line-up, 2021 PPP) (World Bank). Source: Poverty and Inequality Platform: Percentiles (survey years, 2021 PPP) (World Bank). Source: World Inequality Database: top 1% pre-tax national income shares (World Inequality Lab). Source: Maddison Project Database 2023: GDP per capita (Groningen Growth and Development Centre). 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
 - **about 50 out of 100**: Range: 36 out of 100 to 55 out of 100. Based on: the schooling of men aged 30 to 34 living in Japan in 1992, as reconstructed by the Wittgenstein Centre. Data for 1992. Source: Reconstructed population by age, sex and educational attainment for 185 countries and areas, 1950-2020 (WIC2023 back-projection), version 2 (Wittgenstein Centre for Demography and Global Human Capital (IIASA, OeAW, University of Vienna)). 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
 - **about 1.8**: Range: 1.7 to 1.9. Based on: births by age of mother in Japan each year, added up over the lives of the women born in 1960. Births are counted by the age of the mother only, so the same averages stand for men. Data for 1970–2014. Source: World Population Prospects 2024: Fertility by 5-year age group of mother (estimates 1950-2023, medium-variant projections 2024-2100) (UN DESA Population Division). 90% of 200 plausible versions of the data fall in this range. The range combines the margins of error published with the sources and, where none is published, assumed ones.
 - **about 80 out of 100**: Range: 77 out of 100 to 85 out of 100. Based on: income or consumption per person of everyone in the world in 2026. Your household's place among households in Japan is drawn from the household you were born into and your own schooling, following them as closely as surveys find adults' incomes follow their parents' and their schooling. For this year, the figures for Japan are extended from its nearest household survey with economic growth. Data for 2026. Source: World Population Prospects 2024: Demographic Indicators (medium variant) (UN DESA Population Division). Source: Poverty and Inequality Platform: country estimates for every year (line-up, 2021 PPP) (World Bank). Source: Poverty and Inequality Platform: Percentiles (survey years, 2021 PPP) (World Bank). Source: World Inequality Database: top 1% pre-tax national income shares (World Inequality Lab). Source: Maddison Project Database 2023: GDP per capita (Groningen Growth and Development Centre). Source: Global Database on Intergenerational Income Mobility (World Bank). Figures for 2024 and later are projections, not estimates. 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
 - **about 83 out of 100**: Range: 81 out of 100 to 86 out of 100. Based on: boys born in Japan in 1960. Data for 1960–2025. Source: World Population Prospects 2024: Complete life tables by sex (estimates 1950-2023, medium-variant projections 2024-2100) (UN DESA Population Division). Figures for 2024 and later are projections, not estimates. 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
-- **about 87**: Range: 86 to 88 years. Based on: life tables and projections for men in Japan, with death risk adjusted for the household you were born into (its wealth fifth: the 3rd fifth in Japan). Data for 1960–2060. Source: World Population Prospects 2024: Complete life tables by sex (estimates 1950-2023, medium-variant projections 2024-2100) (UN DESA Population Division). Source: The DHS Program STATcompiler: infant and child mortality by household wealth quintile (ten years before each survey) (ICF, The DHS Program). Source: Childhood socioeconomic circumstances and adult mortality: a systematic review and meta-analysis (The Lancet Public Health). Figures for 2024 and later are projections, not estimates. 90% of 200 plausible versions of the data fall in this range. The range combines the margins of error published with the sources and, where none is published, assumed ones.
+- **about 86**: Range: 85 to 87 years. Based on: life tables and projections for men in Japan, with death risk adjusted for the household you were born into (its wealth fifth: the 2nd fifth in Japan). Data for 1960–2060. Source: World Population Prospects 2024: Complete life tables by sex (estimates 1950-2023, medium-variant projections 2024-2100) (UN DESA Population Division). Source: The DHS Program STATcompiler: infant and child mortality by household wealth quintile (ten years before each survey) (ICF, The DHS Program). Source: Childhood socioeconomic circumstances and adult mortality: a systematic review and meta-analysis (The Lancet Public Health). Figures for 2024 and later are projections, not estimates. 90% of 200 plausible versions of the data fall in this range. The range combines the margins of error published with the sources and, where none is published, assumed ones.
 
 </details>
 
@@ -161,7 +161,7 @@ If you stay in Japan, you can expect to live to **about 87**, on current project
   - Sex: Male
   - Area: Rural area
 - **The household you were born into**
-  - Households in Japan living on less than yours, at your birth: about 48 out of 100
+  - Households in Japan living on less than yours, at your birth: about 33 out of 100
   - Your mother's schooling: Lower secondary school
   - Your father's schooling: Lower secondary school
   - Drawn from: Published tables
@@ -190,7 +190,7 @@ Your family lived in a rural area.
 
 Your mother and your father had both never been to school.
 
-In 1950, **about 1 in 6** people in the world lived on less than the household you were born into.
+In 1950, **about 1 in 8** people in the world lived on less than the household you were born into.
 
 You went to primary school but did not finish it.
 
@@ -200,9 +200,9 @@ You have had 3 children.
 
 On average, the women born in China in 1950 had **about 3.1** children.
 
-As an adult, you live in China, where about 56 out of 100 households live on less than yours.
+As an adult, you live in China, where about 54 out of 100 households live on less than yours.
 
-Today, **about 68 out of 100** people in the world live on less than your household.
+Today, **about 67 out of 100** people in the world live on less than your household.
 
 In 2026, you are alive and 76 years old.
 
@@ -213,12 +213,12 @@ If you stay in China, you can expect to live to **about 86**, on current project
 <details><summary>Number details</summary>
 
 - **about 25 out of 100**: Range: 21 out of 100 to 28 out of 100. Based on: all births in the world in 1950. Data for 1950. Source: World Population Prospects 2024: Demographic Indicators (medium variant) (UN DESA Population Division). 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
-- **about 1 in 6**: Range: 1 in 7 to 1 in 5. Based on: income or consumption per person of everyone in the world in 1950. Your household's place among households in China is drawn at random, because no household survey covers it yet. Figures before 1981 are carried back from later surveys with economic growth, so they are less certain. Data for 1950. Source: World Population Prospects 2024: Demographic Indicators (medium variant) (UN DESA Population Division). Source: Poverty and Inequality Platform: country estimates for every year (line-up, 2021 PPP) (World Bank). Source: Poverty and Inequality Platform: Percentiles (survey years, 2021 PPP) (World Bank). Source: World Inequality Database: top 1% pre-tax national income shares (World Inequality Lab). Source: Maddison Project Database 2023: GDP per capita (Groningen Growth and Development Centre). 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
+- **about 1 in 8**: Range: 1 in 10 to 1 in 6. Based on: income or consumption per person of everyone in the world in 1950. Your household's place among households in China is drawn at random, because no household survey covers it yet. Figures before 1981 are carried back from later surveys with economic growth, so they are less certain. Data for 1950. Source: World Population Prospects 2024: Demographic Indicators (medium variant) (UN DESA Population Division). Source: Poverty and Inequality Platform: country estimates for every year (line-up, 2021 PPP) (World Bank). Source: Poverty and Inequality Platform: Percentiles (survey years, 2021 PPP) (World Bank). Source: World Inequality Database: top 1% pre-tax national income shares (World Inequality Lab). Source: Maddison Project Database 2023: GDP per capita (Groningen Growth and Development Centre). 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
 - **about 95 out of 100**: Range: 92 out of 100 to 97 out of 100. Based on: the schooling of men aged 30 to 34 living in China in 1982, as reconstructed by the Wittgenstein Centre. Data for 1982. Source: Reconstructed population by age, sex and educational attainment for 185 countries and areas, 1950-2020 (WIC2023 back-projection), version 2 (Wittgenstein Centre for Demography and Global Human Capital (IIASA, OeAW, University of Vienna)). 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
 - **about 3.1**: Range: 2.8 to 3.4. Based on: births by age of mother in China each year, added up over the lives of the women born in 1950. Births are counted by the age of the mother only, so the same averages stand for men. Data for 1960–2004. Source: World Population Prospects 2024: Fertility by 5-year age group of mother (estimates 1950-2023, medium-variant projections 2024-2100) (UN DESA Population Division). 90% of 200 plausible versions of the data fall in this range. The range combines the margins of error published with the sources and, where none is published, assumed ones.
-- **about 68 out of 100**: Range: 65 out of 100 to 71 out of 100. Based on: income or consumption per person of everyone in the world in 2026. Your household's place among households in China is drawn from the household you were born into and your own schooling, following them as closely as surveys find adults' incomes follow their parents' and their schooling. For this year, the figures for China are extended from its nearest household survey with economic growth. Data for 2026. Source: World Population Prospects 2024: Demographic Indicators (medium variant) (UN DESA Population Division). Source: Poverty and Inequality Platform: country estimates for every year (line-up, 2021 PPP) (World Bank). Source: Poverty and Inequality Platform: Percentiles (survey years, 2021 PPP) (World Bank). Source: World Inequality Database: top 1% pre-tax national income shares (World Inequality Lab). Source: Maddison Project Database 2023: GDP per capita (Groningen Growth and Development Centre). Source: Global Database on Intergenerational Income Mobility (World Bank). Figures for 2024 and later are projections, not estimates. 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
+- **about 67 out of 100**: Range: 64 out of 100 to 71 out of 100. Based on: income or consumption per person of everyone in the world in 2026. Your household's place among households in China is drawn from the household you were born into and your own schooling, following them as closely as surveys find adults' incomes follow their parents' and their schooling. For this year, the figures for China are extended from its nearest household survey with economic growth. Data for 2026. Source: World Population Prospects 2024: Demographic Indicators (medium variant) (UN DESA Population Division). Source: Poverty and Inequality Platform: country estimates for every year (line-up, 2021 PPP) (World Bank). Source: Poverty and Inequality Platform: Percentiles (survey years, 2021 PPP) (World Bank). Source: World Inequality Database: top 1% pre-tax national income shares (World Inequality Lab). Source: Maddison Project Database 2023: GDP per capita (Groningen Growth and Development Centre). Source: Global Database on Intergenerational Income Mobility (World Bank). Figures for 2024 and later are projections, not estimates. 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
 - **about 40 out of 100**: Range: 34 out of 100 to 47 out of 100. Based on: boys born in China in 1950. Data for 1950–2025. Source: World Population Prospects 2024: Complete life tables by sex (estimates 1950-2023, medium-variant projections 2024-2100) (UN DESA Population Division). Figures for 2024 and later are projections, not estimates. 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
-- **about 86**: Range: 85 to 87 years. Based on: life tables and projections for men in China, with death risk adjusted for the household you were born into (its wealth fifth: the 4th fifth in China). Data for 1950–2050. Source: World Population Prospects 2024: Complete life tables by sex (estimates 1950-2023, medium-variant projections 2024-2100) (UN DESA Population Division). Source: The DHS Program STATcompiler: infant and child mortality by household wealth quintile (ten years before each survey) (ICF, The DHS Program). Source: Childhood socioeconomic circumstances and adult mortality: a systematic review and meta-analysis (The Lancet Public Health). Figures for 2024 and later are projections, not estimates. 90% of 200 plausible versions of the data fall in this range. The range combines the margins of error published with the sources and, where none is published, assumed ones.
+- **about 86**: Range: 85 to 87 years. Based on: life tables and projections for men in China, with death risk adjusted for the household you were born into (its wealth fifth: the 3rd fifth in China). Data for 1950–2050. Source: World Population Prospects 2024: Complete life tables by sex (estimates 1950-2023, medium-variant projections 2024-2100) (UN DESA Population Division). Source: The DHS Program STATcompiler: infant and child mortality by household wealth quintile (ten years before each survey) (ICF, The DHS Program). Source: Childhood socioeconomic circumstances and adult mortality: a systematic review and meta-analysis (The Lancet Public Health). Figures for 2024 and later are projections, not estimates. 90% of 200 plausible versions of the data fall in this range. The range combines the margins of error published with the sources and, where none is published, assumed ones.
 
 </details>
 
@@ -230,7 +230,7 @@ If you stay in China, you can expect to live to **about 86**, on current project
   - Sex: Male
   - Area: Rural area
 - **The household you were born into**
-  - Households in China living on less than yours, at your birth: about 66 out of 100
+  - Households in China living on less than yours, at your birth: about 50 out of 100
   - Your mother's schooling: Never went to school
   - Your father's schooling: Never went to school
   - Drawn from: Published tables
@@ -241,7 +241,7 @@ If you stay in China, you can expect to live to **about 86**, on current project
   - Children: 3
 - **Your household as an adult**
   - Country you live in: China
-  - Households in China living on less than yours: about 56 out of 100
+  - Households in China living on less than yours: about 54 out of 100
 - **Lifespan**
   - Age in 2026: 76
 
@@ -282,12 +282,12 @@ If you stay in Indonesia, you can expect to live to **about 77**, on current pro
 <details><summary>Number details</summary>
 
 - **about 1 in 28**: Range: 1 in 30 to 1 in 26. Based on: all births in the world in 1985. Data for 1985. Source: World Population Prospects 2024: Demographic Indicators (medium variant) (UN DESA Population Division). 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
-- **about 30 out of 100**: Range: 27 out of 100 to 37 out of 100. Based on: income or consumption per person of everyone in the world in 1985. Your household's place among households in Indonesia is drawn at random, because no household survey covers it yet. For this year, the figures for Indonesia are interpolated between household surveys. Data for 1985. Source: World Population Prospects 2024: Demographic Indicators (medium variant) (UN DESA Population Division). Source: Poverty and Inequality Platform: country estimates for every year (line-up, 2021 PPP) (World Bank). Source: Poverty and Inequality Platform: Percentiles (survey years, 2021 PPP) (World Bank). Source: World Inequality Database: top 1% pre-tax national income shares (World Inequality Lab). Source: Maddison Project Database 2023: GDP per capita (Groningen Growth and Development Centre). 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
+- **about 30 out of 100**: Range: 24 out of 100 to 34 out of 100. Based on: income or consumption per person of everyone in the world in 1985. Your household's place among households in Indonesia is drawn at random, because no household survey covers it yet. For this year, the figures for Indonesia are interpolated between household surveys. Data for 1985. Source: World Population Prospects 2024: Demographic Indicators (medium variant) (UN DESA Population Division). Source: Poverty and Inequality Platform: country estimates for every year (line-up, 2021 PPP) (World Bank). Source: Poverty and Inequality Platform: Percentiles (survey years, 2021 PPP) (World Bank). Source: World Inequality Database: top 1% pre-tax national income shares (World Inequality Lab). Source: Maddison Project Database 2023: GDP per capita (Groningen Growth and Development Centre). 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
 - **about 95 out of 100**: Range: 94 out of 100 to 96 out of 100. Based on: the schooling of men aged 30 to 34 living in Indonesia in 2017, as reconstructed by the Wittgenstein Centre. Data for 2017. Source: Reconstructed population by age, sex and educational attainment for 185 countries and areas, 1950-2020 (WIC2023 back-projection), version 2 (Wittgenstein Centre for Demography and Global Human Capital (IIASA, OeAW, University of Vienna)). Source: Wittgenstein Center (WIC) Population and Human Capital Projections - 2023, version V15: SSP2 (medium) projection by age, sex and education, 2020-2100 (Wittgenstein Centre for Demography and Global Human Capital (IIASA, OeAW, University of Vienna)). 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
 - **about 2.5**: Range: 2.3 to 2.6. Based on: births by age of mother in Indonesia each year, added up over the lives of the women born in 1985 (partly from projections). Births are counted by the age of the mother only, so the same averages stand for men. Data for 1995–2039. Source: World Population Prospects 2024: Fertility by 5-year age group of mother (estimates 1950-2023, medium-variant projections 2024-2100) (UN DESA Population Division). Figures for 2024 and later are projections, not estimates. 90% of 200 plausible versions of the data fall in this range. The range combines the margins of error published with the sources and, where none is published, assumed ones.
-- **about 55 out of 100**: Range: 50 out of 100 to 59 out of 100. Based on: income or consumption per person of everyone in the world in 2026. Your household's place among households in Indonesia is drawn from the household you were born into and your own schooling, following them as closely as surveys find adults' incomes follow their parents' and their schooling. For this year, the figures for Indonesia are extended from its nearest household survey with economic growth. Data for 2026. Source: World Population Prospects 2024: Demographic Indicators (medium variant) (UN DESA Population Division). Source: Poverty and Inequality Platform: country estimates for every year (line-up, 2021 PPP) (World Bank). Source: Poverty and Inequality Platform: Percentiles (survey years, 2021 PPP) (World Bank). Source: World Inequality Database: top 1% pre-tax national income shares (World Inequality Lab). Source: Maddison Project Database 2023: GDP per capita (Groningen Growth and Development Centre). Source: Global Database on Intergenerational Income Mobility (World Bank). Figures for 2024 and later are projections, not estimates. 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
+- **about 55 out of 100**: Range: 49 out of 100 to 59 out of 100. Based on: income or consumption per person of everyone in the world in 2026. Your household's place among households in Indonesia is drawn from the household you were born into and your own schooling, following them as closely as surveys find adults' incomes follow their parents' and their schooling. For this year, the figures for Indonesia are extended from its nearest household survey with economic growth. Data for 2026. Source: World Population Prospects 2024: Demographic Indicators (medium variant) (UN DESA Population Division). Source: Poverty and Inequality Platform: country estimates for every year (line-up, 2021 PPP) (World Bank). Source: Poverty and Inequality Platform: Percentiles (survey years, 2021 PPP) (World Bank). Source: World Inequality Database: top 1% pre-tax national income shares (World Inequality Lab). Source: Maddison Project Database 2023: GDP per capita (Groningen Growth and Development Centre). Source: Global Database on Intergenerational Income Mobility (World Bank). Figures for 2024 and later are projections, not estimates. 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
 - **about 84 out of 100**: Range: 82 out of 100 to 85 out of 100. Based on: boys born in Indonesia in 1985. Data for 1985–2025. Source: World Population Prospects 2024: Complete life tables by sex (estimates 1950-2023, medium-variant projections 2024-2100) (UN DESA Population Division). Figures for 2024 and later are projections, not estimates. 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
-- **about 77**: Range: 75 to 78 years. Based on: life tables and projections for men in Indonesia, with death risk adjusted for the household you were born into (its wealth fifth: the 4th fifth in Indonesia). Data for 1985–2085. Source: World Population Prospects 2024: Complete life tables by sex (estimates 1950-2023, medium-variant projections 2024-2100) (UN DESA Population Division). Source: The DHS Program STATcompiler: infant and child mortality by household wealth quintile (ten years before each survey) (ICF, The DHS Program). Source: Childhood socioeconomic circumstances and adult mortality: a systematic review and meta-analysis (The Lancet Public Health). Figures for 2024 and later are projections, not estimates. 90% of 200 plausible versions of the data fall in this range. The range combines the margins of error published with the sources and, where none is published, assumed ones.
+- **about 77**: Range: 76 to 79 years. Based on: life tables and projections for men in Indonesia, with death risk adjusted for the household you were born into (its wealth fifth: the 4th fifth in Indonesia). Data for 1985–2085. Source: World Population Prospects 2024: Complete life tables by sex (estimates 1950-2023, medium-variant projections 2024-2100) (UN DESA Population Division). Source: The DHS Program STATcompiler: infant and child mortality by household wealth quintile (ten years before each survey) (ICF, The DHS Program). Source: Childhood socioeconomic circumstances and adult mortality: a systematic review and meta-analysis (The Lancet Public Health). Figures for 2024 and later are projections, not estimates. 90% of 200 plausible versions of the data fall in this range. The range combines the margins of error published with the sources and, where none is published, assumed ones.
 
 </details>
 
@@ -299,7 +299,7 @@ If you stay in Indonesia, you can expect to live to **about 77**, on current pro
   - Sex: Male
   - Area: Town or city
 - **The household you were born into**
-  - Households in Indonesia living on less than yours, at your birth: about 73 out of 100
+  - Households in Indonesia living on less than yours, at your birth: about 68 out of 100
   - Your mother's schooling: Primary school
   - Your father's schooling: Primary school
   - Drawn from: Published tables
@@ -328,7 +328,7 @@ Your family lived in a rural area.
 
 Your mother had never been to school, and your father had been to primary school but had not finished it.
 
-In 1956, **about 50 out of 100** people in the world lived on less than the household you were born into.
+In 1956, **about 40 out of 100** people in the world lived on less than the household you were born into.
 
 You finished secondary school.
 
@@ -338,22 +338,22 @@ You had 2 children.
 
 On average, the women born in Ukraine in 1956 had **about 1.9** children.
 
-As an adult, you lived in Ukraine, where about 42 out of 100 households lived on less than yours.
+As an adult, you lived in Ukraine, where about 41 out of 100 households lived on less than yours.
 
-In 2018, the year you died, **about 62 out of 100** people in the world lived on less than your household.
+In 2013, the year you died, **about 67 out of 100** people in the world lived on less than your household.
 
-You died in 2018, when you were 62 years old.
+You died in 2013, when you were 57 years old.
 
-Of the boys born in Ukraine in 1956, **about 45 out of 100** died before their 63rd birthday.
+Of the boys born in Ukraine in 1956, **about 35 out of 100** died before their 58th birthday.
 
 <details><summary>Number details</summary>
 
 - **about 1 in 120**: Range: 1 in 150 to 1 in 110. Based on: all births in the world in 1956. Data for 1956. Source: World Population Prospects 2024: Demographic Indicators (medium variant) (UN DESA Population Division). 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
-- **about 50 out of 100**: Range: 36 out of 100 to 61 out of 100. Based on: income or consumption per person of everyone in the world in 1956. Your household's place among households in Ukraine is drawn at random, because no household survey covers it yet. Figures before 1981 are carried back from later surveys with economic growth, so they are less certain. Data for 1956. Source: World Population Prospects 2024: Demographic Indicators (medium variant) (UN DESA Population Division). Source: Poverty and Inequality Platform: country estimates for every year (line-up, 2021 PPP) (World Bank). Source: Poverty and Inequality Platform: Percentiles (survey years, 2021 PPP) (World Bank). Source: World Inequality Database: top 1% pre-tax national income shares (World Inequality Lab). Source: Maddison Project Database 2023: GDP per capita (Groningen Growth and Development Centre). 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
+- **about 40 out of 100**: Range: 30 out of 100 to 57 out of 100. Based on: income or consumption per person of everyone in the world in 1956. Your household's place among households in Ukraine is drawn at random, because no household survey covers it yet. Figures before 1981 are carried back from later surveys with economic growth, so they are less certain. Data for 1956. Source: World Population Prospects 2024: Demographic Indicators (medium variant) (UN DESA Population Division). Source: Poverty and Inequality Platform: country estimates for every year (line-up, 2021 PPP) (World Bank). Source: Poverty and Inequality Platform: Percentiles (survey years, 2021 PPP) (World Bank). Source: World Inequality Database: top 1% pre-tax national income shares (World Inequality Lab). Source: Maddison Project Database 2023: GDP per capita (Groningen Growth and Development Centre). 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
 - **about 90 out of 100**: Range: 85 out of 100 to 92 out of 100. Based on: the schooling of men aged 30 to 34 living in Ukraine in 1988, as reconstructed by the Wittgenstein Centre. Data for 1988. Source: Reconstructed population by age, sex and educational attainment for 185 countries and areas, 1950-2020 (WIC2023 back-projection), version 2 (Wittgenstein Centre for Demography and Global Human Capital (IIASA, OeAW, University of Vienna)). 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
 - **about 1.9**: Range: 1.7 to 2.0. Based on: births by age of mother in Ukraine each year, added up over the lives of the women born in 1956. Births are counted by the age of the mother only, so the same averages stand for men. Data for 1966–2010. Source: World Population Prospects 2024: Fertility by 5-year age group of mother (estimates 1950-2023, medium-variant projections 2024-2100) (UN DESA Population Division). 90% of 200 plausible versions of the data fall in this range. The range combines the margins of error published with the sources and, where none is published, assumed ones.
-- **about 62 out of 100**: Range: 59 out of 100 to 65 out of 100. Based on: income or consumption per person of everyone in the world in 2018. Your household's place among households in Ukraine is drawn from the household you were born into and your own schooling, following them as closely as surveys find adults' incomes follow their parents' and their schooling. No estimate of how closely incomes follow parents' incomes is published for Ukraine, so the average of the countries in its region is used. For this year, Ukraine has a household survey. Data for 2018. Source: World Population Prospects 2024: Demographic Indicators (medium variant) (UN DESA Population Division). Source: Poverty and Inequality Platform: country estimates for every year (line-up, 2021 PPP) (World Bank). Source: Poverty and Inequality Platform: Percentiles (survey years, 2021 PPP) (World Bank). Source: World Inequality Database: top 1% pre-tax national income shares (World Inequality Lab). Source: Maddison Project Database 2023: GDP per capita (Groningen Growth and Development Centre). Source: Global Database on Intergenerational Income Mobility (World Bank). 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
-- **about 45 out of 100**: Range: 39 out of 100 to 47 out of 100. Based on: boys born in Ukraine in 1956. Data for 1956–2018. Source: World Population Prospects 2024: Complete life tables by sex (estimates 1950-2023, medium-variant projections 2024-2100) (UN DESA Population Division). 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
+- **about 67 out of 100**: Range: 64 out of 100 to 69 out of 100. Based on: income or consumption per person of everyone in the world in 2013. Your household's place among households in Ukraine is drawn from the household you were born into and your own schooling, following them as closely as surveys find adults' incomes follow their parents' and their schooling. No estimate of how closely incomes follow parents' incomes is published for Ukraine, so the average of the countries in its region is used. For this year, Ukraine has a household survey. Data for 2013. Source: World Population Prospects 2024: Demographic Indicators (medium variant) (UN DESA Population Division). Source: Poverty and Inequality Platform: country estimates for every year (line-up, 2021 PPP) (World Bank). Source: Poverty and Inequality Platform: Percentiles (survey years, 2021 PPP) (World Bank). Source: World Inequality Database: top 1% pre-tax national income shares (World Inequality Lab). Source: Maddison Project Database 2023: GDP per capita (Groningen Growth and Development Centre). Source: Global Database on Intergenerational Income Mobility (World Bank). 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
+- **about 35 out of 100**: Range: 32 out of 100 to 40 out of 100. Based on: boys born in Ukraine in 1956. Data for 1956–2013. Source: World Population Prospects 2024: Complete life tables by sex (estimates 1950-2023, medium-variant projections 2024-2100) (UN DESA Population Division). 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
 
 </details>
 
@@ -365,7 +365,7 @@ Of the boys born in Ukraine in 1956, **about 45 out of 100** died before their 6
   - Sex: Male
   - Area: Rural area
 - **The household you were born into**
-  - Households in Ukraine living on less than yours, at your birth: about 23 out of 100
+  - Households in Ukraine living on less than yours, at your birth: about 15 out of 100
   - Your mother's schooling: Never went to school
   - Your father's schooling: Some primary school
   - Drawn from: Published tables
@@ -376,10 +376,10 @@ Of the boys born in Ukraine in 1956, **about 45 out of 100** died before their 6
   - Children you had: 2
 - **Your household as an adult**
   - Country you lived in: Ukraine
-  - Households in Ukraine living on less than yours: about 42 out of 100
+  - Households in Ukraine living on less than yours: about 41 out of 100
 - **Lifespan**
-  - Year of death: 2018
-  - Age at death: 62
+  - Year of death: 2013
+  - Age at death: 57
 
 </details>
 
@@ -395,20 +395,20 @@ Your family lived in a town or city.
 
 Your mother and your father had both studied at a college or university after secondary school.
 
-In 2002, **about 70 out of 100** people in the world lived on less than the household you were born into.
+In 2002, **about 65 out of 100** people in the world lived on less than the household you were born into.
 
 In 2026, you are alive and 24 years old.
 
 Of the girls born in India in 2002, **about 90 out of 100** are still alive in 2026.
 
-If you stay in India, you can expect to live to **about 85**, on current projections.
+If you stay in India, you can expect to live to **about 86**, on current projections.
 
 <details><summary>Number details</summary>
 
 - **about 22 out of 100**: Range: 21 out of 100 to 23 out of 100. Based on: all births in the world in 2002. Data for 2002. Source: World Population Prospects 2024: Demographic Indicators (medium variant) (UN DESA Population Division). 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
-- **about 70 out of 100**: Range: 67 out of 100 to 71 out of 100. Based on: income or consumption per person of everyone in the world in 2002. Your household's place among households in India is drawn at random, because no household survey covers it yet. For this year, the figures for India are interpolated between household surveys. Data for 2002. Source: World Population Prospects 2024: Demographic Indicators (medium variant) (UN DESA Population Division). Source: Poverty and Inequality Platform: country estimates for every year (line-up, 2021 PPP) (World Bank). Source: Poverty and Inequality Platform: Percentiles (survey years, 2021 PPP) (World Bank). Source: World Inequality Database: top 1% pre-tax national income shares (World Inequality Lab). Source: Maddison Project Database 2023: GDP per capita (Groningen Growth and Development Centre). 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
+- **about 65 out of 100**: Range: 63 out of 100 to 68 out of 100. Based on: income or consumption per person of everyone in the world in 2002. Your household's place among households in India is drawn at random, because no household survey covers it yet. For this year, the figures for India are interpolated between household surveys. Data for 2002. Source: World Population Prospects 2024: Demographic Indicators (medium variant) (UN DESA Population Division). Source: Poverty and Inequality Platform: country estimates for every year (line-up, 2021 PPP) (World Bank). Source: Poverty and Inequality Platform: Percentiles (survey years, 2021 PPP) (World Bank). Source: World Inequality Database: top 1% pre-tax national income shares (World Inequality Lab). Source: Maddison Project Database 2023: GDP per capita (Groningen Growth and Development Centre). 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
 - **about 90 out of 100**: Range: 89 out of 100 to 91 out of 100. Based on: girls born in India in 2002. Data for 2002–2025. Source: World Population Prospects 2024: Complete life tables by sex (estimates 1950-2023, medium-variant projections 2024-2100) (UN DESA Population Division). Figures for 2024 and later are projections, not estimates. 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
-- **about 85**: Range: 84 to 87 years. Based on: life tables and projections for women in India, with death risk adjusted for the household you were born into (its wealth fifth: the richest fifth in India). Data for 2002–2102. Source: World Population Prospects 2024: Complete life tables by sex (estimates 1950-2023, medium-variant projections 2024-2100) (UN DESA Population Division). Source: The DHS Program STATcompiler: infant and child mortality by household wealth quintile (ten years before each survey) (ICF, The DHS Program). Source: Childhood socioeconomic circumstances and adult mortality: a systematic review and meta-analysis (The Lancet Public Health). Figures for 2024 and later are projections, not estimates. 90% of 200 plausible versions of the data fall in this range. The range combines the margins of error published with the sources and, where none is published, assumed ones.
+- **about 86**: Range: 84 to 87 years. Based on: life tables and projections for women in India, with death risk adjusted for the household you were born into (its wealth fifth: the richest fifth in India). Data for 2002–2102. Source: World Population Prospects 2024: Complete life tables by sex (estimates 1950-2023, medium-variant projections 2024-2100) (UN DESA Population Division). Source: The DHS Program STATcompiler: infant and child mortality by household wealth quintile (ten years before each survey) (ICF, The DHS Program). Source: Childhood socioeconomic circumstances and adult mortality: a systematic review and meta-analysis (The Lancet Public Health). Figures for 2024 and later are projections, not estimates. 90% of 200 plausible versions of the data fall in this range. The range combines the margins of error published with the sources and, where none is published, assumed ones.
 
 </details>
 
@@ -420,7 +420,7 @@ If you stay in India, you can expect to live to **about 85**, on current project
   - Sex: Female
   - Area: Town or city
 - **The household you were born into**
-  - Households in India living on less than yours, at your birth: about 96 out of 100
+  - Households in India living on less than yours, at your birth: about 94 out of 100
   - Your mother's schooling: College or university
   - Your father's schooling: College or university
   - Drawn from: Published tables
@@ -441,7 +441,7 @@ Your family lived in a rural area.
 
 Your mother had finished secondary school, and your father had been to primary school but had not finished it.
 
-In 1998, **about 22 out of 100** people in the world lived on less than the household you were born into.
+In 1998, **about 1 in 5** people in the world lived on less than the household you were born into.
 
 You died in 1998, before your first birthday.
 
@@ -450,7 +450,7 @@ Of the girls born in India in 1998, **about 1 in 13** died before their first bi
 <details><summary>Number details</summary>
 
 - **about 21 out of 100**: Range: 21 out of 100 to 22 out of 100. Based on: all births in the world in 1998. Data for 1998. Source: World Population Prospects 2024: Demographic Indicators (medium variant) (UN DESA Population Division). 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
-- **about 22 out of 100**: Range: 19 out of 100 to 25 out of 100. Based on: income or consumption per person of everyone in the world in 1998. Your household's place among households in India is drawn at random, because no household survey covers it yet. For this year, the figures for India are interpolated between household surveys. Data for 1998. Source: World Population Prospects 2024: Demographic Indicators (medium variant) (UN DESA Population Division). Source: Poverty and Inequality Platform: country estimates for every year (line-up, 2021 PPP) (World Bank). Source: Poverty and Inequality Platform: Percentiles (survey years, 2021 PPP) (World Bank). Source: World Inequality Database: top 1% pre-tax national income shares (World Inequality Lab). Source: Maddison Project Database 2023: GDP per capita (Groningen Growth and Development Centre). 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
+- **about 1 in 5**: Range: 1 in 6 to 1 in 5. Based on: income or consumption per person of everyone in the world in 1998. Your household's place among households in India is drawn at random, because no household survey covers it yet. For this year, the figures for India are interpolated between household surveys. Data for 1998. Source: World Population Prospects 2024: Demographic Indicators (medium variant) (UN DESA Population Division). Source: Poverty and Inequality Platform: country estimates for every year (line-up, 2021 PPP) (World Bank). Source: Poverty and Inequality Platform: Percentiles (survey years, 2021 PPP) (World Bank). Source: World Inequality Database: top 1% pre-tax national income shares (World Inequality Lab). Source: Maddison Project Database 2023: GDP per capita (Groningen Growth and Development Centre). 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
 - **about 1 in 13**: Range: 1 in 14 to 1 in 12. Based on: girls born in India in 1998. Data for 1998. Source: World Population Prospects 2024: Complete life tables by sex (estimates 1950-2023, medium-variant projections 2024-2100) (UN DESA Population Division). 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
 
 </details>
@@ -463,7 +463,7 @@ Of the girls born in India in 1998, **about 1 in 13** died before their first bi
   - Sex: Female
   - Area: Rural area
 - **The household you were born into**
-  - Households in India living on less than yours, at your birth: about 16 out of 100
+  - Households in India living on less than yours, at your birth: about 11 out of 100
   - Your mother's schooling: Secondary school
   - Your father's schooling: Some primary school
   - Drawn from: Published tables
@@ -485,7 +485,7 @@ Your family lived in a rural area.
 
 Your mother and your father had both finished secondary school.
 
-In 2005, **about 30 out of 100** people in the world lived on less than the household you were born into.
+In 2005, **about 25 out of 100** people in the world lived on less than the household you were born into.
 
 You died in 2025, when you were 20 years old.
 
@@ -494,7 +494,7 @@ Of the boys born in Kyrgyzstan in 2005, **about 1 in 20** died before their 21st
 <details><summary>Number details</summary>
 
 - **about 1 in 1,140**: Range: 1 in 1,200 to 1 in 1,100. Based on: all births in the world in 2005. Data for 2005. Source: World Population Prospects 2024: Demographic Indicators (medium variant) (UN DESA Population Division). 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
-- **about 30 out of 100**: Range: 26 out of 100 to 35 out of 100. Based on: income or consumption per person of everyone in the world in 2005. Your household's place among households in Kyrgyzstan is drawn at random, because no household survey covers it yet. For this year, Kyrgyzstan has a household survey. Data for 2005. Source: World Population Prospects 2024: Demographic Indicators (medium variant) (UN DESA Population Division). Source: Poverty and Inequality Platform: country estimates for every year (line-up, 2021 PPP) (World Bank). Source: Poverty and Inequality Platform: Percentiles (survey years, 2021 PPP) (World Bank). Source: World Inequality Database: top 1% pre-tax national income shares (World Inequality Lab). Source: Maddison Project Database 2023: GDP per capita (Groningen Growth and Development Centre). 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
+- **about 25 out of 100**: Range: 21 out of 100 to 31 out of 100. Based on: income or consumption per person of everyone in the world in 2005. Your household's place among households in Kyrgyzstan is drawn at random, because no household survey covers it yet. For this year, Kyrgyzstan has a household survey. Data for 2005. Source: World Population Prospects 2024: Demographic Indicators (medium variant) (UN DESA Population Division). Source: Poverty and Inequality Platform: country estimates for every year (line-up, 2021 PPP) (World Bank). Source: Poverty and Inequality Platform: Percentiles (survey years, 2021 PPP) (World Bank). Source: World Inequality Database: top 1% pre-tax national income shares (World Inequality Lab). Source: Maddison Project Database 2023: GDP per capita (Groningen Growth and Development Centre). 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
 - **about 1 in 20**: Range: 1 in 22 to 1 in 18. Based on: boys born in Kyrgyzstan in 2005. Data for 2005–2025. Source: World Population Prospects 2024: Complete life tables by sex (estimates 1950-2023, medium-variant projections 2024-2100) (UN DESA Population Division). Figures for 2024 and later are projections, not estimates. 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
 
 </details>
@@ -507,7 +507,7 @@ Of the boys born in Kyrgyzstan in 2005, **about 1 in 20** died before their 21st
   - Sex: Male
   - Area: Rural area
 - **The household you were born into**
-  - Households in Kyrgyzstan living on less than yours, at your birth: about 41 out of 100
+  - Households in Kyrgyzstan living on less than yours, at your birth: about 33 out of 100
   - Your mother's schooling: Secondary school
   - Your father's schooling: Secondary school
   - Drawn from: Published tables
@@ -529,7 +529,7 @@ Your family lived in a town or city.
 
 Your mother had been to primary school but had not finished it, and your father had studied at a college or university after secondary school.
 
-In 2025, **about 1 in 20** people in the world lived on less than the household you were born into.
+In 2025, **about 1 in 30** people in the world lived on less than the household you were born into.
 
 In 2025, as a baby, you moved to Saudi Arabia.
 
@@ -539,15 +539,15 @@ In 2026, you are alive and one year old. You live in Saudi Arabia.
 
 Of the boys born in Yemen in 2025, **about 97 out of 100** are still alive in 2026.
 
-If you stay in Saudi Arabia, you can expect to live to **about 88**, on current projections.
+If you stay in Saudi Arabia, you can expect to live to **about 87**, on current projections.
 
 <details><summary>Number details</summary>
 
 - **about 1 in 94**: Range: 1 in 100 to 1 in 89. Based on: all births in the world in 2025. Data for 2025. Source: World Population Prospects 2024: Demographic Indicators (medium variant) (UN DESA Population Division). Figures for 2024 and later are projections, not estimates. 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
-- **about 1 in 20**: Range: 1 in 42 to 1 in 11. Based on: income or consumption per person of everyone in the world in 2025. Your household's place among households in Yemen is drawn at random, because no household survey covers it yet. For this year, the figures for Yemen are extended from its nearest household survey with economic growth. Data for 2025. Source: World Population Prospects 2024: Demographic Indicators (medium variant) (UN DESA Population Division). Source: Poverty and Inequality Platform: country estimates for every year (line-up, 2021 PPP) (World Bank). Source: Poverty and Inequality Platform: Percentiles (survey years, 2021 PPP) (World Bank). Source: World Inequality Database: top 1% pre-tax national income shares (World Inequality Lab). Source: Maddison Project Database 2023: GDP per capita (Groningen Growth and Development Centre). Figures for 2024 and later are projections, not estimates. 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
+- **about 1 in 30**: Range: 1 in 68 to 1 in 16. Based on: income or consumption per person of everyone in the world in 2025. Your household's place among households in Yemen is drawn at random, because no household survey covers it yet. For this year, the figures for Yemen are extended from its nearest household survey with economic growth. Data for 2025. Source: World Population Prospects 2024: Demographic Indicators (medium variant) (UN DESA Population Division). Source: Poverty and Inequality Platform: country estimates for every year (line-up, 2021 PPP) (World Bank). Source: Poverty and Inequality Platform: Percentiles (survey years, 2021 PPP) (World Bank). Source: World Inequality Database: top 1% pre-tax national income shares (World Inequality Lab). Source: Maddison Project Database 2023: GDP per capita (Groningen Growth and Development Centre). Figures for 2024 and later are projections, not estimates. 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
 - **about 1 in 50**: Range: 1 in 70 to 1 in 38. Based on: people born in Yemen living in other countries, by sex and age, and the population of Yemen by age. Data for 2024. Source: International Migrant Stock 2024: migrants by destination, origin and sex (1990-2024) (UN DESA Population Division). Source: International Migrant Stock 2020: migrants by age, sex and destination (1990-2020) (UN DESA Population Division). Source: World Population Prospects 2024: Population by 5-year age group and sex (estimates 1950-2023, medium-variant projections 2024-2100) (UN DESA Population Division). Source: Global Bilateral Migration Database: migrant stocks by origin, destination and sex, 1960-2000 (World Bank). 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
 - **about 97 out of 100**: Range: 96 out of 100 to 97 out of 100. Based on: boys born in Yemen in 2025. Data for 2025. Source: World Population Prospects 2024: Complete life tables by sex (estimates 1950-2023, medium-variant projections 2024-2100) (UN DESA Population Division). Figures for 2024 and later are projections, not estimates. 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
-- **about 88**: Range: 87 to 89 years. Based on: life tables and projections for men in Saudi Arabia, with death risk adjusted for the household you were born into (its wealth fifth: the 3rd fifth in Yemen). Data for 2025–2125. Source: World Population Prospects 2024: Complete life tables by sex (estimates 1950-2023, medium-variant projections 2024-2100) (UN DESA Population Division). Source: The DHS Program STATcompiler: infant and child mortality by household wealth quintile (ten years before each survey) (ICF, The DHS Program). Source: Childhood socioeconomic circumstances and adult mortality: a systematic review and meta-analysis (The Lancet Public Health). Figures for 2024 and later are projections, not estimates. 90% of 200 plausible versions of the data fall in this range. The range combines the margins of error published with the sources and, where none is published, assumed ones.
+- **about 87**: Range: 86 to 88 years. Based on: life tables and projections for men in Saudi Arabia, with death risk adjusted for the household you were born into (its wealth fifth: the 2nd fifth in Yemen). Data for 2025–2125. Source: World Population Prospects 2024: Complete life tables by sex (estimates 1950-2023, medium-variant projections 2024-2100) (UN DESA Population Division). Source: The DHS Program STATcompiler: infant and child mortality by household wealth quintile (ten years before each survey) (ICF, The DHS Program). Source: Childhood socioeconomic circumstances and adult mortality: a systematic review and meta-analysis (The Lancet Public Health). Figures for 2024 and later are projections, not estimates. 90% of 200 plausible versions of the data fall in this range. The range combines the margins of error published with the sources and, where none is published, assumed ones.
 
 </details>
 
@@ -559,7 +559,7 @@ If you stay in Saudi Arabia, you can expect to live to **about 88**, on current 
   - Sex: Male
   - Area: Town or city
 - **The household you were born into**
-  - Households in Yemen living on less than yours, at your birth: about 54 out of 100
+  - Households in Yemen living on less than yours, at your birth: about 39 out of 100
   - Your mother's schooling: Some primary school
   - Your father's schooling: College or university
   - Drawn from: Published tables
@@ -583,7 +583,7 @@ Your family lived in a rural area.
 
 Your mother and your father had both never been to school.
 
-In 1959, **about 48 out of 100** people in the world lived on less than the household you were born into.
+In 1959, **about 45 out of 100** people in the world lived on less than the household you were born into.
 
 You never went to school.
 
@@ -593,7 +593,7 @@ You had 4 children.
 
 On average, the women born in India in 1959 had **about 4.1** children.
 
-As an adult, you lived in India, where about 45 out of 100 households lived on less than yours.
+As an adult, you lived in India, where about 40 out of 100 households lived on less than yours.
 
 In 1998, the year you died, **about 35 out of 100** people in the world lived on less than your household.
 
@@ -604,10 +604,10 @@ Of the girls born in India in 1959, **about 35 out of 100** died before their 40
 <details><summary>Number details</summary>
 
 - **about 18 out of 100**: Range: 16 out of 100 to 21 out of 100. Based on: all births in the world in 1959. Data for 1959. Source: World Population Prospects 2024: Demographic Indicators (medium variant) (UN DESA Population Division). 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
-- **about 48 out of 100**: Range: 44 out of 100 to 51 out of 100. Based on: income or consumption per person of everyone in the world in 1959. Your household's place among households in India is drawn at random, because no household survey covers it yet. Figures before 1981 are carried back from later surveys with economic growth, so they are less certain. Data for 1959. Source: World Population Prospects 2024: Demographic Indicators (medium variant) (UN DESA Population Division). Source: Poverty and Inequality Platform: country estimates for every year (line-up, 2021 PPP) (World Bank). Source: Poverty and Inequality Platform: Percentiles (survey years, 2021 PPP) (World Bank). Source: World Inequality Database: top 1% pre-tax national income shares (World Inequality Lab). Source: Maddison Project Database 2023: GDP per capita (Groningen Growth and Development Centre). 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
+- **about 45 out of 100**: Range: 40 out of 100 to 47 out of 100. Based on: income or consumption per person of everyone in the world in 1959. Your household's place among households in India is drawn at random, because no household survey covers it yet. Figures before 1981 are carried back from later surveys with economic growth, so they are less certain. Data for 1959. Source: World Population Prospects 2024: Demographic Indicators (medium variant) (UN DESA Population Division). Source: Poverty and Inequality Platform: country estimates for every year (line-up, 2021 PPP) (World Bank). Source: Poverty and Inequality Platform: Percentiles (survey years, 2021 PPP) (World Bank). Source: World Inequality Database: top 1% pre-tax national income shares (World Inequality Lab). Source: Maddison Project Database 2023: GDP per capita (Groningen Growth and Development Centre). 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
 - **about 60 out of 100**: Range: 51 out of 100 to 68 out of 100. Based on: the schooling of women aged 30 to 34 living in India in 1991, as reconstructed by the Wittgenstein Centre. Data for 1991. Source: Reconstructed population by age, sex and educational attainment for 185 countries and areas, 1950-2020 (WIC2023 back-projection), version 2 (Wittgenstein Centre for Demography and Global Human Capital (IIASA, OeAW, University of Vienna)). 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
 - **about 4.1**: Range: 3.8 to 4.5. Based on: births by age of mother in India each year, added up over the lives of the women born in 1959. Data for 1969–2013. Source: World Population Prospects 2024: Fertility by 5-year age group of mother (estimates 1950-2023, medium-variant projections 2024-2100) (UN DESA Population Division). 90% of 200 plausible versions of the data fall in this range. The range combines the margins of error published with the sources and, where none is published, assumed ones.
-- **about 35 out of 100**: Range: 33 out of 100 to 40 out of 100. Based on: income or consumption per person of everyone in the world in 1998. Your household's place among households in India is drawn from the household you were born into and your own schooling, following them as closely as surveys find adults' incomes follow their parents' and their schooling. For this year, the figures for India are interpolated between household surveys. Data for 1998. Source: World Population Prospects 2024: Demographic Indicators (medium variant) (UN DESA Population Division). Source: Poverty and Inequality Platform: country estimates for every year (line-up, 2021 PPP) (World Bank). Source: Poverty and Inequality Platform: Percentiles (survey years, 2021 PPP) (World Bank). Source: World Inequality Database: top 1% pre-tax national income shares (World Inequality Lab). Source: Maddison Project Database 2023: GDP per capita (Groningen Growth and Development Centre). Source: Global Database on Intergenerational Income Mobility (World Bank). 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
+- **about 35 out of 100**: Range: 31 out of 100 to 38 out of 100. Based on: income or consumption per person of everyone in the world in 1998. Your household's place among households in India is drawn from the household you were born into and your own schooling, following them as closely as surveys find adults' incomes follow their parents' and their schooling. For this year, the figures for India are interpolated between household surveys. Data for 1998. Source: World Population Prospects 2024: Demographic Indicators (medium variant) (UN DESA Population Division). Source: Poverty and Inequality Platform: country estimates for every year (line-up, 2021 PPP) (World Bank). Source: Poverty and Inequality Platform: Percentiles (survey years, 2021 PPP) (World Bank). Source: World Inequality Database: top 1% pre-tax national income shares (World Inequality Lab). Source: Maddison Project Database 2023: GDP per capita (Groningen Growth and Development Centre). Source: Global Database on Intergenerational Income Mobility (World Bank). 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
 - **about 35 out of 100**: Range: 29 out of 100 to 40 out of 100. Based on: girls born in India in 1959. Data for 1959–1998. Source: World Population Prospects 2024: Complete life tables by sex (estimates 1950-2023, medium-variant projections 2024-2100) (UN DESA Population Division). 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
 
 </details>
@@ -620,7 +620,7 @@ Of the girls born in India in 1959, **about 35 out of 100** died before their 40
   - Sex: Female
   - Area: Rural area
 - **The household you were born into**
-  - Households in India living on less than yours, at your birth: about 57 out of 100
+  - Households in India living on less than yours, at your birth: about 46 out of 100
   - Your mother's schooling: Never went to school
   - Your father's schooling: Never went to school
   - Drawn from: Published tables
@@ -631,7 +631,7 @@ Of the girls born in India in 1959, **about 35 out of 100** died before their 40
   - Children you had: 4
 - **Your household as an adult**
   - Country you lived in: India
-  - Households in India living on less than yours: about 45 out of 100
+  - Households in India living on less than yours: about 40 out of 100
 - **Lifespan**
   - Year of death: 1998
   - Age at death: 39
@@ -650,7 +650,7 @@ Your family lived in a rural area.
 
 Your mother had finished lower secondary school, and your father had finished secondary school.
 
-In 1974, **about 60 out of 100** people in the world lived on less than the household you were born into.
+In 1974, **about 55 out of 100** people in the world lived on less than the household you were born into.
 
 You finished secondary school, then a course at a college or university.
 
@@ -675,7 +675,7 @@ Of the girls born in Zimbabwe in 1974, **about 40 out of 100** died before their
 <details><summary>Number details</summary>
 
 - **about 1 in 450**: Range: 1 in 490 to 1 in 400. Based on: all births in the world in 1974. Data for 1974. Source: World Population Prospects 2024: Demographic Indicators (medium variant) (UN DESA Population Division). 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
-- **about 60 out of 100**: Range: 56 out of 100 to 62 out of 100. Based on: income or consumption per person of everyone in the world in 1974. Your household's place among households in Zimbabwe is drawn at random, because no household survey covers it yet. Figures before 1981 are carried back from later surveys with economic growth, so they are less certain. Data for 1974. Source: World Population Prospects 2024: Demographic Indicators (medium variant) (UN DESA Population Division). Source: Poverty and Inequality Platform: country estimates for every year (line-up, 2021 PPP) (World Bank). Source: Poverty and Inequality Platform: Percentiles (survey years, 2021 PPP) (World Bank). Source: World Inequality Database: top 1% pre-tax national income shares (World Inequality Lab). Source: Maddison Project Database 2023: GDP per capita (Groningen Growth and Development Centre). 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
+- **about 55 out of 100**: Range: 52 out of 100 to 59 out of 100. Based on: income or consumption per person of everyone in the world in 1974. Your household's place among households in Zimbabwe is drawn at random, because no household survey covers it yet. Figures before 1981 are carried back from later surveys with economic growth, so they are less certain. Data for 1974. Source: World Population Prospects 2024: Demographic Indicators (medium variant) (UN DESA Population Division). Source: Poverty and Inequality Platform: country estimates for every year (line-up, 2021 PPP) (World Bank). Source: Poverty and Inequality Platform: Percentiles (survey years, 2021 PPP) (World Bank). Source: World Inequality Database: top 1% pre-tax national income shares (World Inequality Lab). Source: Maddison Project Database 2023: GDP per capita (Groningen Growth and Development Centre). 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
 - **about 1 in 10**: Range: 1 in 12 to 1 in 8. Based on: the schooling of women aged 30 to 34 living in Zimbabwe in 2006, as reconstructed by the Wittgenstein Centre. Data for 2006. Source: Reconstructed population by age, sex and educational attainment for 185 countries and areas, 1950-2020 (WIC2023 back-projection), version 2 (Wittgenstein Centre for Demography and Global Human Capital (IIASA, OeAW, University of Vienna)). 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
 - **about 1 in 8**: Range: 1 in 10 to 1 in 7. Based on: people born in Zimbabwe living in other countries, by sex and age, and the population of Zimbabwe by age. Data for 2020. Source: International Migrant Stock 2024: migrants by destination, origin and sex (1990-2024) (UN DESA Population Division). Source: International Migrant Stock 2020: migrants by age, sex and destination (1990-2020) (UN DESA Population Division). Source: World Population Prospects 2024: Population by 5-year age group and sex (estimates 1950-2023, medium-variant projections 2024-2100) (UN DESA Population Division). Source: Global Bilateral Migration Database: migrant stocks by origin, destination and sex, 1960-2000 (World Bank). 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
 - **about 3.9**: Range: 3.6 to 4.1. Based on: births by age of mother in Zimbabwe each year, added up over the lives of the women born in 1974. Data for 1984–2028. Source: World Population Prospects 2024: Fertility by 5-year age group of mother (estimates 1950-2023, medium-variant projections 2024-2100) (UN DESA Population Division). Figures for 2024 and later are projections, not estimates. 90% of 200 plausible versions of the data fall in this range. The range combines the margins of error published with the sources and, where none is published, assumed ones.
@@ -692,7 +692,7 @@ Of the girls born in Zimbabwe in 1974, **about 40 out of 100** died before their
   - Sex: Female
   - Area: Rural area
 - **The household you were born into**
-  - Households in Zimbabwe living on less than yours, at your birth: about 43 out of 100
+  - Households in Zimbabwe living on less than yours, at your birth: about 34 out of 100
   - Your mother's schooling: Lower secondary school
   - Your father's schooling: Secondary school
   - Drawn from: Published tables
@@ -735,7 +735,7 @@ Of the boys born in Yemen in 1955, **about 45 out of 100** died before their 3rd
 <details><summary>Number details</summary>
 
 - **about 1 in 400**: Range: 1 in 430 to 1 in 320. Based on: all births in the world in 1955. Data for 1955. Source: World Population Prospects 2024: Demographic Indicators (medium variant) (UN DESA Population Division). 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
-- **about 30 out of 100**: Range: 20 out of 100 to 46 out of 100. Based on: income or consumption per person of everyone in the world in 1955. Your household's place among households in Yemen is drawn at random, because no household survey covers it yet. Figures before 1981 are carried back from later surveys with economic growth, so they are less certain. Data for 1955. Source: World Population Prospects 2024: Demographic Indicators (medium variant) (UN DESA Population Division). Source: Poverty and Inequality Platform: country estimates for every year (line-up, 2021 PPP) (World Bank). Source: Poverty and Inequality Platform: Percentiles (survey years, 2021 PPP) (World Bank). Source: World Inequality Database: top 1% pre-tax national income shares (World Inequality Lab). Source: Maddison Project Database 2023: GDP per capita (Groningen Growth and Development Centre). 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
+- **about 30 out of 100**: Range: 18 out of 100 to 43 out of 100. Based on: income or consumption per person of everyone in the world in 1955. Your household's place among households in Yemen is drawn at random, because no household survey covers it yet. Figures before 1981 are carried back from later surveys with economic growth, so they are less certain. Data for 1955. Source: World Population Prospects 2024: Demographic Indicators (medium variant) (UN DESA Population Division). Source: Poverty and Inequality Platform: country estimates for every year (line-up, 2021 PPP) (World Bank). Source: Poverty and Inequality Platform: Percentiles (survey years, 2021 PPP) (World Bank). Source: World Inequality Database: top 1% pre-tax national income shares (World Inequality Lab). Source: Maddison Project Database 2023: GDP per capita (Groningen Growth and Development Centre). 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
 - **about 45 out of 100**: Range: 37 out of 100 to 54 out of 100. Based on: boys born in Yemen in 1955. Data for 1955–1957. Source: World Population Prospects 2024: Complete life tables by sex (estimates 1950-2023, medium-variant projections 2024-2100) (UN DESA Population Division). 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
 
 </details>
@@ -748,7 +748,7 @@ Of the boys born in Yemen in 1955, **about 45 out of 100** died before their 3rd
   - Sex: Male
   - Area: Rural area
 - **The household you were born into**
-  - Households in Yemen living on less than yours, at your birth: about 19 out of 100
+  - Households in Yemen living on less than yours, at your birth: about 16 out of 100
   - Your mother's schooling: Never went to school
   - Your father's schooling: Never went to school
   - Drawn from: Published tables
@@ -770,7 +770,7 @@ Your family lived in a town or city.
 
 Your mother and your father had both studied at a college or university after secondary school.
 
-In 1985, **about 65 out of 100** people in the world lived on less than the household you were born into.
+In 1985, **about 60 out of 100** people in the world lived on less than the household you were born into.
 
 You finished secondary school.
 
@@ -784,7 +784,7 @@ So far, you have had 3 children.
 
 On average, the women born in Cambodia in 1985 are expected to have **about 2.8** children.
 
-As an adult, you live in Cambodia, where about 57 out of 100 households live on less than yours.
+As an adult, you live in Cambodia, where about 56 out of 100 households live on less than yours.
 
 Today, **about 40 out of 100** people in the world live on less than your household.
 
@@ -797,11 +797,11 @@ If you stay in Cambodia, you can expect to live to **about 79**, on current proj
 <details><summary>Number details</summary>
 
 - **about 1 in 440**: Range: 1 in 480 to 1 in 410. Based on: all births in the world in 1985. Data for 1985. Source: World Population Prospects 2024: Demographic Indicators (medium variant) (UN DESA Population Division). 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
-- **about 65 out of 100**: Range: 58 out of 100 to 74 out of 100. Based on: income or consumption per person of everyone in the world in 1985. Your household's place among households in Cambodia is drawn at random, because no household survey covers it yet. No household survey covers Cambodia; the figures for it are modeled. Data for 1985. Source: World Population Prospects 2024: Demographic Indicators (medium variant) (UN DESA Population Division). Source: Poverty and Inequality Platform: country estimates for every year (line-up, 2021 PPP) (World Bank). Source: Poverty and Inequality Platform: Percentiles (survey years, 2021 PPP) (World Bank). Source: World Inequality Database: top 1% pre-tax national income shares (World Inequality Lab). Source: Maddison Project Database 2023: GDP per capita (Groningen Growth and Development Centre). 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
+- **about 60 out of 100**: Range: 57 out of 100 to 73 out of 100. Based on: income or consumption per person of everyone in the world in 1985. Your household's place among households in Cambodia is drawn at random, because no household survey covers it yet. No household survey covers Cambodia; the figures for it are modeled. Data for 1985. Source: World Population Prospects 2024: Demographic Indicators (medium variant) (UN DESA Population Division). Source: Poverty and Inequality Platform: country estimates for every year (line-up, 2021 PPP) (World Bank). Source: Poverty and Inequality Platform: Percentiles (survey years, 2021 PPP) (World Bank). Source: World Inequality Database: top 1% pre-tax national income shares (World Inequality Lab). Source: Maddison Project Database 2023: GDP per capita (Groningen Growth and Development Centre). 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
 - **about 1 in 5**: Range: 1 in 6 to 1 in 5. Based on: the schooling of men aged 30 to 34 living in Cambodia in 2017, as reconstructed by the Wittgenstein Centre. Data for 2017. Source: Reconstructed population by age, sex and educational attainment for 185 countries and areas, 1950-2020 (WIC2023 back-projection), version 2 (Wittgenstein Centre for Demography and Global Human Capital (IIASA, OeAW, University of Vienna)). Source: Wittgenstein Center (WIC) Population and Human Capital Projections - 2023, version V15: SSP2 (medium) projection by age, sex and education, 2020-2100 (Wittgenstein Centre for Demography and Global Human Capital (IIASA, OeAW, University of Vienna)). 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
 - **about 1 in 20**: Range: 1 in 23 to 1 in 13. Based on: people born in Cambodia living in other countries, by sex and age, and the population of Cambodia by age. Data for 2024. Source: International Migrant Stock 2024: migrants by destination, origin and sex (1990-2024) (UN DESA Population Division). Source: International Migrant Stock 2020: migrants by age, sex and destination (1990-2020) (UN DESA Population Division). Source: World Population Prospects 2024: Population by 5-year age group and sex (estimates 1950-2023, medium-variant projections 2024-2100) (UN DESA Population Division). Source: Global Bilateral Migration Database: migrant stocks by origin, destination and sex, 1960-2000 (World Bank). 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
 - **about 2.8**: Range: 2.6 to 3.0. Based on: births by age of mother in Cambodia each year, added up over the lives of the women born in 1985 (partly from projections). Births are counted by the age of the mother only, so the same averages stand for men. Data for 1995–2039. Source: World Population Prospects 2024: Fertility by 5-year age group of mother (estimates 1950-2023, medium-variant projections 2024-2100) (UN DESA Population Division). Figures for 2024 and later are projections, not estimates. 90% of 200 plausible versions of the data fall in this range. The range combines the margins of error published with the sources and, where none is published, assumed ones.
-- **about 40 out of 100**: Range: 29 out of 100 to 61 out of 100. Based on: income or consumption per person of everyone in the world in 2026. Your household's place among households in Cambodia is drawn from the household you were born into and your own schooling, following them as closely as surveys find adults' incomes follow their parents' and their schooling. No estimate of how closely incomes follow parents' incomes is published for Cambodia, so the average of the countries in its region is used. No household survey covers Cambodia; the figures for it are modeled. Data for 2026. Source: World Population Prospects 2024: Demographic Indicators (medium variant) (UN DESA Population Division). Source: Poverty and Inequality Platform: country estimates for every year (line-up, 2021 PPP) (World Bank). Source: Poverty and Inequality Platform: Percentiles (survey years, 2021 PPP) (World Bank). Source: World Inequality Database: top 1% pre-tax national income shares (World Inequality Lab). Source: Maddison Project Database 2023: GDP per capita (Groningen Growth and Development Centre). Source: Global Database on Intergenerational Income Mobility (World Bank). Figures for 2024 and later are projections, not estimates. 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
+- **about 40 out of 100**: Range: 28 out of 100 to 61 out of 100. Based on: income or consumption per person of everyone in the world in 2026. Your household's place among households in Cambodia is drawn from the household you were born into and your own schooling, following them as closely as surveys find adults' incomes follow their parents' and their schooling. No estimate of how closely incomes follow parents' incomes is published for Cambodia, so the average of the countries in its region is used. No household survey covers Cambodia; the figures for it are modeled. Data for 2026. Source: World Population Prospects 2024: Demographic Indicators (medium variant) (UN DESA Population Division). Source: Poverty and Inequality Platform: country estimates for every year (line-up, 2021 PPP) (World Bank). Source: Poverty and Inequality Platform: Percentiles (survey years, 2021 PPP) (World Bank). Source: World Inequality Database: top 1% pre-tax national income shares (World Inequality Lab). Source: Maddison Project Database 2023: GDP per capita (Groningen Growth and Development Centre). Source: Global Database on Intergenerational Income Mobility (World Bank). Figures for 2024 and later are projections, not estimates. 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
 - **about 75 out of 100**: Range: 72 out of 100 to 77 out of 100. Based on: boys born in Cambodia in 1985. Data for 1985–2025. Source: World Population Prospects 2024: Complete life tables by sex (estimates 1950-2023, medium-variant projections 2024-2100) (UN DESA Population Division). Figures for 2024 and later are projections, not estimates. 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
 - **about 79**: Range: 77 to 81 years. Based on: life tables and projections for men in Cambodia, with death risk adjusted for the household you were born into (its wealth fifth: the richest fifth in Cambodia). Data for 1985–2085. Source: World Population Prospects 2024: Complete life tables by sex (estimates 1950-2023, medium-variant projections 2024-2100) (UN DESA Population Division). Source: The DHS Program STATcompiler: infant and child mortality by household wealth quintile (ten years before each survey) (ICF, The DHS Program). Source: Childhood socioeconomic circumstances and adult mortality: a systematic review and meta-analysis (The Lancet Public Health). Figures for 2024 and later are projections, not estimates. 90% of 200 plausible versions of the data fall in this range. The range combines the margins of error published with the sources and, where none is published, assumed ones.
 
@@ -815,7 +815,7 @@ If you stay in Cambodia, you can expect to live to **about 79**, on current proj
   - Sex: Male
   - Area: Town or city
 - **The household you were born into**
-  - Households in Cambodia living on less than yours, at your birth: about 95 out of 100
+  - Households in Cambodia living on less than yours, at your birth: about 94 out of 100
   - Your mother's schooling: College or university
   - Your father's schooling: College or university
   - Drawn from: Published tables
@@ -830,7 +830,7 @@ If you stay in Cambodia, you can expect to live to **about 79**, on current proj
   - Country you live in: Cambodia
 - **Your household as an adult**
   - Country you live in: Cambodia
-  - Households in Cambodia living on less than yours: about 57 out of 100
+  - Households in Cambodia living on less than yours: about 56 out of 100
 - **Lifespan**
   - Age in 2026: 41
 
@@ -848,7 +848,7 @@ Your family lived in a town or city.
 
 Your mother had finished secondary school, and your father had studied at a college or university after secondary school.
 
-In 2026, **about 95 out of 100** people in the world lived on less than the household you were born into.
+In 2026, **about 93 out of 100** people in the world lived on less than the household you were born into.
 
 In 2026, you are alive and not yet one year old.
 
@@ -857,7 +857,7 @@ If you stay in the United States, you can expect to live to **about 86**, on cur
 <details><summary>Number details</summary>
 
 - **about 1 in 36**: Range: 1 in 39 to 1 in 34. Based on: all births in the world in 2026. Data for 2026. Source: World Population Prospects 2024: Demographic Indicators (medium variant) (UN DESA Population Division). Figures for 2024 and later are projections, not estimates. 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
-- **about 95 out of 100**: Range: 93 out of 100 to 96 out of 100. Based on: income or consumption per person of everyone in the world in 2026. Your household's place among households in the United States is drawn at random, because no household survey covers it yet. For this year, the figures for the United States are extended from its nearest household survey with economic growth. Data for 2026. Source: World Population Prospects 2024: Demographic Indicators (medium variant) (UN DESA Population Division). Source: Poverty and Inequality Platform: country estimates for every year (line-up, 2021 PPP) (World Bank). Source: Poverty and Inequality Platform: Percentiles (survey years, 2021 PPP) (World Bank). Source: World Inequality Database: top 1% pre-tax national income shares (World Inequality Lab). Source: Maddison Project Database 2023: GDP per capita (Groningen Growth and Development Centre). Figures for 2024 and later are projections, not estimates. 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
+- **about 93 out of 100**: Range: 91 out of 100 to 94 out of 100. Based on: income or consumption per person of everyone in the world in 2026. Your household's place among households in the United States is drawn at random, because no household survey covers it yet. For this year, the figures for the United States are extended from its nearest household survey with economic growth. Data for 2026. Source: World Population Prospects 2024: Demographic Indicators (medium variant) (UN DESA Population Division). Source: Poverty and Inequality Platform: country estimates for every year (line-up, 2021 PPP) (World Bank). Source: Poverty and Inequality Platform: Percentiles (survey years, 2021 PPP) (World Bank). Source: World Inequality Database: top 1% pre-tax national income shares (World Inequality Lab). Source: Maddison Project Database 2023: GDP per capita (Groningen Growth and Development Centre). Figures for 2024 and later are projections, not estimates. 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
 - **about 86**: Range: 85 to 87 years. Based on: life tables and projections for men in the United States, with death risk adjusted for the household you were born into (its wealth fifth: the 3rd fifth in the United States). Data for 2026–2126. Source: World Population Prospects 2024: Complete life tables by sex (estimates 1950-2023, medium-variant projections 2024-2100) (UN DESA Population Division). Source: The DHS Program STATcompiler: infant and child mortality by household wealth quintile (ten years before each survey) (ICF, The DHS Program). Source: Childhood socioeconomic circumstances and adult mortality: a systematic review and meta-analysis (The Lancet Public Health). Figures for 2024 and later are projections, not estimates. 90% of 200 plausible versions of the data fall in this range. The range combines the margins of error published with the sources and, where none is published, assumed ones.
 
 </details>
@@ -870,7 +870,7 @@ If you stay in the United States, you can expect to live to **about 86**, on cur
   - Sex: Male
   - Area: Town or city
 - **The household you were born into**
-  - Households in the United States living on less than yours, at your birth: about 56 out of 100
+  - Households in the United States living on less than yours, at your birth: about 47 out of 100
   - Your mother's schooling: Secondary school
   - Your father's schooling: College or university
   - Drawn from: Published tables
@@ -905,7 +905,7 @@ You have had 3 children.
 
 On average, the women born in India in 1953 had **about 4.5** children.
 
-As an adult, you live in Kuwait, where about 70 out of 100 households live on less than yours.
+As an adult, you live in Kuwait, where about 65 out of 100 households live on less than yours.
 
 Today, **about 90 out of 100** people in the world live on less than your household.
 
@@ -918,11 +918,11 @@ If you stay in Kuwait, you can expect to live to **about 87**, on current projec
 <details><summary>Number details</summary>
 
 - **about 1 in 6**: Range: 1 in 7 to 1 in 5. Based on: all births in the world in 1953. Data for 1953. Source: World Population Prospects 2024: Demographic Indicators (medium variant) (UN DESA Population Division). 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
-- **about 50 out of 100**: Range: 46 out of 100 to 56 out of 100. Based on: income or consumption per person of everyone in the world in 1953. Your household's place among households in India is drawn at random, because no household survey covers it yet. Figures before 1981 are carried back from later surveys with economic growth, so they are less certain. Data for 1953. Source: World Population Prospects 2024: Demographic Indicators (medium variant) (UN DESA Population Division). Source: Poverty and Inequality Platform: country estimates for every year (line-up, 2021 PPP) (World Bank). Source: Poverty and Inequality Platform: Percentiles (survey years, 2021 PPP) (World Bank). Source: World Inequality Database: top 1% pre-tax national income shares (World Inequality Lab). Source: Maddison Project Database 2023: GDP per capita (Groningen Growth and Development Centre). 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
+- **about 50 out of 100**: Range: 44 out of 100 to 54 out of 100. Based on: income or consumption per person of everyone in the world in 1953. Your household's place among households in India is drawn at random, because no household survey covers it yet. Figures before 1981 are carried back from later surveys with economic growth, so they are less certain. Data for 1953. Source: World Population Prospects 2024: Demographic Indicators (medium variant) (UN DESA Population Division). Source: Poverty and Inequality Platform: country estimates for every year (line-up, 2021 PPP) (World Bank). Source: Poverty and Inequality Platform: Percentiles (survey years, 2021 PPP) (World Bank). Source: World Inequality Database: top 1% pre-tax national income shares (World Inequality Lab). Source: Maddison Project Database 2023: GDP per capita (Groningen Growth and Development Centre). 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
 - **about 30 out of 100**: Range: 25 out of 100 to 43 out of 100. Based on: the schooling of women aged 30 to 34 living in India in 1985, as reconstructed by the Wittgenstein Centre. Data for 1985. Source: Reconstructed population by age, sex and educational attainment for 185 countries and areas, 1950-2020 (WIC2023 back-projection), version 2 (Wittgenstein Centre for Demography and Global Human Capital (IIASA, OeAW, University of Vienna)). 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
 - **about 1 in 70**: Range: 1 in 100 to 1 in 54. Based on: people born in India living in other countries, by sex and age, and the population of India by age. Data for 2024. Source: International Migrant Stock 2024: migrants by destination, origin and sex (1990-2024) (UN DESA Population Division). Source: International Migrant Stock 2020: migrants by age, sex and destination (1990-2020) (UN DESA Population Division). Source: World Population Prospects 2024: Population by 5-year age group and sex (estimates 1950-2023, medium-variant projections 2024-2100) (UN DESA Population Division). Source: Global Bilateral Migration Database: migrant stocks by origin, destination and sex, 1960-2000 (World Bank). 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
 - **about 4.5**: Range: 4.1 to 4.9. Based on: births by age of mother in India each year, added up over the lives of the women born in 1953. Data for 1963–2007. Source: World Population Prospects 2024: Fertility by 5-year age group of mother (estimates 1950-2023, medium-variant projections 2024-2100) (UN DESA Population Division). 90% of 200 plausible versions of the data fall in this range. The range combines the margins of error published with the sources and, where none is published, assumed ones.
-- **about 90 out of 100**: Range: 82 out of 100 to 96 out of 100. Based on: income or consumption per person of everyone in the world in 2026. Your household's place among households in Kuwait is drawn from the household you were born into and your own schooling, following them as closely as surveys find adults' incomes follow their parents' and their schooling. No household survey covers Kuwait; the figures for it are modeled. Data for 2026. Source: World Population Prospects 2024: Demographic Indicators (medium variant) (UN DESA Population Division). Source: Poverty and Inequality Platform: country estimates for every year (line-up, 2021 PPP) (World Bank). Source: Poverty and Inequality Platform: Percentiles (survey years, 2021 PPP) (World Bank). Source: World Inequality Database: top 1% pre-tax national income shares (World Inequality Lab). Source: Maddison Project Database 2023: GDP per capita (Groningen Growth and Development Centre). Source: Global Database on Intergenerational Income Mobility (World Bank). Figures for 2024 and later are projections, not estimates. 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
+- **about 90 out of 100**: Range: 81 out of 100 to 96 out of 100. Based on: income or consumption per person of everyone in the world in 2026. Your household's place among households in Kuwait is drawn from the household you were born into and your own schooling, following them as closely as surveys find adults' incomes follow their parents' and their schooling. No household survey covers Kuwait; the figures for it are modeled. Data for 2026. Source: World Population Prospects 2024: Demographic Indicators (medium variant) (UN DESA Population Division). Source: Poverty and Inequality Platform: country estimates for every year (line-up, 2021 PPP) (World Bank). Source: Poverty and Inequality Platform: Percentiles (survey years, 2021 PPP) (World Bank). Source: World Inequality Database: top 1% pre-tax national income shares (World Inequality Lab). Source: Maddison Project Database 2023: GDP per capita (Groningen Growth and Development Centre). Source: Global Database on Intergenerational Income Mobility (World Bank). Figures for 2024 and later are projections, not estimates. 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
 - **about 40 out of 100**: Range: 33 out of 100 to 46 out of 100. Based on: girls born in India in 1953. Data for 1953–2025. Source: World Population Prospects 2024: Complete life tables by sex (estimates 1950-2023, medium-variant projections 2024-2100) (UN DESA Population Division). Figures for 2024 and later are projections, not estimates. 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
 - **about 87**: Range: 86 to 88 years. Based on: life tables and projections for women in Kuwait, with death risk adjusted for the household you were born into (its wealth fifth: the 4th fifth in India). Data for 1953–2053. Source: World Population Prospects 2024: Complete life tables by sex (estimates 1950-2023, medium-variant projections 2024-2100) (UN DESA Population Division). Source: The DHS Program STATcompiler: infant and child mortality by household wealth quintile (ten years before each survey) (ICF, The DHS Program). Source: Childhood socioeconomic circumstances and adult mortality: a systematic review and meta-analysis (The Lancet Public Health). Figures for 2024 and later are projections, not estimates. 90% of 200 plausible versions of the data fall in this range. The range combines the margins of error published with the sources and, where none is published, assumed ones.
 
@@ -936,7 +936,7 @@ If you stay in Kuwait, you can expect to live to **about 87**, on current projec
   - Sex: Female
   - Area: Rural area
 - **The household you were born into**
-  - Households in India living on less than yours, at your birth: about 67 out of 100
+  - Households in India living on less than yours, at your birth: about 61 out of 100
   - Your mother's schooling: Never went to school
   - Your father's schooling: Never went to school
   - Drawn from: Published tables
@@ -950,7 +950,7 @@ If you stay in Kuwait, you can expect to live to **about 87**, on current projec
   - Country you live in: Kuwait
 - **Your household as an adult**
   - Country you live in: Kuwait
-  - Households in Kuwait living on less than yours: about 70 out of 100
+  - Households in Kuwait living on less than yours: about 65 out of 100
 - **Lifespan**
   - Age in 2026: 73
 
@@ -968,7 +968,7 @@ Your family lived in a rural area.
 
 Your mother and your father had both finished lower secondary school.
 
-In 1972, **about 50 out of 100** people in the world lived on less than the household you were born into.
+In 1972, **about 45 out of 100** people in the world lived on less than the household you were born into.
 
 In 1991, aged 19, you moved to South Korea.
 
@@ -981,7 +981,7 @@ Of the girls born in Vietnam in 1972, **about 1 in 10** died before their 21st b
 <details><summary>Number details</summary>
 
 - **about 1 in 80**: Range: 1 in 87 to 1 in 71. Based on: all births in the world in 1972. Data for 1972. Source: World Population Prospects 2024: Demographic Indicators (medium variant) (UN DESA Population Division). 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
-- **about 50 out of 100**: Range: 44 out of 100 to 54 out of 100. Based on: income or consumption per person of everyone in the world in 1972. Your household's place among households in Vietnam is drawn at random, because no household survey covers it yet. Figures before 1981 are carried back from later surveys with economic growth, so they are less certain. Data for 1972. Source: World Population Prospects 2024: Demographic Indicators (medium variant) (UN DESA Population Division). Source: Poverty and Inequality Platform: country estimates for every year (line-up, 2021 PPP) (World Bank). Source: Poverty and Inequality Platform: Percentiles (survey years, 2021 PPP) (World Bank). Source: World Inequality Database: top 1% pre-tax national income shares (World Inequality Lab). Source: Maddison Project Database 2023: GDP per capita (Groningen Growth and Development Centre). 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
+- **about 45 out of 100**: Range: 41 out of 100 to 51 out of 100. Based on: income or consumption per person of everyone in the world in 1972. Your household's place among households in Vietnam is drawn at random, because no household survey covers it yet. Figures before 1981 are carried back from later surveys with economic growth, so they are less certain. Data for 1972. Source: World Population Prospects 2024: Demographic Indicators (medium variant) (UN DESA Population Division). Source: Poverty and Inequality Platform: country estimates for every year (line-up, 2021 PPP) (World Bank). Source: Poverty and Inequality Platform: Percentiles (survey years, 2021 PPP) (World Bank). Source: World Inequality Database: top 1% pre-tax national income shares (World Inequality Lab). Source: Maddison Project Database 2023: GDP per capita (Groningen Growth and Development Centre). 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
 - **about 1 in 80**: Range: 1 in 110 to 1 in 65. Based on: people born in Vietnam living in other countries, by sex and age, and the population of Vietnam by age. Data for 1992. Source: International Migrant Stock 2024: migrants by destination, origin and sex (1990-2024) (UN DESA Population Division). Source: International Migrant Stock 2020: migrants by age, sex and destination (1990-2020) (UN DESA Population Division). Source: World Population Prospects 2024: Population by 5-year age group and sex (estimates 1950-2023, medium-variant projections 2024-2100) (UN DESA Population Division). Source: Global Bilateral Migration Database: migrant stocks by origin, destination and sex, 1960-2000 (World Bank). 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
 - **about 1 in 10**: Range: 1 in 11 to 1 in 8. Based on: girls born in Vietnam in 1972. Data for 1972–1992. Source: World Population Prospects 2024: Complete life tables by sex (estimates 1950-2023, medium-variant projections 2024-2100) (UN DESA Population Division). 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
 
@@ -995,7 +995,7 @@ Of the girls born in Vietnam in 1972, **about 1 in 10** died before their 21st b
   - Sex: Female
   - Area: Rural area
 - **The household you were born into**
-  - Households in Vietnam living on less than yours, at your birth: about 69 out of 100
+  - Households in Vietnam living on less than yours, at your birth: about 64 out of 100
   - Your mother's schooling: Lower secondary school
   - Your father's schooling: Lower secondary school
   - Drawn from: Published tables
@@ -1031,7 +1031,7 @@ In 2026, you are alive and 13 years old. You live in Germany.
 
 Of the boys born in Austria in 2013, **about 995 out of 1,000** are still alive in 2026.
 
-If you stay in Germany, you can expect to live to **about 89**, on current projections.
+If you stay in Germany, you can expect to live to **about 90**, on current projections.
 
 <details><summary>Number details</summary>
 
@@ -1039,7 +1039,7 @@ If you stay in Germany, you can expect to live to **about 89**, on current proje
 - **about 98 out of 100**: Range: 98 out of 100 to 99 out of 100. Based on: income or consumption per person of everyone in the world in 2013. Your household's place among households in Austria is drawn at random, because no household survey covers it yet. For this year, Austria has a household survey. Data for 2013. Source: World Population Prospects 2024: Demographic Indicators (medium variant) (UN DESA Population Division). Source: Poverty and Inequality Platform: country estimates for every year (line-up, 2021 PPP) (World Bank). Source: Poverty and Inequality Platform: Percentiles (survey years, 2021 PPP) (World Bank). Source: World Inequality Database: top 1% pre-tax national income shares (World Inequality Lab). Source: Maddison Project Database 2023: GDP per capita (Groningen Growth and Development Centre). 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
 - **about 1 in 30**: Range: 1 in 44 to 1 in 24. Based on: people born in Austria living in other countries, by sex and age, and the population of Austria by age. Data for 2024. Source: International Migrant Stock 2024: migrants by destination, origin and sex (1990-2024) (UN DESA Population Division). Source: International Migrant Stock 2020: migrants by age, sex and destination (1990-2020) (UN DESA Population Division). Source: World Population Prospects 2024: Population by 5-year age group and sex (estimates 1950-2023, medium-variant projections 2024-2100) (UN DESA Population Division). Source: Global Bilateral Migration Database: migrant stocks by origin, destination and sex, 1960-2000 (World Bank). 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
 - **about 995 out of 1,000**: Based on: boys born in Austria in 2013. Data for 2013–2025. Source: World Population Prospects 2024: Complete life tables by sex (estimates 1950-2023, medium-variant projections 2024-2100) (UN DESA Population Division). Figures for 2024 and later are projections, not estimates. This figure is shown as published; no range applies.
-- **about 89**: Range: 88 to 91 years. Based on: life tables and projections for men in Germany, with death risk adjusted for the household you were born into (its wealth fifth: the richest fifth in Austria). Data for 2013–2113. Source: World Population Prospects 2024: Complete life tables by sex (estimates 1950-2023, medium-variant projections 2024-2100) (UN DESA Population Division). Source: The DHS Program STATcompiler: infant and child mortality by household wealth quintile (ten years before each survey) (ICF, The DHS Program). Source: Childhood socioeconomic circumstances and adult mortality: a systematic review and meta-analysis (The Lancet Public Health). Figures for 2024 and later are projections, not estimates. 90% of 200 plausible versions of the data fall in this range. The range combines the margins of error published with the sources and, where none is published, assumed ones.
+- **about 90**: Range: 88 to 91 years. Based on: life tables and projections for men in Germany, with death risk adjusted for the household you were born into (its wealth fifth: the richest fifth in Austria). Data for 2013–2113. Source: World Population Prospects 2024: Complete life tables by sex (estimates 1950-2023, medium-variant projections 2024-2100) (UN DESA Population Division). Source: The DHS Program STATcompiler: infant and child mortality by household wealth quintile (ten years before each survey) (ICF, The DHS Program). Source: Childhood socioeconomic circumstances and adult mortality: a systematic review and meta-analysis (The Lancet Public Health). Figures for 2024 and later are projections, not estimates. 90% of 200 plausible versions of the data fall in this range. The range combines the margins of error published with the sources and, where none is published, assumed ones.
 
 </details>
 
@@ -1051,7 +1051,7 @@ If you stay in Germany, you can expect to live to **about 89**, on current proje
   - Sex: Male
   - Area: Town or city
 - **The household you were born into**
-  - Households in Austria living on less than yours, at your birth: about 91 out of 100
+  - Households in Austria living on less than yours, at your birth: about 90 out of 100
   - Your mother's schooling: College or university
   - Your father's schooling: Secondary school
   - Drawn from: Published tables
@@ -1075,7 +1075,7 @@ Your family lived in a rural area.
 
 Your mother had finished lower secondary school, and your father had finished primary school.
 
-In 1951, **about 90 out of 100** people in the world lived on less than the household you were born into.
+In 1951, **about 80 out of 100** people in the world lived on less than the household you were born into.
 
 You finished secondary school, then a course at a college or university.
 
@@ -1102,7 +1102,7 @@ If you stay in Russia, you can expect to live to **about 88**, on current projec
 <details><summary>Number details</summary>
 
 - **about 1 in 30**: Range: 1 in 38 to 1 in 27. Based on: all births in the world in 1951. Data for 1951. Source: World Population Prospects 2024: Demographic Indicators (medium variant) (UN DESA Population Division). 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
-- **about 90 out of 100**: Range: 76 out of 100 to 96 out of 100. Based on: income or consumption per person of everyone in the world in 1951. Your household's place among households in Russia is drawn at random, because no household survey covers it yet. Figures before 1981 are carried back from later surveys with economic growth, so they are less certain. Data for 1951. Source: World Population Prospects 2024: Demographic Indicators (medium variant) (UN DESA Population Division). Source: Poverty and Inequality Platform: country estimates for every year (line-up, 2021 PPP) (World Bank). Source: Poverty and Inequality Platform: Percentiles (survey years, 2021 PPP) (World Bank). Source: World Inequality Database: top 1% pre-tax national income shares (World Inequality Lab). Source: Maddison Project Database 2023: GDP per capita (Groningen Growth and Development Centre). 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
+- **about 80 out of 100**: Range: 74 out of 100 to 95 out of 100. Based on: income or consumption per person of everyone in the world in 1951. Your household's place among households in Russia is drawn at random, because no household survey covers it yet. Figures before 1981 are carried back from later surveys with economic growth, so they are less certain. Data for 1951. Source: World Population Prospects 2024: Demographic Indicators (medium variant) (UN DESA Population Division). Source: Poverty and Inequality Platform: country estimates for every year (line-up, 2021 PPP) (World Bank). Source: Poverty and Inequality Platform: Percentiles (survey years, 2021 PPP) (World Bank). Source: World Inequality Database: top 1% pre-tax national income shares (World Inequality Lab). Source: Maddison Project Database 2023: GDP per capita (Groningen Growth and Development Centre). 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
 - **about 20 out of 100**: Range: 14 out of 100 to 30 out of 100. Based on: the schooling of women aged 30 to 34 living in Russia in 1983, as reconstructed by the Wittgenstein Centre. Data for 1983. Source: Reconstructed population by age, sex and educational attainment for 185 countries and areas, 1950-2020 (WIC2023 back-projection), version 2 (Wittgenstein Centre for Demography and Global Human Capital (IIASA, OeAW, University of Vienna)). 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
 - **about 1 in 14**: Range: 1 in 19 to 1 in 10. Based on: people born in Russia living in other countries, by sex and age, and the population of Russia by age. Data for 2024. Source: International Migrant Stock 2024: migrants by destination, origin and sex (1990-2024) (UN DESA Population Division). Source: International Migrant Stock 2020: migrants by age, sex and destination (1990-2020) (UN DESA Population Division). Source: World Population Prospects 2024: Population by 5-year age group and sex (estimates 1950-2023, medium-variant projections 2024-2100) (UN DESA Population Division). Source: Global Bilateral Migration Database: migrant stocks by origin, destination and sex, 1960-2000 (World Bank). 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
 - **about 1.9**: Range: 1.7 to 2.1. Based on: births by age of mother in Russia each year, added up over the lives of the women born in 1951. Data for 1961–2005. Source: World Population Prospects 2024: Fertility by 5-year age group of mother (estimates 1950-2023, medium-variant projections 2024-2100) (UN DESA Population Division). 90% of 200 plausible versions of the data fall in this range. The range combines the margins of error published with the sources and, where none is published, assumed ones.
@@ -1120,7 +1120,7 @@ If you stay in Russia, you can expect to live to **about 88**, on current projec
   - Sex: Female
   - Area: Rural area
 - **The household you were born into**
-  - Households in Russia living on less than yours, at your birth: about 91 out of 100
+  - Households in Russia living on less than yours, at your birth: about 89 out of 100
   - Your mother's schooling: Lower secondary school
   - Your father's schooling: Primary school
   - Drawn from: Published tables
@@ -1167,7 +1167,7 @@ You had 3 children.
 
 On average, the women born in Ukraine in 1954 had **about 1.9** children.
 
-As an adult, you lived in Russia, where about 38 out of 100 households lived on less than yours.
+As an adult, you lived in Russia, where about 37 out of 100 households lived on less than yours.
 
 In 2018, the year you died, **about 71 out of 100** people in the world lived on less than your household.
 
@@ -1178,11 +1178,11 @@ Of the girls born in Ukraine in 1954, **about 23 out of 100** died before their 
 <details><summary>Number details</summary>
 
 - **about 1 in 120**: Range: 1 in 150 to 1 in 110. Based on: all births in the world in 1954. Data for 1954. Source: World Population Prospects 2024: Demographic Indicators (medium variant) (UN DESA Population Division). 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
-- **about 70 out of 100**: Range: 58 out of 100 to 78 out of 100. Based on: income or consumption per person of everyone in the world in 1954. Your household's place among households in Ukraine is drawn at random, because no household survey covers it yet. Figures before 1981 are carried back from later surveys with economic growth, so they are less certain. Data for 1954. Source: World Population Prospects 2024: Demographic Indicators (medium variant) (UN DESA Population Division). Source: Poverty and Inequality Platform: country estimates for every year (line-up, 2021 PPP) (World Bank). Source: Poverty and Inequality Platform: Percentiles (survey years, 2021 PPP) (World Bank). Source: World Inequality Database: top 1% pre-tax national income shares (World Inequality Lab). Source: Maddison Project Database 2023: GDP per capita (Groningen Growth and Development Centre). 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
+- **about 70 out of 100**: Range: 55 out of 100 to 76 out of 100. Based on: income or consumption per person of everyone in the world in 1954. Your household's place among households in Ukraine is drawn at random, because no household survey covers it yet. Figures before 1981 are carried back from later surveys with economic growth, so they are less certain. Data for 1954. Source: World Population Prospects 2024: Demographic Indicators (medium variant) (UN DESA Population Division). Source: Poverty and Inequality Platform: country estimates for every year (line-up, 2021 PPP) (World Bank). Source: Poverty and Inequality Platform: Percentiles (survey years, 2021 PPP) (World Bank). Source: World Inequality Database: top 1% pre-tax national income shares (World Inequality Lab). Source: Maddison Project Database 2023: GDP per capita (Groningen Growth and Development Centre). 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
 - **about 1 in 5**: Range: 1 in 8 to 1 in 4. Based on: the schooling of women aged 30 to 34 living in Ukraine in 1986, as reconstructed by the Wittgenstein Centre. Data for 1986. Source: Reconstructed population by age, sex and educational attainment for 185 countries and areas, 1950-2020 (WIC2023 back-projection), version 2 (Wittgenstein Centre for Demography and Global Human Capital (IIASA, OeAW, University of Vienna)). 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
 - **about 1 in 10**: Range: 1 in 12 to 1 in 8. Based on: people born in Ukraine living in other countries, by sex and age, and the population of Ukraine by age. Data for 2018. Source: International Migrant Stock 2024: migrants by destination, origin and sex (1990-2024) (UN DESA Population Division). Source: International Migrant Stock 2020: migrants by age, sex and destination (1990-2020) (UN DESA Population Division). Source: World Population Prospects 2024: Population by 5-year age group and sex (estimates 1950-2023, medium-variant projections 2024-2100) (UN DESA Population Division). Source: Global Bilateral Migration Database: migrant stocks by origin, destination and sex, 1960-2000 (World Bank). 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
 - **about 1.9**: Range: 1.7 to 2.0. Based on: births by age of mother in Ukraine each year, added up over the lives of the women born in 1954. Data for 1964–2008. Source: World Population Prospects 2024: Fertility by 5-year age group of mother (estimates 1950-2023, medium-variant projections 2024-2100) (UN DESA Population Division). 90% of 200 plausible versions of the data fall in this range. The range combines the margins of error published with the sources and, where none is published, assumed ones.
-- **about 71 out of 100**: Range: 69 out of 100 to 74 out of 100. Based on: income or consumption per person of everyone in the world in 2018. Your household's place among households in Russia is drawn from the household you were born into and your own schooling, following them as closely as surveys find adults' incomes follow their parents' and their schooling. No estimate of how closely incomes follow parents' incomes is published for Ukraine, so the average of the countries in its region is used. For this year, Russia has a household survey. Data for 2018. Source: World Population Prospects 2024: Demographic Indicators (medium variant) (UN DESA Population Division). Source: Poverty and Inequality Platform: country estimates for every year (line-up, 2021 PPP) (World Bank). Source: Poverty and Inequality Platform: Percentiles (survey years, 2021 PPP) (World Bank). Source: World Inequality Database: top 1% pre-tax national income shares (World Inequality Lab). Source: Maddison Project Database 2023: GDP per capita (Groningen Growth and Development Centre). Source: Global Database on Intergenerational Income Mobility (World Bank). 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
+- **about 71 out of 100**: Range: 69 out of 100 to 73 out of 100. Based on: income or consumption per person of everyone in the world in 2018. Your household's place among households in Russia is drawn from the household you were born into and your own schooling, following them as closely as surveys find adults' incomes follow their parents' and their schooling. No estimate of how closely incomes follow parents' incomes is published for Ukraine, so the average of the countries in its region is used. For this year, Russia has a household survey. Data for 2018. Source: World Population Prospects 2024: Demographic Indicators (medium variant) (UN DESA Population Division). Source: Poverty and Inequality Platform: country estimates for every year (line-up, 2021 PPP) (World Bank). Source: Poverty and Inequality Platform: Percentiles (survey years, 2021 PPP) (World Bank). Source: World Inequality Database: top 1% pre-tax national income shares (World Inequality Lab). Source: Maddison Project Database 2023: GDP per capita (Groningen Growth and Development Centre). Source: Global Database on Intergenerational Income Mobility (World Bank). 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
 - **about 23 out of 100**: Range: 20 out of 100 to 26 out of 100. Based on: girls born in Ukraine in 1954. Data for 1954–2018. Source: World Population Prospects 2024: Complete life tables by sex (estimates 1950-2023, medium-variant projections 2024-2100) (UN DESA Population Division). 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
 
 </details>
@@ -1195,7 +1195,7 @@ Of the girls born in Ukraine in 1954, **about 23 out of 100** died before their 
   - Sex: Female
   - Area: Town or city
 - **The household you were born into**
-  - Households in Ukraine living on less than yours, at your birth: about 77 out of 100
+  - Households in Ukraine living on less than yours, at your birth: about 70 out of 100
   - Your mother's schooling: Lower secondary school
   - Your father's schooling: Secondary school
   - Drawn from: Published tables
@@ -1209,7 +1209,7 @@ Of the girls born in Ukraine in 1954, **about 23 out of 100** died before their 
   - Country you lived in last: Russia
 - **Your household as an adult**
   - Country you lived in: Russia
-  - Households in Russia living on less than yours: about 38 out of 100
+  - Households in Russia living on less than yours: about 37 out of 100
 - **Lifespan**
   - Year of death: 2018
   - Age at death: 64
@@ -1239,9 +1239,9 @@ You had 7 children.
 
 On average, the women born in China in 1950 had **about 3.1** children.
 
-As an adult, you lived in China, where about 47 out of 100 households lived on less than yours.
+As an adult, you lived in China, where about 44 out of 100 households lived on less than yours.
 
-In 2025, the year you died, **about 65 out of 100** people in the world lived on less than your household.
+In 2025, the year you died, **about 63 out of 100** people in the world lived on less than your household.
 
 You died in 2025, when you were 75 years old.
 
@@ -1250,10 +1250,10 @@ Of the girls born in China in 1950, **about 45 out of 100** died before their 76
 <details><summary>Number details</summary>
 
 - **about 25 out of 100**: Range: 21 out of 100 to 28 out of 100. Based on: all births in the world in 1950. Data for 1950. Source: World Population Prospects 2024: Demographic Indicators (medium variant) (UN DESA Population Division). 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
-- **about 1 in 10**: Range: 1 in 13 to 1 in 8. Based on: income or consumption per person of everyone in the world in 1950. Your household's place among households in China is drawn at random, because no household survey covers it yet. Figures before 1981 are carried back from later surveys with economic growth, so they are less certain. Data for 1950. Source: World Population Prospects 2024: Demographic Indicators (medium variant) (UN DESA Population Division). Source: Poverty and Inequality Platform: country estimates for every year (line-up, 2021 PPP) (World Bank). Source: Poverty and Inequality Platform: Percentiles (survey years, 2021 PPP) (World Bank). Source: World Inequality Database: top 1% pre-tax national income shares (World Inequality Lab). Source: Maddison Project Database 2023: GDP per capita (Groningen Growth and Development Centre). 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
+- **about 1 in 10**: Range: 1 in 14 to 1 in 9. Based on: income or consumption per person of everyone in the world in 1950. Your household's place among households in China is drawn at random, because no household survey covers it yet. Figures before 1981 are carried back from later surveys with economic growth, so they are less certain. Data for 1950. Source: World Population Prospects 2024: Demographic Indicators (medium variant) (UN DESA Population Division). Source: Poverty and Inequality Platform: country estimates for every year (line-up, 2021 PPP) (World Bank). Source: Poverty and Inequality Platform: Percentiles (survey years, 2021 PPP) (World Bank). Source: World Inequality Database: top 1% pre-tax national income shares (World Inequality Lab). Source: Maddison Project Database 2023: GDP per capita (Groningen Growth and Development Centre). 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
 - **about 85 out of 100**: Range: 77 out of 100 to 90 out of 100. Based on: the schooling of women aged 30 to 34 living in China in 1982, as reconstructed by the Wittgenstein Centre. Data for 1982. Source: Reconstructed population by age, sex and educational attainment for 185 countries and areas, 1950-2020 (WIC2023 back-projection), version 2 (Wittgenstein Centre for Demography and Global Human Capital (IIASA, OeAW, University of Vienna)). 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
 - **about 3.1**: Range: 2.8 to 3.4. Based on: births by age of mother in China each year, added up over the lives of the women born in 1950. Data for 1960–2004. Source: World Population Prospects 2024: Fertility by 5-year age group of mother (estimates 1950-2023, medium-variant projections 2024-2100) (UN DESA Population Division). 90% of 200 plausible versions of the data fall in this range. The range combines the margins of error published with the sources and, where none is published, assumed ones.
-- **about 65 out of 100**: Range: 61 out of 100 to 67 out of 100. Based on: income or consumption per person of everyone in the world in 2025. Your household's place among households in China is drawn from the household you were born into and your own schooling, following them as closely as surveys find adults' incomes follow their parents' and their schooling. For this year, the figures for China are extended from its nearest household survey with economic growth. Data for 2025. Source: World Population Prospects 2024: Demographic Indicators (medium variant) (UN DESA Population Division). Source: Poverty and Inequality Platform: country estimates for every year (line-up, 2021 PPP) (World Bank). Source: Poverty and Inequality Platform: Percentiles (survey years, 2021 PPP) (World Bank). Source: World Inequality Database: top 1% pre-tax national income shares (World Inequality Lab). Source: Maddison Project Database 2023: GDP per capita (Groningen Growth and Development Centre). Source: Global Database on Intergenerational Income Mobility (World Bank). Figures for 2024 and later are projections, not estimates. 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
+- **about 63 out of 100**: Range: 60 out of 100 to 66 out of 100. Based on: income or consumption per person of everyone in the world in 2025. Your household's place among households in China is drawn from the household you were born into and your own schooling, following them as closely as surveys find adults' incomes follow their parents' and their schooling. For this year, the figures for China are extended from its nearest household survey with economic growth. Data for 2025. Source: World Population Prospects 2024: Demographic Indicators (medium variant) (UN DESA Population Division). Source: Poverty and Inequality Platform: country estimates for every year (line-up, 2021 PPP) (World Bank). Source: Poverty and Inequality Platform: Percentiles (survey years, 2021 PPP) (World Bank). Source: World Inequality Database: top 1% pre-tax national income shares (World Inequality Lab). Source: Maddison Project Database 2023: GDP per capita (Groningen Growth and Development Centre). Source: Global Database on Intergenerational Income Mobility (World Bank). Figures for 2024 and later are projections, not estimates. 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
 - **about 45 out of 100**: Range: 38 out of 100 to 51 out of 100. Based on: girls born in China in 1950. Data for 1950–2025. Source: World Population Prospects 2024: Complete life tables by sex (estimates 1950-2023, medium-variant projections 2024-2100) (UN DESA Population Division). Figures for 2024 and later are projections, not estimates. 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
 
 </details>
@@ -1266,7 +1266,7 @@ Of the girls born in China in 1950, **about 45 out of 100** died before their 76
   - Sex: Female
   - Area: Rural area
 - **The household you were born into**
-  - Households in China living on less than yours, at your birth: about 39 out of 100
+  - Households in China living on less than yours, at your birth: about 35 out of 100
   - Your mother's schooling: Never went to school
   - Your father's schooling: Some primary school
   - Drawn from: Published tables
@@ -1277,7 +1277,7 @@ Of the girls born in China in 1950, **about 45 out of 100** died before their 76
   - Children you had: 7
 - **Your household as an adult**
   - Country you lived in: China
-  - Households in China living on less than yours: about 47 out of 100
+  - Households in China living on less than yours: about 44 out of 100
 - **Lifespan**
   - Year of death: 2025
   - Age at death: 75
@@ -1296,7 +1296,7 @@ Your family lived in a town or city.
 
 Your mother had never been to school, and your father had been to primary school but had not finished it.
 
-In 1950, **about 70 out of 100** people in the world lived on less than the household you were born into.
+In 1950, **about 60 out of 100** people in the world lived on less than the household you were born into.
 
 You finished secondary school.
 
@@ -1310,7 +1310,7 @@ You had 2 children.
 
 On average, the women born in Ukraine in 1950 had **about 1.9** children.
 
-As an adult, you lived in Moldova, where about 18 out of 100 households lived on less than yours.
+As an adult, you lived in Moldova, where about 17 out of 100 households lived on less than yours.
 
 In 2025, the year you died, **about 45 out of 100** people in the world lived on less than your household.
 
@@ -1321,11 +1321,11 @@ Of the boys born in Ukraine in 1950, **about 70 out of 100** died before their 7
 <details><summary>Number details</summary>
 
 - **about 1 in 100**: Range: 1 in 130 to 1 in 91. Based on: all births in the world in 1950. Data for 1950. Source: World Population Prospects 2024: Demographic Indicators (medium variant) (UN DESA Population Division). 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
-- **about 70 out of 100**: Range: 53 out of 100 to 78 out of 100. Based on: income or consumption per person of everyone in the world in 1950. Your household's place among households in Ukraine is drawn at random, because no household survey covers it yet. Figures before 1981 are carried back from later surveys with economic growth, so they are less certain. Data for 1950. Source: World Population Prospects 2024: Demographic Indicators (medium variant) (UN DESA Population Division). Source: Poverty and Inequality Platform: country estimates for every year (line-up, 2021 PPP) (World Bank). Source: Poverty and Inequality Platform: Percentiles (survey years, 2021 PPP) (World Bank). Source: World Inequality Database: top 1% pre-tax national income shares (World Inequality Lab). Source: Maddison Project Database 2023: GDP per capita (Groningen Growth and Development Centre). 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
+- **about 60 out of 100**: Range: 51 out of 100 to 76 out of 100. Based on: income or consumption per person of everyone in the world in 1950. Your household's place among households in Ukraine is drawn at random, because no household survey covers it yet. Figures before 1981 are carried back from later surveys with economic growth, so they are less certain. Data for 1950. Source: World Population Prospects 2024: Demographic Indicators (medium variant) (UN DESA Population Division). Source: Poverty and Inequality Platform: country estimates for every year (line-up, 2021 PPP) (World Bank). Source: Poverty and Inequality Platform: Percentiles (survey years, 2021 PPP) (World Bank). Source: World Inequality Database: top 1% pre-tax national income shares (World Inequality Lab). Source: Maddison Project Database 2023: GDP per capita (Groningen Growth and Development Centre). 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
 - **about 85 out of 100**: Range: 78 out of 100 to 90 out of 100. Based on: the schooling of men aged 30 to 34 living in Ukraine in 1982, as reconstructed by the Wittgenstein Centre. Data for 1982. Source: Reconstructed population by age, sex and educational attainment for 185 countries and areas, 1950-2020 (WIC2023 back-projection), version 2 (Wittgenstein Centre for Demography and Global Human Capital (IIASA, OeAW, University of Vienna)). 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
 - **about 25 out of 100**: Range: 18 out of 100 to 31 out of 100. Based on: people born in Ukraine living in other countries, by sex and age, and the population of Ukraine by age. Data for 2024. Source: International Migrant Stock 2024: migrants by destination, origin and sex (1990-2024) (UN DESA Population Division). Source: International Migrant Stock 2020: migrants by age, sex and destination (1990-2020) (UN DESA Population Division). Source: World Population Prospects 2024: Population by 5-year age group and sex (estimates 1950-2023, medium-variant projections 2024-2100) (UN DESA Population Division). Source: Global Bilateral Migration Database: migrant stocks by origin, destination and sex, 1960-2000 (World Bank). 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
 - **about 1.9**: Range: 1.7 to 2.1. Based on: births by age of mother in Ukraine each year, added up over the lives of the women born in 1950. Births are counted by the age of the mother only, so the same averages stand for men. Data for 1960–2004. Source: World Population Prospects 2024: Fertility by 5-year age group of mother (estimates 1950-2023, medium-variant projections 2024-2100) (UN DESA Population Division). 90% of 200 plausible versions of the data fall in this range. The range combines the margins of error published with the sources and, where none is published, assumed ones.
-- **about 45 out of 100**: Range: 38 out of 100 to 49 out of 100. Based on: income or consumption per person of everyone in the world in 2025. Your household's place among households in Moldova is drawn from the household you were born into and your own schooling, following them as closely as surveys find adults' incomes follow their parents' and their schooling. No estimate of how closely incomes follow parents' incomes is published for Ukraine, so the average of the countries in its region is used. For this year, the figures for Moldova are extended from its nearest household survey with economic growth. Data for 2025. Source: World Population Prospects 2024: Demographic Indicators (medium variant) (UN DESA Population Division). Source: Poverty and Inequality Platform: country estimates for every year (line-up, 2021 PPP) (World Bank). Source: Poverty and Inequality Platform: Percentiles (survey years, 2021 PPP) (World Bank). Source: World Inequality Database: top 1% pre-tax national income shares (World Inequality Lab). Source: Maddison Project Database 2023: GDP per capita (Groningen Growth and Development Centre). Source: Global Database on Intergenerational Income Mobility (World Bank). Figures for 2024 and later are projections, not estimates. 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
+- **about 45 out of 100**: Range: 37 out of 100 to 48 out of 100. Based on: income or consumption per person of everyone in the world in 2025. Your household's place among households in Moldova is drawn from the household you were born into and your own schooling, following them as closely as surveys find adults' incomes follow their parents' and their schooling. No estimate of how closely incomes follow parents' incomes is published for Ukraine, so the average of the countries in its region is used. For this year, the figures for Moldova are extended from its nearest household survey with economic growth. Data for 2025. Source: World Population Prospects 2024: Demographic Indicators (medium variant) (UN DESA Population Division). Source: Poverty and Inequality Platform: country estimates for every year (line-up, 2021 PPP) (World Bank). Source: Poverty and Inequality Platform: Percentiles (survey years, 2021 PPP) (World Bank). Source: World Inequality Database: top 1% pre-tax national income shares (World Inequality Lab). Source: Maddison Project Database 2023: GDP per capita (Groningen Growth and Development Centre). Source: Global Database on Intergenerational Income Mobility (World Bank). Figures for 2024 and later are projections, not estimates. 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
 - **about 70 out of 100**: Range: 67 out of 100 to 76 out of 100. Based on: boys born in Ukraine in 1950. Data for 1950–2025. Source: World Population Prospects 2024: Complete life tables by sex (estimates 1950-2023, medium-variant projections 2024-2100) (UN DESA Population Division). Figures for 2024 and later are projections, not estimates. 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
 
 </details>
@@ -1338,7 +1338,7 @@ Of the boys born in Ukraine in 1950, **about 70 out of 100** died before their 7
   - Sex: Male
   - Area: Town or city
 - **The household you were born into**
-  - Households in Ukraine living on less than yours, at your birth: about 72 out of 100
+  - Households in Ukraine living on less than yours, at your birth: about 67 out of 100
   - Your mother's schooling: Never went to school
   - Your father's schooling: Some primary school
   - Drawn from: Published tables
@@ -1352,7 +1352,7 @@ Of the boys born in Ukraine in 1950, **about 70 out of 100** died before their 7
   - Country you lived in last: Moldova
 - **Your household as an adult**
   - Country you lived in: Moldova
-  - Households in Moldova living on less than yours: about 18 out of 100
+  - Households in Moldova living on less than yours: about 17 out of 100
 - **Lifespan**
   - Year of death: 2025
   - Age at death: 75
@@ -1385,7 +1385,7 @@ Of the boys born in the Republic of the Congo in 1984, **about 1 in 12** died be
 <details><summary>Number details</summary>
 
 - **about 1 in 1,700**: Range: 1 in 1,800 to 1 in 1,600. Based on: all births in the world in 1984. Data for 1984. Source: World Population Prospects 2024: Demographic Indicators (medium variant) (UN DESA Population Division). 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
-- **about 50 out of 100**: Range: 36 out of 100 to 68 out of 100. Based on: income or consumption per person of everyone in the world in 1984. Your household's place among households in the Republic of the Congo is drawn at random, because no household survey covers it yet. For this year, the figures for the Republic of the Congo are extended from its nearest household survey with economic growth. Data for 1984. Source: World Population Prospects 2024: Demographic Indicators (medium variant) (UN DESA Population Division). Source: Poverty and Inequality Platform: country estimates for every year (line-up, 2021 PPP) (World Bank). Source: Poverty and Inequality Platform: Percentiles (survey years, 2021 PPP) (World Bank). Source: World Inequality Database: top 1% pre-tax national income shares (World Inequality Lab). Source: Maddison Project Database 2023: GDP per capita (Groningen Growth and Development Centre). 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
+- **about 50 out of 100**: Range: 27 out of 100 to 63 out of 100. Based on: income or consumption per person of everyone in the world in 1984. Your household's place among households in the Republic of the Congo is drawn at random, because no household survey covers it yet. For this year, the figures for the Republic of the Congo are extended from its nearest household survey with economic growth. Data for 1984. Source: World Population Prospects 2024: Demographic Indicators (medium variant) (UN DESA Population Division). Source: Poverty and Inequality Platform: country estimates for every year (line-up, 2021 PPP) (World Bank). Source: Poverty and Inequality Platform: Percentiles (survey years, 2021 PPP) (World Bank). Source: World Inequality Database: top 1% pre-tax national income shares (World Inequality Lab). Source: Maddison Project Database 2023: GDP per capita (Groningen Growth and Development Centre). 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
 - **about 1 in 130**: Range: 1 in 180 to 1 in 96. Based on: people born in the Republic of the Congo living in other countries, by sex and age, and the population of the Republic of the Congo by age. Data for 1985. Source: International Migrant Stock 2024: migrants by destination, origin and sex (1990-2024) (UN DESA Population Division). Source: International Migrant Stock 2020: migrants by age, sex and destination (1990-2020) (UN DESA Population Division). Source: World Population Prospects 2024: Population by 5-year age group and sex (estimates 1950-2023, medium-variant projections 2024-2100) (UN DESA Population Division). Source: Global Bilateral Migration Database: migrant stocks by origin, destination and sex, 1960-2000 (World Bank). 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
 - **about 1 in 12**: Range: 1 in 14 to 1 in 11. Based on: boys born in the Republic of the Congo in 1984. Data for 1984–1985. Source: World Population Prospects 2024: Complete life tables by sex (estimates 1950-2023, medium-variant projections 2024-2100) (UN DESA Population Division). 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
 
@@ -1399,7 +1399,7 @@ Of the boys born in the Republic of the Congo in 1984, **about 1 in 12** died be
   - Sex: Male
   - Area: Town or city
 - **The household you were born into**
-  - Households in the Republic of the Congo living on less than yours, at your birth: about 54 out of 100
+  - Households in the Republic of the Congo living on less than yours, at your birth: about 44 out of 100
   - Your mother's schooling: Never went to school
   - Your father's schooling: Never went to school
   - Drawn from: Published tables
@@ -1443,17 +1443,17 @@ In 2026, you are alive and 25 years old.
 
 Of the boys born in Martinique in 2001, **about 99 out of 100** are still alive in 2026.
 
-If you stay in Martinique, you can expect to live to **about 83**, on current projections.
+If you stay in Martinique, you can expect to live to **about 84**, on current projections.
 
 <details><summary>Number details</summary>
 
 - **about 1 in 24,000**: Range: 1 in 26,000 to 1 in 23,000. Based on: all births in the world in 2001. Data for 2001. Source: World Population Prospects 2024: Demographic Indicators (medium variant) (UN DESA Population Division). 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
-- **about 85 out of 100**: Range: 78 out of 100 to 92 out of 100. Based on: income or consumption per person of everyone in the world in 2001. Your household's place among households in Martinique is drawn at random, because no household survey covers it yet. No survey covers Martinique; a comparable country's figures stand in. Data for 2001. Source: World Population Prospects 2024: Demographic Indicators (medium variant) (UN DESA Population Division). Source: Poverty and Inequality Platform: country estimates for every year (line-up, 2021 PPP) (World Bank). Source: Poverty and Inequality Platform: Percentiles (survey years, 2021 PPP) (World Bank). Source: World Inequality Database: top 1% pre-tax national income shares (World Inequality Lab). Source: Maddison Project Database 2023: GDP per capita (Groningen Growth and Development Centre). 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
+- **about 85 out of 100**: Range: 77 out of 100 to 90 out of 100. Based on: income or consumption per person of everyone in the world in 2001. Your household's place among households in Martinique is drawn at random, because no household survey covers it yet. No survey covers Martinique; a comparable country's figures stand in. Data for 2001. Source: World Population Prospects 2024: Demographic Indicators (medium variant) (UN DESA Population Division). Source: Poverty and Inequality Platform: country estimates for every year (line-up, 2021 PPP) (World Bank). Source: Poverty and Inequality Platform: Percentiles (survey years, 2021 PPP) (World Bank). Source: World Inequality Database: top 1% pre-tax national income shares (World Inequality Lab). Source: Maddison Project Database 2023: GDP per capita (Groningen Growth and Development Centre). 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
 - **about 30 out of 100**: Range: 23 out of 100 to 42 out of 100. Based on: the schooling of men aged 30 to 34 living in Martinique in 2033, as projected by the Wittgenstein Centre. Data for 2033. Source: Wittgenstein Center (WIC) Population and Human Capital Projections - 2023, version V15: SSP2 (medium) projection by age, sex and education, 2020-2100 (Wittgenstein Centre for Demography and Global Human Capital (IIASA, OeAW, University of Vienna)). 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
 - **about 2.1**: Range: 1.7 to 2.5. Based on: births by age of mother in Martinique each year, added up over the lives of the women born in 2001 (partly from projections). Births are counted by the age of the mother only, so the same averages stand for men. Data for 2011–2055. Source: World Population Prospects 2024: Fertility by 5-year age group of mother (estimates 1950-2023, medium-variant projections 2024-2100) (UN DESA Population Division). Figures for 2024 and later are projections, not estimates. 90% of 200 plausible versions of the data fall in this range. The range combines the margins of error published with the sources and, where none is published, assumed ones.
 - **about 70 out of 100**: Range: 61 out of 100 to 87 out of 100. Based on: income or consumption per person of everyone in the world in 2026. Your household's place among households in Martinique is drawn from the household you were born into and your own schooling, following them as closely as surveys find adults' incomes follow their parents' and their schooling. No estimate of how closely incomes follow parents' incomes is published for Martinique or its region, so the average of all countries with one is used. No survey covers Martinique; a comparable country's figures stand in. Data for 2026. Source: World Population Prospects 2024: Demographic Indicators (medium variant) (UN DESA Population Division). Source: Poverty and Inequality Platform: country estimates for every year (line-up, 2021 PPP) (World Bank). Source: Poverty and Inequality Platform: Percentiles (survey years, 2021 PPP) (World Bank). Source: World Inequality Database: top 1% pre-tax national income shares (World Inequality Lab). Source: Maddison Project Database 2023: GDP per capita (Groningen Growth and Development Centre). Source: Global Database on Intergenerational Income Mobility (World Bank). Figures for 2024 and later are projections, not estimates. 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
 - **about 99 out of 100**: Based on: boys born in Martinique in 2001. Data for 2001–2025. Source: World Population Prospects 2024: Complete life tables by sex (estimates 1950-2023, medium-variant projections 2024-2100) (UN DESA Population Division). Figures for 2024 and later are projections, not estimates. This figure is shown as published; no range applies.
-- **about 83**: Range: 81 to 85 years. Based on: life tables and projections for men in Martinique, with death risk adjusted for the household you were born into (its wealth fifth: the poorest fifth in Martinique). Data for 2001–2101. Source: World Population Prospects 2024: Complete life tables by sex (estimates 1950-2023, medium-variant projections 2024-2100) (UN DESA Population Division). Source: The DHS Program STATcompiler: infant and child mortality by household wealth quintile (ten years before each survey) (ICF, The DHS Program). Source: Childhood socioeconomic circumstances and adult mortality: a systematic review and meta-analysis (The Lancet Public Health). Figures for 2024 and later are projections, not estimates. 90% of 200 plausible versions of the data fall in this range. The range combines the margins of error published with the sources and, where none is published, assumed ones.
+- **about 84**: Range: 82 to 85 years. Based on: life tables and projections for men in Martinique, with death risk adjusted for the household you were born into (its wealth fifth: the poorest fifth in Martinique). Data for 2001–2101. Source: World Population Prospects 2024: Complete life tables by sex (estimates 1950-2023, medium-variant projections 2024-2100) (UN DESA Population Division). Source: The DHS Program STATcompiler: infant and child mortality by household wealth quintile (ten years before each survey) (ICF, The DHS Program). Source: Childhood socioeconomic circumstances and adult mortality: a systematic review and meta-analysis (The Lancet Public Health). Figures for 2024 and later are projections, not estimates. 90% of 200 plausible versions of the data fall in this range. The range combines the margins of error published with the sources and, where none is published, assumed ones.
 
 </details>
 
@@ -1465,7 +1465,7 @@ If you stay in Martinique, you can expect to live to **about 83**, on current pr
   - Sex: Male
   - Area: Town or city
 - **The household you were born into**
-  - Households in Martinique living on less than yours, at your birth: about 15 out of 100
+  - Households in Martinique living on less than yours, at your birth: about 10 out of 100
   - Your mother's schooling: College or university
   - Your father's schooling: Secondary school
   - Drawn from: Published tables
@@ -1504,9 +1504,9 @@ You had 6 children.
 
 On average, the women born in Uzbekistan in 1957 had **about 4.1** children.
 
-As an adult, you lived in Uzbekistan, where about 94 out of 100 households lived on less than yours.
+As an adult, you lived in Uzbekistan, where about 95 out of 100 households lived on less than yours.
 
-In 2016, the year you died, **about 78 out of 100** people in the world lived on less than your household.
+In 2016, the year you died, **about 80 out of 100** people in the world lived on less than your household.
 
 You died in 2016, when you were 59 years old.
 
@@ -1515,10 +1515,10 @@ Of the girls born in Uzbekistan in 1957, **about 27 out of 100** died before the
 <details><summary>Number details</summary>
 
 - **about 1 in 300**: Range: 1 in 380 to 1 in 280. Based on: all births in the world in 1957. Data for 1957. Source: World Population Prospects 2024: Demographic Indicators (medium variant) (UN DESA Population Division). 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
-- **about 50 out of 100**: Range: 43 out of 100 to 62 out of 100. Based on: income or consumption per person of everyone in the world in 1957. Your household's place among households in Uzbekistan is drawn at random, because no household survey covers it yet. Figures before 1981 are carried back from later surveys with economic growth, so they are less certain. Data for 1957. Source: World Population Prospects 2024: Demographic Indicators (medium variant) (UN DESA Population Division). Source: Poverty and Inequality Platform: country estimates for every year (line-up, 2021 PPP) (World Bank). Source: Poverty and Inequality Platform: Percentiles (survey years, 2021 PPP) (World Bank). Source: World Inequality Database: top 1% pre-tax national income shares (World Inequality Lab). Source: Maddison Project Database 2023: GDP per capita (Groningen Growth and Development Centre). 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
+- **about 50 out of 100**: Range: 40 out of 100 to 60 out of 100. Based on: income or consumption per person of everyone in the world in 1957. Your household's place among households in Uzbekistan is drawn at random, because no household survey covers it yet. Figures before 1981 are carried back from later surveys with economic growth, so they are less certain. Data for 1957. Source: World Population Prospects 2024: Demographic Indicators (medium variant) (UN DESA Population Division). Source: Poverty and Inequality Platform: country estimates for every year (line-up, 2021 PPP) (World Bank). Source: Poverty and Inequality Platform: Percentiles (survey years, 2021 PPP) (World Bank). Source: World Inequality Database: top 1% pre-tax national income shares (World Inequality Lab). Source: Maddison Project Database 2023: GDP per capita (Groningen Growth and Development Centre). 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
 - **about 85 out of 100**: Range: 81 out of 100 to 91 out of 100. Based on: the schooling of women living in Uzbekistan in 2020, at the age people born in 1957 had reached. The Wittgenstein Centre has no reconstruction for Uzbekistan before 2020, so the figures are read from 2020. Data for 2020. Source: Wittgenstein Center (WIC) Population and Human Capital Projections - 2023, version V15: SSP2 (medium) projection by age, sex and education, 2020-2100 (Wittgenstein Centre for Demography and Global Human Capital (IIASA, OeAW, University of Vienna)). 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
 - **about 4.1**: Range: 3.8 to 4.4. Based on: births by age of mother in Uzbekistan each year, added up over the lives of the women born in 1957. Data for 1967–2011. Source: World Population Prospects 2024: Fertility by 5-year age group of mother (estimates 1950-2023, medium-variant projections 2024-2100) (UN DESA Population Division). 90% of 200 plausible versions of the data fall in this range. The range combines the margins of error published with the sources and, where none is published, assumed ones.
-- **about 78 out of 100**: Range: 74 out of 100 to 82 out of 100. Based on: income or consumption per person of everyone in the world in 2016. Your household's place among households in Uzbekistan is drawn from the household you were born into and your own schooling, following them as closely as surveys find adults' incomes follow their parents' and their schooling. For this year, the figures for Uzbekistan are extended from its nearest household survey with economic growth. Data for 2016. Source: World Population Prospects 2024: Demographic Indicators (medium variant) (UN DESA Population Division). Source: Poverty and Inequality Platform: country estimates for every year (line-up, 2021 PPP) (World Bank). Source: Poverty and Inequality Platform: Percentiles (survey years, 2021 PPP) (World Bank). Source: World Inequality Database: top 1% pre-tax national income shares (World Inequality Lab). Source: Maddison Project Database 2023: GDP per capita (Groningen Growth and Development Centre). Source: Global Database on Intergenerational Income Mobility (World Bank). 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
+- **about 80 out of 100**: Range: 74 out of 100 to 82 out of 100. Based on: income or consumption per person of everyone in the world in 2016. Your household's place among households in Uzbekistan is drawn from the household you were born into and your own schooling, following them as closely as surveys find adults' incomes follow their parents' and their schooling. For this year, the figures for Uzbekistan are extended from its nearest household survey with economic growth. Data for 2016. Source: World Population Prospects 2024: Demographic Indicators (medium variant) (UN DESA Population Division). Source: Poverty and Inequality Platform: country estimates for every year (line-up, 2021 PPP) (World Bank). Source: Poverty and Inequality Platform: Percentiles (survey years, 2021 PPP) (World Bank). Source: World Inequality Database: top 1% pre-tax national income shares (World Inequality Lab). Source: Maddison Project Database 2023: GDP per capita (Groningen Growth and Development Centre). Source: Global Database on Intergenerational Income Mobility (World Bank). 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
 - **about 27 out of 100**: Range: 24 out of 100 to 32 out of 100. Based on: girls born in Uzbekistan in 1957. Data for 1957–2016. Source: World Population Prospects 2024: Complete life tables by sex (estimates 1950-2023, medium-variant projections 2024-2100) (UN DESA Population Division). 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
 
 </details>
@@ -1531,7 +1531,7 @@ Of the girls born in Uzbekistan in 1957, **about 27 out of 100** died before the
   - Sex: Female
   - Area: Town or city
 - **The household you were born into**
-  - Households in Uzbekistan living on less than yours, at your birth: about 85 out of 100
+  - Households in Uzbekistan living on less than yours, at your birth: about 82 out of 100
   - Your mother's schooling: Primary school
   - Your father's schooling: College or university
   - Drawn from: Published tables
@@ -1542,7 +1542,7 @@ Of the girls born in Uzbekistan in 1957, **about 27 out of 100** died before the
   - Children you had: 6
 - **Your household as an adult**
   - Country you lived in: Uzbekistan
-  - Households in Uzbekistan living on less than yours: about 94 out of 100
+  - Households in Uzbekistan living on less than yours: about 95 out of 100
 - **Lifespan**
   - Year of death: 2016
   - Age at death: 59
@@ -1577,24 +1577,24 @@ On average, the women born in Armenia in 1990 are expected to have **about 1.8**
 
 As an adult, you live in Azerbaijan, where about 94 out of 100 households live on less than yours.
 
-Today, **about 80 out of 100** people in the world live on less than your household.
+Today, **about 85 out of 100** people in the world live on less than your household.
 
 In 2026, you are alive and 36 years old. You live in Azerbaijan.
 
 Of the boys born in Armenia in 1990, **about 92 out of 100** are still alive in 2026.
 
-If you stay in Azerbaijan, you can expect to live to **about 77**, on current projections.
+If you stay in Azerbaijan, you can expect to live to **about 78**, on current projections.
 
 <details><summary>Number details</summary>
 
 - **about 1 in 1,640**: Range: 1 in 1,700 to 1 in 1,600. Based on: all births in the world in 1990. Data for 1990. Source: World Population Prospects 2024: Demographic Indicators (medium variant) (UN DESA Population Division). 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
-- **about 65 out of 100**: Range: 61 out of 100 to 70 out of 100. Based on: income or consumption per person of everyone in the world in 1990. Your household's place among households in Armenia is drawn at random, because no household survey covers it yet. For this year, the figures for Armenia are extended from its nearest household survey with economic growth. Data for 1990. Source: World Population Prospects 2024: Demographic Indicators (medium variant) (UN DESA Population Division). Source: Poverty and Inequality Platform: country estimates for every year (line-up, 2021 PPP) (World Bank). Source: Poverty and Inequality Platform: Percentiles (survey years, 2021 PPP) (World Bank). Source: World Inequality Database: top 1% pre-tax national income shares (World Inequality Lab). Source: Maddison Project Database 2023: GDP per capita (Groningen Growth and Development Centre). 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
+- **about 65 out of 100**: Range: 59 out of 100 to 68 out of 100. Based on: income or consumption per person of everyone in the world in 1990. Your household's place among households in Armenia is drawn at random, because no household survey covers it yet. For this year, the figures for Armenia are extended from its nearest household survey with economic growth. Data for 1990. Source: World Population Prospects 2024: Demographic Indicators (medium variant) (UN DESA Population Division). Source: Poverty and Inequality Platform: country estimates for every year (line-up, 2021 PPP) (World Bank). Source: Poverty and Inequality Platform: Percentiles (survey years, 2021 PPP) (World Bank). Source: World Inequality Database: top 1% pre-tax national income shares (World Inequality Lab). Source: Maddison Project Database 2023: GDP per capita (Groningen Growth and Development Centre). 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
 - **about 30 out of 100**: Range: 22 out of 100 to 41 out of 100. Based on: the schooling of men aged 30 to 34 living in Armenia in 2022, as projected by the Wittgenstein Centre. Data for 2022. Source: Wittgenstein Center (WIC) Population and Human Capital Projections - 2023, version V15: SSP2 (medium) projection by age, sex and education, 2020-2100 (Wittgenstein Centre for Demography and Global Human Capital (IIASA, OeAW, University of Vienna)). 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
 - **about 25 out of 100**: Range: 18 out of 100 to 29 out of 100. Based on: people born in Armenia living in other countries, by sex and age, and the population of Armenia by age. Data for 2024. Source: International Migrant Stock 2024: migrants by destination, origin and sex (1990-2024) (UN DESA Population Division). Source: International Migrant Stock 2020: migrants by age, sex and destination (1990-2020) (UN DESA Population Division). Source: World Population Prospects 2024: Population by 5-year age group and sex (estimates 1950-2023, medium-variant projections 2024-2100) (UN DESA Population Division). Source: Global Bilateral Migration Database: migrant stocks by origin, destination and sex, 1960-2000 (World Bank). 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
 - **about 1.8**: Range: 1.7 to 2.0. Based on: births by age of mother in Armenia each year, added up over the lives of the women born in 1990 (partly from projections). Births are counted by the age of the mother only, so the same averages stand for men. Data for 2000–2044. Source: World Population Prospects 2024: Fertility by 5-year age group of mother (estimates 1950-2023, medium-variant projections 2024-2100) (UN DESA Population Division). Figures for 2024 and later are projections, not estimates. 90% of 200 plausible versions of the data fall in this range. The range combines the margins of error published with the sources and, where none is published, assumed ones.
-- **about 80 out of 100**: Range: 75 out of 100 to 92 out of 100. Based on: income or consumption per person of everyone in the world in 2026. Your household's place among households in Azerbaijan is drawn from the household you were born into and your own schooling, following them as closely as surveys find adults' incomes follow their parents' and their schooling. No estimate of how closely incomes follow parents' incomes is published for Armenia, so the average of the countries in its region is used. For this year, the figures for Azerbaijan are extended from its nearest household survey with economic growth. Data for 2026. Source: World Population Prospects 2024: Demographic Indicators (medium variant) (UN DESA Population Division). Source: Poverty and Inequality Platform: country estimates for every year (line-up, 2021 PPP) (World Bank). Source: Poverty and Inequality Platform: Percentiles (survey years, 2021 PPP) (World Bank). Source: World Inequality Database: top 1% pre-tax national income shares (World Inequality Lab). Source: Maddison Project Database 2023: GDP per capita (Groningen Growth and Development Centre). Source: Global Database on Intergenerational Income Mobility (World Bank). Figures for 2024 and later are projections, not estimates. 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
+- **about 85 out of 100**: Range: 76 out of 100 to 93 out of 100. Based on: income or consumption per person of everyone in the world in 2026. Your household's place among households in Azerbaijan is drawn from the household you were born into and your own schooling, following them as closely as surveys find adults' incomes follow their parents' and their schooling. No estimate of how closely incomes follow parents' incomes is published for Armenia, so the average of the countries in its region is used. For this year, the figures for Azerbaijan are extended from its nearest household survey with economic growth. Data for 2026. Source: World Population Prospects 2024: Demographic Indicators (medium variant) (UN DESA Population Division). Source: Poverty and Inequality Platform: country estimates for every year (line-up, 2021 PPP) (World Bank). Source: Poverty and Inequality Platform: Percentiles (survey years, 2021 PPP) (World Bank). Source: World Inequality Database: top 1% pre-tax national income shares (World Inequality Lab). Source: Maddison Project Database 2023: GDP per capita (Groningen Growth and Development Centre). Source: Global Database on Intergenerational Income Mobility (World Bank). Figures for 2024 and later are projections, not estimates. 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
 - **about 92 out of 100**: Range: 91 out of 100 to 93 out of 100. Based on: boys born in Armenia in 1990. Data for 1990–2025. Source: World Population Prospects 2024: Complete life tables by sex (estimates 1950-2023, medium-variant projections 2024-2100) (UN DESA Population Division). Figures for 2024 and later are projections, not estimates. 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
-- **about 77**: Range: 75 to 79 years. Based on: life tables and projections for men in Azerbaijan, with death risk adjusted for the household you were born into (its wealth fifth: the 2nd fifth in Armenia). Data for 1990–2090. Source: World Population Prospects 2024: Complete life tables by sex (estimates 1950-2023, medium-variant projections 2024-2100) (UN DESA Population Division). Source: The DHS Program STATcompiler: infant and child mortality by household wealth quintile (ten years before each survey) (ICF, The DHS Program). Source: Childhood socioeconomic circumstances and adult mortality: a systematic review and meta-analysis (The Lancet Public Health). Figures for 2024 and later are projections, not estimates. 90% of 200 plausible versions of the data fall in this range. The range combines the margins of error published with the sources and, where none is published, assumed ones.
+- **about 78**: Range: 76 to 79 years. Based on: life tables and projections for men in Azerbaijan, with death risk adjusted for the household you were born into (its wealth fifth: the 2nd fifth in Armenia). Data for 1990–2090. Source: World Population Prospects 2024: Complete life tables by sex (estimates 1950-2023, medium-variant projections 2024-2100) (UN DESA Population Division). Source: The DHS Program STATcompiler: infant and child mortality by household wealth quintile (ten years before each survey) (ICF, The DHS Program). Source: Childhood socioeconomic circumstances and adult mortality: a systematic review and meta-analysis (The Lancet Public Health). Figures for 2024 and later are projections, not estimates. 90% of 200 plausible versions of the data fall in this range. The range combines the margins of error published with the sources and, where none is published, assumed ones.
 
 </details>
 
@@ -1606,7 +1606,7 @@ If you stay in Azerbaijan, you can expect to live to **about 77**, on current pr
   - Sex: Male
   - Area: Town or city
 - **The household you were born into**
-  - Households in Armenia living on less than yours, at your birth: about 33 out of 100
+  - Households in Armenia living on less than yours, at your birth: about 28 out of 100
   - Your mother's schooling: Secondary school
   - Your father's schooling: Secondary school
   - Drawn from: Published tables
@@ -1648,7 +1648,7 @@ You have had 6 children.
 
 On average, the women born in Saudi Arabia in 1967 had **about 4.7** children.
 
-As an adult, you live in Saudi Arabia, where about 72 out of 100 households live on less than yours.
+As an adult, you live in Saudi Arabia, where about 71 out of 100 households live on less than yours.
 
 Today, **about 95 out of 100** people in the world live on less than your household.
 
@@ -1661,7 +1661,7 @@ If you stay in Saudi Arabia, you can expect to live to **about 85**, on current 
 <details><summary>Number details</summary>
 
 - **about 1 in 740**: Range: 1 in 840 to 1 in 670. Based on: all births in the world in 1967. Data for 1967. Source: World Population Prospects 2024: Demographic Indicators (medium variant) (UN DESA Population Division). 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
-- **about 95 out of 100**: Range: 92 out of 100 to 99 out of 100. Based on: income or consumption per person of everyone in the world in 1967. Your household's place among households in Saudi Arabia is drawn at random, because no household survey covers it yet. Figures before 1981 are carried back from later surveys with economic growth, so they are less certain. Data for 1967. Source: World Population Prospects 2024: Demographic Indicators (medium variant) (UN DESA Population Division). Source: Poverty and Inequality Platform: country estimates for every year (line-up, 2021 PPP) (World Bank). Source: Poverty and Inequality Platform: Percentiles (survey years, 2021 PPP) (World Bank). Source: World Inequality Database: top 1% pre-tax national income shares (World Inequality Lab). Source: Maddison Project Database 2023: GDP per capita (Groningen Growth and Development Centre). 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
+- **about 95 out of 100**: Range: 90 out of 100 to 99 out of 100. Based on: income or consumption per person of everyone in the world in 1967. Your household's place among households in Saudi Arabia is drawn at random, because no household survey covers it yet. Figures before 1981 are carried back from later surveys with economic growth, so they are less certain. Data for 1967. Source: World Population Prospects 2024: Demographic Indicators (medium variant) (UN DESA Population Division). Source: Poverty and Inequality Platform: country estimates for every year (line-up, 2021 PPP) (World Bank). Source: Poverty and Inequality Platform: Percentiles (survey years, 2021 PPP) (World Bank). Source: World Inequality Database: top 1% pre-tax national income shares (World Inequality Lab). Source: Maddison Project Database 2023: GDP per capita (Groningen Growth and Development Centre). 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
 - **about 60 out of 100**: Range: 53 out of 100 to 68 out of 100. Based on: the schooling of men aged 30 to 34 living in Saudi Arabia in 1999, as reconstructed by the Wittgenstein Centre. Data for 1999. Source: Reconstructed population by age, sex and educational attainment for 185 countries and areas, 1950-2020 (WIC2023 back-projection), version 2 (Wittgenstein Centre for Demography and Global Human Capital (IIASA, OeAW, University of Vienna)). 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
 - **about 4.7**: Range: 4.4 to 5.0. Based on: births by age of mother in Saudi Arabia each year, added up over the lives of the women born in 1967. Births are counted by the age of the mother only, so the same averages stand for men. Data for 1977–2021. Source: World Population Prospects 2024: Fertility by 5-year age group of mother (estimates 1950-2023, medium-variant projections 2024-2100) (UN DESA Population Division). 90% of 200 plausible versions of the data fall in this range. The range combines the margins of error published with the sources and, where none is published, assumed ones.
 - **about 95 out of 100**: Range: 89 out of 100 to 98 out of 100. Based on: income or consumption per person of everyone in the world in 2026. Your household's place among households in Saudi Arabia is drawn from the household you were born into and your own schooling, following them as closely as surveys find adults' incomes follow their parents' and their schooling. No estimate of how closely incomes follow parents' incomes is published for Saudi Arabia, so the average of the countries in its region is used. No household survey covers Saudi Arabia; the figures for it are modeled. Data for 2026. Source: World Population Prospects 2024: Demographic Indicators (medium variant) (UN DESA Population Division). Source: Poverty and Inequality Platform: country estimates for every year (line-up, 2021 PPP) (World Bank). Source: Poverty and Inequality Platform: Percentiles (survey years, 2021 PPP) (World Bank). Source: World Inequality Database: top 1% pre-tax national income shares (World Inequality Lab). Source: Maddison Project Database 2023: GDP per capita (Groningen Growth and Development Centre). Source: Global Database on Intergenerational Income Mobility (World Bank). Figures for 2024 and later are projections, not estimates. 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
@@ -1678,7 +1678,7 @@ If you stay in Saudi Arabia, you can expect to live to **about 85**, on current 
   - Sex: Male
   - Area: Rural area
 - **The household you were born into**
-  - Households in Saudi Arabia living on less than yours, at your birth: about 78 out of 100
+  - Households in Saudi Arabia living on less than yours, at your birth: about 70 out of 100
   - Your mother's schooling: Never went to school
   - Your father's schooling: Some primary school
   - Drawn from: Published tables
@@ -1689,7 +1689,7 @@ If you stay in Saudi Arabia, you can expect to live to **about 85**, on current 
   - Children: 6
 - **Your household as an adult**
   - Country you live in: Saudi Arabia
-  - Households in Saudi Arabia living on less than yours: about 72 out of 100
+  - Households in Saudi Arabia living on less than yours: about 71 out of 100
 - **Lifespan**
   - Age in 2026: 59
 
@@ -1707,7 +1707,7 @@ Your family lived in a town or city.
 
 Your mother and your father had both studied at a college or university after secondary school.
 
-In 1991, **about 90 out of 100** people in the world lived on less than the household you were born into.
+In 1991, **about 88 out of 100** people in the world lived on less than the household you were born into.
 
 You finished secondary school, then a course at a college or university.
 
@@ -1717,7 +1717,7 @@ So far, you have had one child.
 
 On average, the women born in France in 1991 are expected to have **about 2.0** children.
 
-As an adult, you live in France, where about 76 out of 100 households live on less than yours.
+As an adult, you live in France, where about 77 out of 100 households live on less than yours.
 
 Today, **about 95 out of 100** people in the world live on less than your household.
 
@@ -1725,17 +1725,17 @@ In 2026, you are alive and 35 years old.
 
 Of the boys born in France in 1991, **about 98 out of 100** are still alive in 2026.
 
-If you stay in France, you can expect to live to **about 86**, on current projections.
+If you stay in France, you can expect to live to **about 85**, on current projections.
 
 <details><summary>Number details</summary>
 
 - **about 1 in 180**: Range: 1 in 190 to 1 in 170. Based on: all births in the world in 1991. Data for 1991. Source: World Population Prospects 2024: Demographic Indicators (medium variant) (UN DESA Population Division). 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
-- **about 90 out of 100**: Range: 88 out of 100 to 92 out of 100. Based on: income or consumption per person of everyone in the world in 1991. Your household's place among households in France is drawn at random, because no household survey covers it yet. For this year, the figures for France are interpolated between household surveys. Data for 1991. Source: World Population Prospects 2024: Demographic Indicators (medium variant) (UN DESA Population Division). Source: Poverty and Inequality Platform: country estimates for every year (line-up, 2021 PPP) (World Bank). Source: Poverty and Inequality Platform: Percentiles (survey years, 2021 PPP) (World Bank). Source: World Inequality Database: top 1% pre-tax national income shares (World Inequality Lab). Source: Maddison Project Database 2023: GDP per capita (Groningen Growth and Development Centre). 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
+- **about 88 out of 100**: Range: 86 out of 100 to 90 out of 100. Based on: income or consumption per person of everyone in the world in 1991. Your household's place among households in France is drawn at random, because no household survey covers it yet. For this year, the figures for France are interpolated between household surveys. Data for 1991. Source: World Population Prospects 2024: Demographic Indicators (medium variant) (UN DESA Population Division). Source: Poverty and Inequality Platform: country estimates for every year (line-up, 2021 PPP) (World Bank). Source: Poverty and Inequality Platform: Percentiles (survey years, 2021 PPP) (World Bank). Source: World Inequality Database: top 1% pre-tax national income shares (World Inequality Lab). Source: Maddison Project Database 2023: GDP per capita (Groningen Growth and Development Centre). 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
 - **about 50 out of 100**: Range: 36 out of 100 to 59 out of 100. Based on: the schooling of men aged 30 to 34 living in France in 2023, as projected by the Wittgenstein Centre. Data for 2023. Source: Wittgenstein Center (WIC) Population and Human Capital Projections - 2023, version V15: SSP2 (medium) projection by age, sex and education, 2020-2100 (Wittgenstein Centre for Demography and Global Human Capital (IIASA, OeAW, University of Vienna)). 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
 - **about 2.0**: Range: 1.9 to 2.1. Based on: births by age of mother in France each year, added up over the lives of the women born in 1991 (partly from projections). Births are counted by the age of the mother only, so the same averages stand for men. Data for 2001–2045. Source: World Population Prospects 2024: Fertility by 5-year age group of mother (estimates 1950-2023, medium-variant projections 2024-2100) (UN DESA Population Division). Figures for 2024 and later are projections, not estimates. 90% of 200 plausible versions of the data fall in this range. The range combines the margins of error published with the sources and, where none is published, assumed ones.
 - **about 95 out of 100**: Range: 93 out of 100 to 96 out of 100. Based on: income or consumption per person of everyone in the world in 2026. Your household's place among households in France is drawn from the household you were born into and your own schooling, following them as closely as surveys find adults' incomes follow their parents' and their schooling. For this year, the figures for France are extended from its nearest household survey with economic growth. Data for 2026. Source: World Population Prospects 2024: Demographic Indicators (medium variant) (UN DESA Population Division). Source: Poverty and Inequality Platform: country estimates for every year (line-up, 2021 PPP) (World Bank). Source: Poverty and Inequality Platform: Percentiles (survey years, 2021 PPP) (World Bank). Source: World Inequality Database: top 1% pre-tax national income shares (World Inequality Lab). Source: Maddison Project Database 2023: GDP per capita (Groningen Growth and Development Centre). Source: Global Database on Intergenerational Income Mobility (World Bank). Figures for 2024 and later are projections, not estimates. 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
 - **about 98 out of 100**: Range: 97 out of 100 to 98 out of 100. Based on: boys born in France in 1991. Data for 1991–2025. Source: World Population Prospects 2024: Complete life tables by sex (estimates 1950-2023, medium-variant projections 2024-2100) (UN DESA Population Division). Figures for 2024 and later are projections, not estimates. 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
-- **about 86**: Range: 85 to 87 years. Based on: life tables and projections for men in France, with death risk adjusted for the household you were born into (its wealth fifth: the 3rd fifth in France). Data for 1991–2091. Source: World Population Prospects 2024: Complete life tables by sex (estimates 1950-2023, medium-variant projections 2024-2100) (UN DESA Population Division). Source: The DHS Program STATcompiler: infant and child mortality by household wealth quintile (ten years before each survey) (ICF, The DHS Program). Source: Childhood socioeconomic circumstances and adult mortality: a systematic review and meta-analysis (The Lancet Public Health). Figures for 2024 and later are projections, not estimates. 90% of 200 plausible versions of the data fall in this range. The range combines the margins of error published with the sources and, where none is published, assumed ones.
+- **about 85**: Range: 84 to 86 years. Based on: life tables and projections for men in France, with death risk adjusted for the household you were born into (its wealth fifth: the 2nd fifth in France). Data for 1991–2091. Source: World Population Prospects 2024: Complete life tables by sex (estimates 1950-2023, medium-variant projections 2024-2100) (UN DESA Population Division). Source: The DHS Program STATcompiler: infant and child mortality by household wealth quintile (ten years before each survey) (ICF, The DHS Program). Source: Childhood socioeconomic circumstances and adult mortality: a systematic review and meta-analysis (The Lancet Public Health). Figures for 2024 and later are projections, not estimates. 90% of 200 plausible versions of the data fall in this range. The range combines the margins of error published with the sources and, where none is published, assumed ones.
 
 </details>
 
@@ -1747,7 +1747,7 @@ If you stay in France, you can expect to live to **about 86**, on current projec
   - Sex: Male
   - Area: Town or city
 - **The household you were born into**
-  - Households in France living on less than yours, at your birth: about 46 out of 100
+  - Households in France living on less than yours, at your birth: about 35 out of 100
   - Your mother's schooling: College or university
   - Your father's schooling: College or university
   - Drawn from: Published tables
@@ -1758,7 +1758,7 @@ If you stay in France, you can expect to live to **about 86**, on current projec
   - Children so far: 1
 - **Your household as an adult**
   - Country you live in: France
-  - Households in France living on less than yours: about 76 out of 100
+  - Households in France living on less than yours: about 77 out of 100
 - **Lifespan**
   - Age in 2026: 35
 
@@ -1776,7 +1776,7 @@ Your family lived in a town or city.
 
 Your mother had never been to school, and your father had finished lower secondary school.
 
-In 1951, **about 85 out of 100** people in the world lived on less than the household you were born into.
+In 1951, **about 70 out of 100** people in the world lived on less than the household you were born into.
 
 You died in 1952, when you were one year old.
 
@@ -1785,7 +1785,7 @@ Of the boys born in Eritrea in 1951, **about 30 out of 100** died before their 2
 <details><summary>Number details</summary>
 
 - **about 1 in 2,500**: Range: 1 in 3,000 to 1 in 2,200. Based on: all births in the world in 1951. Data for 1951. Source: World Population Prospects 2024: Demographic Indicators (medium variant) (UN DESA Population Division). 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
-- **about 85 out of 100**: Range: 77 out of 100 to 94 out of 100. Based on: income or consumption per person of everyone in the world in 1951. Your household's place among households in Eritrea is drawn at random, because no household survey covers it yet. Figures before 1981 are carried back from later surveys with economic growth, so they are less certain. Data for 1951. Source: World Population Prospects 2024: Demographic Indicators (medium variant) (UN DESA Population Division). Source: Poverty and Inequality Platform: country estimates for every year (line-up, 2021 PPP) (World Bank). Source: Poverty and Inequality Platform: Percentiles (survey years, 2021 PPP) (World Bank). Source: World Inequality Database: top 1% pre-tax national income shares (World Inequality Lab). Source: Maddison Project Database 2023: GDP per capita (Groningen Growth and Development Centre). 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
+- **about 70 out of 100**: Range: 61 out of 100 to 86 out of 100. Based on: income or consumption per person of everyone in the world in 1951. Your household's place among households in Eritrea is drawn at random, because no household survey covers it yet. Figures before 1981 are carried back from later surveys with economic growth, so they are less certain. Data for 1951. Source: World Population Prospects 2024: Demographic Indicators (medium variant) (UN DESA Population Division). Source: Poverty and Inequality Platform: country estimates for every year (line-up, 2021 PPP) (World Bank). Source: Poverty and Inequality Platform: Percentiles (survey years, 2021 PPP) (World Bank). Source: World Inequality Database: top 1% pre-tax national income shares (World Inequality Lab). Source: Maddison Project Database 2023: GDP per capita (Groningen Growth and Development Centre). 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
 - **about 30 out of 100**: Range: 22 out of 100 to 35 out of 100. Based on: boys born in Eritrea in 1951. Data for 1951–1952. Source: World Population Prospects 2024: Complete life tables by sex (estimates 1950-2023, medium-variant projections 2024-2100) (UN DESA Population Division). 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
 
 </details>
@@ -1798,7 +1798,7 @@ Of the boys born in Eritrea in 1951, **about 30 out of 100** died before their 2
   - Sex: Male
   - Area: Town or city
 - **The household you were born into**
-  - Households in Eritrea living on less than yours, at your birth: about 99 out of 100
+  - Households in Eritrea living on less than yours, at your birth: about 98 out of 100
   - Your mother's schooling: Never went to school
   - Your father's schooling: Lower secondary school
   - Drawn from: Published tables
@@ -1830,7 +1830,7 @@ You have had 2 children.
 
 On average, the women born in Kosovo in 1962 had **about 3.5** children.
 
-As an adult, you live in Kosovo, where about 20 out of 100 households live on less than yours.
+As an adult, you live in Kosovo, where about 18 out of 100 households live on less than yours.
 
 Today, **about 30 out of 100** people in the world live on less than your household.
 
@@ -1838,17 +1838,17 @@ In 2026, you are alive and 64 years old.
 
 Of the boys born in Kosovo in 1962, **about 60 out of 100** are still alive in 2026.
 
-If you stay in Kosovo, you can expect to live to **about 80**, on current projections.
+If you stay in Kosovo, you can expect to live to **about 81**, on current projections.
 
 <details><summary>Number details</summary>
 
 - **about 1 in 2,500**: Range: 1 in 2,900 to 1 in 2,200. Based on: all births in the world in 1962. Data for 1962. Source: World Population Prospects 2024: Demographic Indicators (medium variant) (UN DESA Population Division). 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
-- **about 30 out of 100**: Range: 19 out of 100 to 44 out of 100. Based on: income or consumption per person of everyone in the world in 1962. Your household's place among households in Kosovo is drawn at random, because no household survey covers it yet. Figures before 1981 are carried back from later surveys with economic growth, so they are less certain. Data for 1962. Source: World Population Prospects 2024: Demographic Indicators (medium variant) (UN DESA Population Division). Source: Poverty and Inequality Platform: country estimates for every year (line-up, 2021 PPP) (World Bank). Source: Poverty and Inequality Platform: Percentiles (survey years, 2021 PPP) (World Bank). Source: World Inequality Database: top 1% pre-tax national income shares (World Inequality Lab). Source: Maddison Project Database 2023: GDP per capita (Groningen Growth and Development Centre). 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
+- **about 30 out of 100**: Range: 18 out of 100 to 42 out of 100. Based on: income or consumption per person of everyone in the world in 1962. Your household's place among households in Kosovo is drawn at random, because no household survey covers it yet. Figures before 1981 are carried back from later surveys with economic growth, so they are less certain. Data for 1962. Source: World Population Prospects 2024: Demographic Indicators (medium variant) (UN DESA Population Division). Source: Poverty and Inequality Platform: country estimates for every year (line-up, 2021 PPP) (World Bank). Source: Poverty and Inequality Platform: Percentiles (survey years, 2021 PPP) (World Bank). Source: World Inequality Database: top 1% pre-tax national income shares (World Inequality Lab). Source: Maddison Project Database 2023: GDP per capita (Groningen Growth and Development Centre). 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
 - **about 80 out of 100**: Range: 59 out of 100 to 88 out of 100. Based on: the schooling of men aged 30 to 34 living in Kosovo in 1994, as reconstructed by the Wittgenstein Centre. No schooling table is published for Kosovo, so the figures are the average of the countries in its region. Data for 1994. Source: Reconstructed population by age, sex and educational attainment for 185 countries and areas, 1950-2020 (WIC2023 back-projection), version 2 (Wittgenstein Centre for Demography and Global Human Capital (IIASA, OeAW, University of Vienna)). 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
 - **about 3.5**: Range: 3.2 to 3.7. Based on: births by age of mother in Kosovo each year, added up over the lives of the women born in 1962. Births are counted by the age of the mother only, so the same averages stand for men. Data for 1972–2016. Source: World Population Prospects 2024: Fertility by 5-year age group of mother (estimates 1950-2023, medium-variant projections 2024-2100) (UN DESA Population Division). 90% of 200 plausible versions of the data fall in this range. The range combines the margins of error published with the sources and, where none is published, assumed ones.
-- **about 30 out of 100**: Range: 24 out of 100 to 41 out of 100. Based on: income or consumption per person of everyone in the world in 2026. Your household's place among households in Kosovo is drawn from the household you were born into and your own schooling, following them as closely as surveys find adults' incomes follow their parents' and their schooling. For this year, the figures for Kosovo are extended from its nearest household survey with economic growth. Data for 2026. Source: World Population Prospects 2024: Demographic Indicators (medium variant) (UN DESA Population Division). Source: Poverty and Inequality Platform: country estimates for every year (line-up, 2021 PPP) (World Bank). Source: Poverty and Inequality Platform: Percentiles (survey years, 2021 PPP) (World Bank). Source: World Inequality Database: top 1% pre-tax national income shares (World Inequality Lab). Source: Maddison Project Database 2023: GDP per capita (Groningen Growth and Development Centre). Source: Global Database on Intergenerational Income Mobility (World Bank). Figures for 2024 and later are projections, not estimates. 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
+- **about 30 out of 100**: Range: 22 out of 100 to 38 out of 100. Based on: income or consumption per person of everyone in the world in 2026. Your household's place among households in Kosovo is drawn from the household you were born into and your own schooling, following them as closely as surveys find adults' incomes follow their parents' and their schooling. For this year, the figures for Kosovo are extended from its nearest household survey with economic growth. Data for 2026. Source: World Population Prospects 2024: Demographic Indicators (medium variant) (UN DESA Population Division). Source: Poverty and Inequality Platform: country estimates for every year (line-up, 2021 PPP) (World Bank). Source: Poverty and Inequality Platform: Percentiles (survey years, 2021 PPP) (World Bank). Source: World Inequality Database: top 1% pre-tax national income shares (World Inequality Lab). Source: Maddison Project Database 2023: GDP per capita (Groningen Growth and Development Centre). Source: Global Database on Intergenerational Income Mobility (World Bank). Figures for 2024 and later are projections, not estimates. 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
 - **about 60 out of 100**: Range: 53 out of 100 to 65 out of 100. Based on: boys born in Kosovo in 1962. Data for 1962–2025. Source: World Population Prospects 2024: Complete life tables by sex (estimates 1950-2023, medium-variant projections 2024-2100) (UN DESA Population Division). Figures for 2024 and later are projections, not estimates. 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
-- **about 80**: Range: 79 to 82 years. Based on: life tables and projections for men in Kosovo, with death risk adjusted for the household you were born into (its wealth fifth: the poorest fifth in Kosovo). Data for 1962–2062. Source: World Population Prospects 2024: Complete life tables by sex (estimates 1950-2023, medium-variant projections 2024-2100) (UN DESA Population Division). Source: The DHS Program STATcompiler: infant and child mortality by household wealth quintile (ten years before each survey) (ICF, The DHS Program). Source: Childhood socioeconomic circumstances and adult mortality: a systematic review and meta-analysis (The Lancet Public Health). Figures for 2024 and later are projections, not estimates. 90% of 200 plausible versions of the data fall in this range. The range combines the margins of error published with the sources and, where none is published, assumed ones.
+- **about 81**: Range: 79 to 82 years. Based on: life tables and projections for men in Kosovo, with death risk adjusted for the household you were born into (its wealth fifth: the poorest fifth in Kosovo). Data for 1962–2062. Source: World Population Prospects 2024: Complete life tables by sex (estimates 1950-2023, medium-variant projections 2024-2100) (UN DESA Population Division). Source: The DHS Program STATcompiler: infant and child mortality by household wealth quintile (ten years before each survey) (ICF, The DHS Program). Source: Childhood socioeconomic circumstances and adult mortality: a systematic review and meta-analysis (The Lancet Public Health). Figures for 2024 and later are projections, not estimates. 90% of 200 plausible versions of the data fall in this range. The range combines the margins of error published with the sources and, where none is published, assumed ones.
 
 </details>
 
@@ -1860,7 +1860,7 @@ If you stay in Kosovo, you can expect to live to **about 80**, on current projec
   - Sex: Male
   - Area: Rural area
 - **The household you were born into**
-  - Households in Kosovo living on less than yours, at your birth: about 14 out of 100
+  - Households in Kosovo living on less than yours, at your birth: about 12 out of 100
   - Your mother's schooling: Lower secondary school
   - Your father's schooling: Primary school
   - Drawn from: Published tables
@@ -1871,7 +1871,7 @@ If you stay in Kosovo, you can expect to live to **about 80**, on current projec
   - Children: 2
 - **Your household as an adult**
   - Country you live in: Kosovo
-  - Households in Kosovo living on less than yours: about 20 out of 100
+  - Households in Kosovo living on less than yours: about 18 out of 100
 - **Lifespan**
   - Age in 2026: 64
 

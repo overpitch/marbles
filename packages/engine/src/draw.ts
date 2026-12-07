@@ -18,6 +18,7 @@
 import { ADULT_MIN_AGE, sampleAdultRank } from './adult-wealth.ts';
 import { dexp } from './dmath.ts';
 import { CHILDREN_MIN_AGE, fertilitySources, sampleChildren } from './fertility.ts';
+import { birthTenths, positionAt, rankAt } from './births.ts';
 import { familySources, sampleFamily } from './family.ts';
 import { sampleHand } from './hand.ts';
 import { destinationWeights, moveProbability } from './migration.ts';
@@ -149,8 +150,9 @@ export function globalPercentile(
 }
 
 /**
- * The household's place on the world scale. Within a hand's wealth decile the rank is uniform;
- * without a hand it is uniform over the whole country.
+ * The household's place in the country and on the world scale. Within a hand's wealth decile
+ * the rank is uniform; without a hand the birth's position among the year's births is uniform
+ * and the rank follows from the births' mix of wealth fifths (births.ts).
  */
 export function sampleBirthWealth(
   country: CountryShard,
@@ -160,10 +162,24 @@ export function sampleBirthWealth(
   hand: BirthHand = { tier: 'none' },
 ): BirthWealth {
   const u = stream.uniform();
-  const rank = hand.tier === 'survey' ? (hand.wealthDecile - 1 + u) / 10 : u;
+  const tenths = birthTenths(country, birthYear, hand, world);
+  let rank: number;
+  let position: number;
+  if (hand.tier === 'survey') {
+    rank = (hand.wealthDecile - 1 + u) / 10;
+    position = positionAt(tenths, rank);
+  } else {
+    position = u;
+    rank = rankAt(tenths, u);
+  }
   const basis = country.wealth.basis[birthYear - country.startYear];
   if (basis === undefined) throw new Error(`${country.iso3}: no wealth basis for ${birthYear}`);
-  return { rank, globalPercentile: globalPercentile(country, birthYear, rank, world), basis };
+  return {
+    rank,
+    position,
+    globalPercentile: globalPercentile(country, birthYear, rank, world),
+    basis,
+  };
 }
 
 /**
@@ -281,7 +297,7 @@ export async function drawPerson(data: DataSource, opts: DrawOptions): Promise<D
   );
   const hand =
     surveyHand.tier === 'none' && country.family
-      ? sampleFamily(country, birthYear, wealth.rank, world, seed)
+      ? sampleFamily(country, birthYear, wealth.position, world, seed)
       : surveyHand;
   const profile = mortalityProfile(country, birthYear, wealth.rank, hand, world);
   const { life, moves, residence } = await walkLife(
@@ -299,7 +315,7 @@ export async function drawPerson(data: DataSource, opts: DrawOptions): Promise<D
   // children depend on it), and shown from SCHOOLING_MIN_AGE.
   const position =
     reached >= SCHOOL_START_AGE
-      ? schoolingPosition(country, sex, birthYear, hand, wealth.rank, world, seed)
+      ? schoolingPosition(country, sex, birthYear, hand, wealth.position, world, seed)
       : null;
   const level = position?.level ?? null;
   const schooling = level && reached >= SCHOOLING_MIN_AGE ? { level } : null;
@@ -310,7 +326,16 @@ export async function drawPerson(data: DataSource, opts: DrawOptions): Promise<D
   const children = reached >= CHILDREN_MIN_AGE || born > 0 ? { count: born } : null;
   let adultWealth: DrawnPerson['adultWealth'] = null;
   if (position && reached >= ADULT_MIN_AGE) {
-    const rank = sampleAdultRank(country, birthYear, wealth.rank, position.z, world, seed);
+    const rank = sampleAdultRank(
+      country,
+      sex,
+      birthYear,
+      hand,
+      wealth.position,
+      position.z,
+      world,
+      seed,
+    );
     const year = life.status === 'dead' ? life.deathYear : manifest.referenceYear;
     adultWealth = {
       rank,

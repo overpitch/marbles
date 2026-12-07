@@ -32,6 +32,14 @@ the fact that schooling itself follows the family (see
 imply that, at the same level of schooling, a richer family made a household poorer, the
 family's direct part is set to zero.
 
+Deaths in childhood fall more on poorer households, so among the drawn people who reach 25
+fewer were born into the poorest households than among all births. The adult household's place
+is therefore ranked among the drawn people of the same country, birth year and sex who reach
+25, so that adults fill each tenth of the country's households equally at that age, as they do
+in the surveys the scale comes from. Later deaths, which still fall more on households that were
+poorer at birth, then thin the poorer places again with age (see
+[How the model is checked](#checks)).
+
 ### On the world's scale {#adult-wealth-world}
 
 The household keeps the same place among its country's households over the drawn person's adult

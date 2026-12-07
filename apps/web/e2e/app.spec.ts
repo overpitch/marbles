@@ -141,7 +141,7 @@ test('the methodology page explains uncertainty and lists sources', async ({ pag
   ]) {
     await expect(page.locator(`#${id}`)).toBeVisible();
   }
-  await expect(page.locator('#sources + p + ul > li')).toHaveCount(21);
+  await expect(page.locator('#sources + p + ul > li')).toHaveCount(22);
   // The table of what each country's figures rest on, from the build's manifest.
   await page.getByText(/^What each country.s figures rest on/).click();
   const brazil = page.getByRole('row', { name: /^Brazil/ });

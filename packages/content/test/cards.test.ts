@@ -77,7 +77,7 @@ describe('data cards', () => {
         countryName: 'Mexico',
         countryNameIn: 'Mexico',
         sex: 'female',
-        wealth: { rank: 0.234, globalPercentile: 40, basis: 'survey' },
+        wealth: { rank: 0.234, position: 0.234, globalPercentile: 40, basis: 'survey' },
         hand: {
           tier: 'tables',
           urban: false,
@@ -160,7 +160,7 @@ describe('data cards', () => {
         countryName: 'Nigeria',
         countryNameIn: 'Nigeria',
         sex: 'male',
-        wealth: { rank: 0.001, globalPercentile: 5, basis: 'modeled' },
+        wealth: { rank: 0.001, position: 0.001, globalPercentile: 5, basis: 'modeled' },
         hand: { tier: 'none' },
       },
       life: { status: 'dead', deathYear: 1990, ageAtDeath: 0 },

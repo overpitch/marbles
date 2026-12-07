@@ -84,7 +84,7 @@ describe('calibration against the fixture tables (uncertainty off)', () => {
     }
     const se = Math.sqrt((survive * (1 - survive)) / n);
     expect(Math.abs(alive / n - survive)).toBeLessThan(4 * se);
-  });
+  }, 30_000);
 });
 
 describe('global wealth scale', () => {

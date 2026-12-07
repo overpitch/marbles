@@ -40,7 +40,7 @@ from .uncertainty import (
     basis,
 )
 
-SCHEMA_VERSION = 10  # keep in step with packages/engine/src/types.ts
+SCHEMA_VERSION = 11  # keep in step with packages/engine/src/types.ts
 MIN_BIRTH_YEAR = 1950
 REPLICATES = 200
 Q_SCALE = 10_000_000  # probabilities stored as integers per 10 million
@@ -69,6 +69,7 @@ FERTILITY_TABLE = INTERIM_DIR / "fertility" / "fertility.json"
 SRC_WPP_FERTILITY, SRC_CEB = "wpp2024-fertility", "dhs-statcompiler-ceb"
 FAMILY_TABLE = INTERIM_DIR / "family" / "family.json"
 SRC_WUP, SRC_FAMILY_RHO = "wup2025-urban", "dhs-statcompiler-family"
+SRC_BIRTHS_WEALTH = "dhs-statcompiler-tfr"
 
 
 def load_hands(iso3: str) -> tuple[dict[str, Any] | None, list[dict[str, str]]]:
@@ -324,6 +325,34 @@ def _country_rows(df: pl.DataFrame | pl.LazyFrame) -> Any:
     return df.filter(pl.col("LocTypeName") == "Country/Area")
 
 
+def load_tfr(start: int, end: int) -> pl.DataFrame:
+    """WPP total fertility rate by country and year: iso3, year, tfr."""
+    path = source_dir(SRC_INDICATORS) / "WPP2024_Demographic_Indicators_Medium.csv.gz"
+    df = pl.read_csv(
+        path,
+        columns=["ISO3_code", "Location", "LocTypeName", "Time", "TFR"],
+        infer_schema_length=20000,
+    )
+    out: pl.DataFrame = (
+        _country_rows(df)
+        .filter(pl.col("Time").is_between(start, end))
+        .select(
+            pl.col("ISO3_code").alias("iso3"),
+            pl.col("Time").alias("year"),
+            pl.col("TFR").cast(pl.Float64).alias("tfr"),
+        )
+        .sort("iso3", "year")
+    )
+    return out
+
+
+def _births_block(gradient: dict[str, Any] | None, iso3: str, start: int, end: int) -> Any:
+    """Births across the country's wealth fifths: the slope per year (see fertility/by_wealth)."""
+    if gradient is None or len(gradient["beta"]) != end - start + 1:
+        raise ValueError(f"{iso3}: no births-by-wealth slope for every year")
+    return {**gradient, "src": [SRC_BIRTHS_WEALTH, SRC_INDICATORS]}
+
+
 def load_indicators(start: int, end: int) -> pl.DataFrame:
     path = source_dir(SRC_INDICATORS) / "WPP2024_Demographic_Indicators_Medium.csv.gz"
     df = pl.read_csv(
@@ -478,7 +507,10 @@ def build(
     schooling = load_schooling()
     fertility = load_fertility()
     family = load_family()
+    from .fertility.by_wealth import births_by_wealth
     from .wealth.inputs import load_lineup
+
+    births_gradient = births_by_wealth(load_tfr(start, end), verbose=False)
 
     lineup_regions = dict(load_lineup().select("iso3", "region").unique().iter_rows())
     adult = persistence(sorted(ind["iso3"].unique().to_list()), lineup_regions)
@@ -537,6 +569,7 @@ def build(
             "qLogitSd": Q_LOGIT_SD.series(start, end),
             "qUncertainty": basis(),
             "wealth": _wealth_block(wealth.filter(pl.col("iso3") == iso3), start, end, iso3),
+            "birthsByWealth": _births_block(births_gradient.get(iso3), iso3, start, end),
             "hands": hands,
             "mortality": mortality,
             "migration": _migration_block(migration.get(iso3), available, start, end),
@@ -590,6 +623,7 @@ def build(
             SOURCES[SRC_CEB].manifest_entry(),
             SOURCES[SRC_WUP].manifest_entry(),
             SOURCES[SRC_FAMILY_RHO].manifest_entry(),
+            SOURCES[SRC_BIRTHS_WEALTH].manifest_entry(),
             SOURCES[SRC_INCOME_MOBILITY].manifest_entry(),
             SOURCES[world.SOURCE_ID].manifest_entry(),
         ]

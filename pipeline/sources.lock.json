@@ -4654,6 +4654,11 @@
     "sha256": "e5a1dc850bb1c7d1806449b2f6637fc4e4d73dcb441139345e492c3d8b00d316",
     "bytes": "311442"
   },
+  "dhs-api/tfr_by_wealth.json": {
+    "url": "https://api.dhsprogram.com/rest/dhs/data?f=json&indicatorIds=FE_FRTR_W_TFR&breakdown=all&characteristicCategory=wealth%20quintile&perpage=10000&returnFields=SurveyId,IndicatorId,CharacteristicCategory,CharacteristicLabel,Value,IsPreferred",
+    "sha256": "d2ccb279b8903ad83fb4f1b81729fb485c42fa1da28954e8c6893c4dc21fbd40",
+    "bytes": "248142"
+  },
   "dhs-statcompiler-family/schooling_men_1.json": {
     "url": "https://api.dhsprogram.com/rest/dhs/data?f=json&indicatorIds=ED_EDUC_M_NED,ED_EDUC_M_SPR,ED_EDUC_M_CPR,ED_EDUC_M_SSC,ED_EDUC_M_CSC,ED_EDUC_M_HGH&breakdown=all&characteristicCategory=wealth%20quintile&perpage=5000&page=1&returnFields=SurveyId,IndicatorId,CharacteristicCategory,CharacteristicLabel,Value,IsPreferred",
     "sha256": "9f46ef833da6c216b741fa183596229f895deb85000ae9fa7174549de7f7b4c2",

@@ -333,6 +333,20 @@ SOURCES: dict[str, Source] = {
             ),
         ),
         Source(
+            id="dhs-statcompiler-tfr",
+            title="The DHS Program STATcompiler: total fertility rate by household wealth "
+            "quintile (three years before each survey)",
+            publisher="ICF, The DHS Program",
+            edition="retrieved at fetch time (checksum in sources.lock.json)",
+            url="https://www.statcompiler.com/",
+            license="The DHS Program terms of use (free, with citation)",
+            citation=(
+                "ICF, 2026. The DHS Program STATcompiler. Funded by USAID. "
+                "http://www.statcompiler.com. Indicator FE_FRTR_W_TFR by wealth quintile, "
+                "all surveys."
+            ),
+        ),
+        Source(
             id="wup2025-urban",
             title="World Urbanization Prospects 2025: urban and rural population by national "
             "definitions, 1950-2050",

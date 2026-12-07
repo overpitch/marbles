@@ -1113,7 +1113,39 @@ Plan §8 row "Global wealth percentiles of the reference-year living cohort (PIP
   (31), 8.3% (71); pooled 9.3%. Wealth-linked child and adult mortality thin the poorest
   births, and the adult rank follows the birth rank; births are placed as if spread like
   people (no fertility gradient by household).
-- **Not yet:** a fix. Options: place births by household with the fertility gradient (more
-  births in poorer households, which offsets the mortality), and centre the adult rank on those
-  who reach 25 as `survivorCuts` does for schooling. Either changes every draw, so it waits
-  for a ruling on whether a cohort's living or its births should be uniform at a given age.
+- **Fixed** the same day (next entry), ruled by the user: both options.
+
+### Births by household wealth; adult ranks among those who reach 25 (2026-12-07)
+
+The user ruled both fixes for the within-country lean found by the living-households check.
+
+- **Data:** DHS STATcompiler total fertility rate by wealth quintile (`FE_FRTR_W_TFR`, new
+  source `dhs-statcompiler-tfr`): 316 surveys, 77 countries. Per survey, the slope β of log TFR
+  on the fifth's centred rank (median 0.85: the poorest fifth about twice the richest's births).
+  Across surveys β follows the survey's TFR as an inverted U (0.56 at 1.5, 0.91 at 3, 0.74 at
+  6): a Gaussian-kernel mean on log TFR (bandwidth 0.2), read at WPP's TFR for every country and
+  year; surveyed countries keep their mean residual, shrunk by n/(n+1); SD of β = residual SD
+  0.32 / √(1 + n). Never-surveyed countries (all high-income) take the curve alone.
+- **Shard (schema 11):** `birthsByWealth {beta[year], betaSd, basis: country | pooled, src}`.
+- **Engine (`births.ts`):** a birth draws its position u among the year's births; the rank
+  among people follows from the fifths' shares exp(β·c_q) (piecewise uniform within fifths),
+  or from the survey hand's own births by decile. `BirthWealth.position` is new. The family at
+  birth, the schooling copula and the adult copula use the position (their tables describe
+  births); mortality strata use the rank's fifth, with the cohort's initial weights the births'
+  shares (survival stays on the life tables: 696/696). `survivorFifths` (cached) gives the
+  survivors' fifth mix at 25 and the births' positions within each fifth, shared by
+  `survivorCuts` and the adult rank.
+- **Adult rank:** z_a = a·z_s + b·z_w + c·ε is placed through the distribution of z_a among
+  the cohort's drawn persons who reach 25 (a mixture over survivors' fifths, tabulated per
+  country × sex × year × hand tier × world on a 0.05 grid), so adult ranks are uniform within
+  the country at 25. This also fixes a compression for the tables tier, where corr(z_s, z_w) is
+  ρλ rather than ρ.
+- **Result (2026.0-m11):** within the country, adults 31 to 71 pooled 9.9% in the poorest
+  tenth, 10.2% in the richest; by cohort 9.4% (age 71) to 10.0% (31), before 8.3% to 9.4%. World scale,
+  adults pooled: poorest tenth 7.0% vs 6.8%, richest 11.1% vs 11.5%. Under 25 (household at
+  birth) the living now lean poor (13% in the poorest tenth at 11), as children do; the check
+  now scores only cohorts of 25 and over. Under-5 gap poorest/richest: India 2.65 to 2.84
+  (surveys 2.66 to 3.09), Nigeria 2.14 to 2.39 (surveys 1.99 to 3.24). Other checks unchanged.
+- **Not yet:** adult mortality by the adult household (the oldest still lean rich); women of
+  childbearing age taken as spread evenly over the fifths; DHS wealth fifths are of assets, the
+  scale's are of income or consumption per person.

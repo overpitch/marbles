@@ -7,14 +7,17 @@
  * schooling.ts). a and b are set so that z_a correlates with z_p by r (GDIM's income
  * elasticity, read as a correlation) and with z_s by kappa (assumed), given the correlation
  * rho of z_s with z_p (the schooling persistence). Where those imply a negative weight on the
- * parents, the weight is set to zero. The rank is held over adult life, and placed on the
- * world's income scale through the distribution of the country the drawn person lives in.
+ * parents, the weight is set to zero. z_p here is the household's position among the year's
+ * births (births.ts). The rank is z_a's place among the cohort's drawn persons who reach
+ * ADULT_MIN_AGE (deaths in childhood thin the poorer households), held over adult life, and
+ * placed on the world's income scale through the distribution of the country the drawn person
+ * lives in.
  */
 
 import { normCdf, probit } from './dmath.ts';
 import { Stream } from './prng.ts';
-import { schoolingRho } from './schooling.ts';
-import type { CountryShard } from './types.ts';
+import { schoolingRho, schoolingSlope, survivorFifths } from './schooling.ts';
+import type { BirthHand, CountryShard, Sex } from './types.ts';
 import type { World } from './world.ts';
 
 /** Income as an adult is shown for drawn people who reached this age. */
@@ -53,18 +56,84 @@ export function adultWeights(
   return { a, b, c: Math.sqrt(Math.max(0, 1 - (a * a + b * b + 2 * a * b * rho))) };
 }
 
-/** The adult household's rank (0-1) among the country's households. */
+/** Grid on which the adults' distribution is tabulated (z from −CDF_BOUND to CDF_BOUND). */
+const CDF_BOUND = 6;
+const CDF_STEP = 0.05;
+const cdfCache = new WeakMap<CountryShard, WeakMap<World, Map<string, number[]>>>();
+
+/**
+ * Distribution of z_a among the birth cohort's drawn persons who reach ADULT_MIN_AGE, tabulated:
+ * a mixture over the survivors' wealth fifths and the births' positions within each
+ * (schooling.ts), with z_a | z_w ~ N((a·s + b)·z_w, a²(1 − s²) + c²), s the slope of z_c on z_w.
+ */
+function adultCdfTable(
+  country: CountryShard,
+  sex: Sex,
+  birthYear: number,
+  hand: BirthHand,
+  world: World,
+): number[] {
+  const key = `${sex}:${birthYear}:${hand.tier}`;
+  let byWorld = cdfCache.get(country);
+  if (!byWorld) {
+    byWorld = new WeakMap();
+    cdfCache.set(country, byWorld);
+  }
+  let byKey = byWorld.get(world);
+  if (!byKey) {
+    byKey = new Map();
+    byWorld.set(world, byKey);
+  }
+  const hit = byKey.get(key);
+  if (hit) return hit;
+  const { a, b, c } = adultWeights(country, birthYear, world);
+  const { v, z } = survivorFifths(country, sex, birthYear, hand, world);
+  const s = schoolingSlope(country, birthYear, hand, world);
+  const slope = a * s + b;
+  const sd = Math.sqrt(Math.max(1e-9, a * a * (1 - s * s) + c * c));
+  const n = Math.round((2 * CDF_BOUND) / CDF_STEP);
+  const table: number[] = [];
+  for (let i = 0; i <= n; i++) {
+    const x = -CDF_BOUND + i * CDF_STEP;
+    let t = 0;
+    for (let q = 0; q < 5; q++) {
+      const zs = z[q]!;
+      let m = 0;
+      for (const zw of zs) m += normCdf((x - slope * zw) / sd);
+      t += (v[q]! * m) / zs.length;
+    }
+    table.push(t);
+  }
+  byKey.set(key, table);
+  return table;
+}
+
+function adultCdf(table: number[], x: number): number {
+  const f = (Math.min(CDF_BOUND, Math.max(-CDF_BOUND, x)) + CDF_BOUND) / CDF_STEP;
+  const i = Math.min(table.length - 2, Math.floor(f));
+  return table[i]! + (f - i) * (table[i + 1]! - table[i]!);
+}
+
+/**
+ * The adult household's rank (0-1) among the country's households: z_a placed among those of
+ * the birth cohort who reach ADULT_MIN_AGE, so that the ranks of adults are spread evenly over
+ * the country's households even though deaths in childhood fall more on poorer households.
+ */
 export function sampleAdultRank(
   country: CountryShard,
+  sex: Sex,
   birthYear: number,
-  birthRank: number,
+  hand: BirthHand,
+  /** The birth's position among the year's births (births.ts). */
+  birthPosition: number,
   schoolingZ: number,
   world: World,
   seed: number,
 ): number {
   const clamp = (u: number) => Math.min(1 - EDGE, Math.max(EDGE, u));
   const { a, b, c } = adultWeights(country, birthYear, world);
-  const zp = probit(clamp(birthRank));
+  const zw = probit(clamp(birthPosition));
   const eps = probit(clamp(new Stream(seed, 'life.adultWealth').uniform()));
-  return normCdf(a * schoolingZ + b * zp + c * eps);
+  const za = a * schoolingZ + b * zw + c * eps;
+  return clamp(adultCdf(adultCdfTable(country, sex, birthYear, hand, world), za));
 }

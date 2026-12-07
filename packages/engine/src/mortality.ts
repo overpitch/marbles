@@ -7,7 +7,8 @@
  *
  *     q_i(a, t) = q(a, t) × RR_i(a) / Σ_s w_s(a) RR_s(a)
  *
- * The weights w_s start at the cohort's mix of strata at birth and follow it as the cohort ages
+ * The weights w_s start at the cohort's mix of strata at birth (births.ts: poorer fifths have
+ * more births) and follow it as the cohort ages
  * (strata with higher risk thin out faster). The cohort's average death probability therefore
  * equals the life table's in every year, while poorer households lose more of their members.
  *
@@ -19,6 +20,7 @@
  * Everything here is arithmetic on the draw's world (plus dexp), so it is bit-reproducible.
  */
 
+import { birthShares } from './births.ts';
 import { dexp, shiftLogit } from './dmath.ts';
 import { surveyFor } from './hand.ts';
 import { perturbDist } from './sample.ts';
@@ -121,7 +123,7 @@ export function mortalityProfile(
   if (hand.tier !== 'survey' || !m.hand) {
     return {
       bands,
-      weights: [0.2, 0.2, 0.2, 0.2, 0.2],
+      weights: birthShares(country, birthYear, world),
       rr: g.map((gb) => [0, 1, 2, 3, 4].map((q) => dexp(gb * centredRank(q)))),
       person: quintileOf(rank),
     };

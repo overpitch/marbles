@@ -3,7 +3,7 @@
  * Bump SCHEMA_VERSION on any breaking change, in both places.
  */
 
-export const SCHEMA_VERSION = 10;
+export const SCHEMA_VERSION = 11;
 
 export interface SourceRef {
   id: string;
@@ -164,6 +164,20 @@ export interface WealthScale {
   gpSd: number[][];
   basis: WealthBasis[];
   uncertainty: UncertaintyBasis;
+  src: string[];
+}
+
+/**
+ * Births across the country's wealth fifths (births.ts): births in fifth q are in proportion to
+ * exp(β·c_q), c_q = +0.4 (poorest) to −0.4 (richest).
+ */
+export interface BirthsByWealth {
+  /** [yearIndex] slope β (DHS fertility by wealth quintile, read at the year's TFR). */
+  beta: number[];
+  /** SD of the shock on β. */
+  betaSd: number;
+  /** "country": the country's own surveys shift the pooled curve; "pooled": the curve alone. */
+  basis: 'country' | 'pooled';
   src: string[];
 }
 
@@ -351,6 +365,7 @@ export interface CountryShard {
   qLogitSd: number[];
   qUncertainty: UncertaintyBasis;
   wealth: WealthScale;
+  birthsByWealth: BirthsByWealth;
   /** Birth hands from household surveys, or null where none is available yet. */
   hands: BirthHands | null;
   mortality: MortalityGradients;
@@ -396,6 +411,11 @@ export type Sex = 'female' | 'male';
 export interface BirthWealth {
   /** Within-country rank of the household the drawn person is born into (0–1). */
   rank: number;
+  /**
+   * The birth's position among the year's births in the country (0–1, poorest first), which
+   * differs from the rank because poorer households have more births (births.ts).
+   */
+  position: number;
   /** Global percentile of that household in the birth year (0–100). */
   globalPercentile: number;
   basis: WealthBasis;

@@ -114,6 +114,12 @@ and men by schooling in each wealth quintile (ED_EDUC_W__, ED_EDUC_M_*) are publ
 from the DHS Program API, under the same terms as the mortality rates. Shards carry only three
 fitted correlations per country, not the survey tables.
 
+## DHS STATcompiler: fertility by wealth
+
+The total fertility rate by wealth quintile (FE_FRTR_W_TFR) is a published aggregate from the
+DHS Program API, under the same terms as the mortality rates. Shards carry one fitted slope per
+year and its margin, not the survey tables.
+
 ## IHME GBD
 
 To review before causes of death are added (M8). Expected: non-commercial use with attribution

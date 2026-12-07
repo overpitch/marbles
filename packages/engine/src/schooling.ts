@@ -11,13 +11,14 @@
  * - where a survey hand applies, by the higher of the mother's and father's schooling, drawn
  *   uniformly within that level's band of the cohort's parents (the hand tables give the band);
  * - where the family comes from published tables (family.ts), the parents' drawn position z_p;
- * - elsewhere, by the household's wealth rank within the country (assumed to stand in for the
- *   parents' schooling, with the same ρ).
+ * - elsewhere, by the household's place among the year's births (births.ts; assumed to stand in
+ *   for the parents' schooling, with the same ρ).
  *
  * The cohort's shares describe the people who reach adulthood, and child deaths fall more on
  * households with less income, so the level cut points are placed among the drawn persons who
  * reach SCHOOLING_MIN_AGE: the parents' positions are weighted by the birth cohort's mix of
- * wealth fifths at that age (the same mortality model the life walk uses), and the cut points
+ * wealth fifths at that age (the same mortality model the life walk uses; each fifth spans its
+ * share of the year's births, births.ts), and the cut points
  * on z_c solve, for each level k, P(z_c < c_k | reached the age) = the cohort's share below k.
  * Where the parents' position is drawn from the tables, it follows the wealth position with
  * correlation λ (family.ts), so within a fifth z_c ~ N(ρλ·z_w, 1 − ρ²λ²). Where a survey hand
@@ -27,6 +28,7 @@
 import { normCdf, probit, shiftLogit } from './dmath.ts';
 import { familyRhos, parentsLambda } from './family.ts';
 import { surveyFor } from './hand.ts';
+import { birthTenths } from './births.ts';
 import { baseDeathProbability, CohortCalibration, mortalityProfile } from './mortality.ts';
 import { Stream } from './prng.ts';
 import { levelAt, perturbDist } from './sample.ts';
@@ -180,13 +182,85 @@ export function sampleSchooling(
   return schoolingPosition(country, sex, birthYear, hand, wealthRank, world, seed).level;
 }
 
-/** Parents' positions (probit of rank) at M midpoints of each wealth fifth. */
+/** Points per wealth fifth in the integrals over the cohort's positions. */
 const FIFTH_POINTS = 10;
-const FIFTH_Z: number[][] = Array.from({ length: 5 }, (_, q) =>
-  Array.from({ length: FIFTH_POINTS }, (_, j) => probit((q + (j + 0.5) / FIFTH_POINTS) / 5)),
-);
 const CUT_BOUND = 8;
 const CUT_STEPS = 48;
+
+interface Survivors {
+  /** Share of those who reach SCHOOLING_MIN_AGE in each wealth fifth, poorest first. */
+  v: number[];
+  /** [fifth] positions among the year's births (probit), at FIFTH_POINTS midpoints. */
+  z: number[][];
+}
+
+const survivorCache = new WeakMap<CountryShard, WeakMap<World, Map<string, Survivors>>>();
+
+/**
+ * The birth cohort at SCHOOLING_MIN_AGE: its mix of wealth fifths (the same mortality model the
+ * life walk uses) and, within each fifth, the positions among the year's births it spans.
+ */
+export function survivorFifths(
+  country: CountryShard,
+  sex: Sex,
+  birthYear: number,
+  hand: BirthHand,
+  world: World,
+): Survivors {
+  const key = `${sex}:${birthYear}:${hand.tier}`;
+  let byWorld = survivorCache.get(country);
+  if (!byWorld) {
+    byWorld = new WeakMap();
+    survivorCache.set(country, byWorld);
+  }
+  let byKey = byWorld.get(world);
+  if (!byKey) {
+    byKey = new Map();
+    byWorld.set(world, byKey);
+  }
+  const hit = byKey.get(key);
+  if (hit) return hit;
+
+  const profile = mortalityProfile(country, birthYear, 0.5, hand, world);
+  const cohort = new CohortCalibration(profile);
+  for (let age = 0; age < SCHOOLING_MIN_AGE; age++) {
+    cohort.next(baseDeathProbability(country, sex, birthYear + age, age, world));
+  }
+  const mix = cohort.mix();
+  const perFifth = mix.length / 5; // 1 stratum per fifth, or 8 with a survey hand
+  const v = [0, 0, 0, 0, 0];
+  for (let st = 0; st < mix.length; st++) v[Math.floor(st / perFifth)]! += mix[st]!;
+
+  const tenths = birthTenths(country, birthYear, hand, world);
+  const z: number[][] = [];
+  let lo = 0;
+  for (let q = 0; q < 5; q++) {
+    const width = tenths[2 * q]! + tenths[2 * q + 1]!;
+    z.push(
+      Array.from({ length: FIFTH_POINTS }, (_, j) =>
+        probit(Math.min(1 - EDGE, Math.max(EDGE, lo + ((j + 0.5) / FIFTH_POINTS) * width))),
+      ),
+    );
+    lo += width;
+  }
+  const out = { v, z };
+  byKey.set(key, out);
+  return out;
+}
+
+/**
+ * Slope of the child's schooling position z_c on the household's wealth position: ρλ where the
+ * parents come from the tables, ρ elsewhere (a survey hand's parents stand in, λ = 1).
+ */
+export function schoolingSlope(
+  country: CountryShard,
+  birthYear: number,
+  hand: BirthHand,
+  world: World,
+): number {
+  const lambda = hand.tier === 'tables' ? parentsLambda(familyRhos(country, world)) : 1;
+  return schoolingRho(country, birthYear, world) * lambda;
+}
 
 const cutCache = new WeakMap<CountryShard, WeakMap<World, Map<string, number[]>>>();
 
@@ -215,25 +289,14 @@ export function survivorCuts(
   const hit = byKey.get(key);
   if (hit) return hit;
 
-  // The cohort's mix of wealth fifths at SCHOOLING_MIN_AGE.
-  const profile = mortalityProfile(country, birthYear, 0.5, hand, world);
-  const cohort = new CohortCalibration(profile);
-  for (let age = 0; age < SCHOOLING_MIN_AGE; age++) {
-    cohort.next(baseDeathProbability(country, sex, birthYear + age, age, world));
-  }
-  const mix = cohort.mix();
-  const perFifth = mix.length / 5; // 1 stratum per fifth, or 8 with a survey hand
-  const v = [0, 0, 0, 0, 0];
-  for (let st = 0; st < mix.length; st++) v[Math.floor(st / perFifth)]! += mix[st]!;
-
-  const lambda = hand.tier === 'tables' ? parentsLambda(familyRhos(country, world)) : 1;
-  const slope = schoolingRho(country, birthYear, world) * lambda;
+  const { v, z } = survivorFifths(country, sex, birthYear, hand, world);
+  const slope = schoolingSlope(country, birthYear, hand, world);
   const sd = Math.sqrt(1 - slope * slope);
   const below = (c: number) => {
     let t = 0;
     for (let q = 0; q < 5; q++) {
       let m = 0;
-      for (const zw of FIFTH_Z[q]!) m += normCdf((c - slope * zw) / sd);
+      for (const zw of z[q]!) m += normCdf((c - slope * zw) / sd);
       t += (v[q]! * m) / FIFTH_POINTS;
     }
     return t;
@@ -269,7 +332,8 @@ export function schoolingPosition(
   sex: Sex,
   birthYear: number,
   hand: BirthHand,
-  wealthRank: number,
+  /** The birth's position among the year's births (births.ts). */
+  wealthPosition: number,
   world: World,
   seed: number,
 ): { level: SchoolLevel; z: number } {
@@ -278,7 +342,7 @@ export function schoolingPosition(
   const zp =
     hand.tier === 'tables'
       ? hand.parentsZ
-      : probit(clamp(parentsRank(country, birthYear, hand, wealthRank, world, stream)));
+      : probit(clamp(parentsRank(country, birthYear, hand, wealthPosition, world, stream)));
   const rho = schoolingRho(country, birthYear, world);
   const zc = rho * zp + Math.sqrt(1 - rho * rho) * probit(clamp(stream.uniform()));
   const cuts = survivorCuts(country, sex, birthYear, hand, world);

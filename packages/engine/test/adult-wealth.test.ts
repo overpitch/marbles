@@ -40,7 +40,11 @@ function simulate(country: CountryShard, birthYear: number, n: number) {
     const sz = rho * p + Math.sqrt(1 - rho * rho) * s.normal();
     zp.push(p);
     zs.push(sz);
-    za.push(probit(sampleAdultRank(country, birthYear, u, sz, central, 1000 + i)));
+    za.push(
+      probit(
+        sampleAdultRank(country, 'female', birthYear, { tier: 'none' }, u, sz, central, 1000 + i),
+      ),
+    );
   }
   return { zp, zs, za };
 }

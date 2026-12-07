@@ -259,6 +259,10 @@ def check_children(cohorts: dict[str, Any]) -> list[dict[str, Any]]:
 
 TENTHS = 10
 SCALE_POINTS = 2000
+#: Cohorts younger than this are shown without a target: their household is the one they were
+#: born into, and children live in poorer households more often than adults do.
+ADULT_AGE = 25
+NO_TARGET = "no target (under 25)"
 
 
 def _scale_tenths(build: str, iso3: str, year: int) -> list[float] | None:
@@ -297,8 +301,9 @@ def _worst(sim: list[float], target: list[float], n: float) -> dict[str, Any]:
 def check_living_wealth(sim: dict[str, Any], pop: pl.DataFrame, build: str) -> list[dict[str, Any]]:
     """Households of the cohort's living in the reference year: by tenth of rank within the
     country they live in (target: a tenth each), and by tenth of the world scale (target: the
-    scale's tenths for the WPP population of the cohort's 5-year age group, by country). The
-    last row pools the cohorts, each weighted by its age group's population."""
+    scale's tenths for the WPP population of the cohort's 5-year age group, by country). Both
+    targets hold for adults; younger cohorts are shown without one. The last rows pool the adult
+    cohorts, each weighted by its age group's population."""
     ref = sim["referenceYear"]
     scales: dict[str, list[float] | None] = {}
     rows: list[dict[str, Any]] = []
@@ -329,18 +334,25 @@ def check_living_wealth(sim: dict[str, Any], pop: pl.DataFrame, build: str) -> l
             rank_counts[int(key.rsplit(":", 1)[1]) - 1] += v
         rank = [k / max(sum(rank_counts), 1) for k in rank_counts]
         even = [1 / TENTHS] * TENTHS
-        rows.append({"cohort": int(y), "age": age, "n": n, "scale": "world", "target": target,
-                     "sim": world, **_worst(world, target, n)})  # fmt: skip
-        rows.append({"cohort": int(y), "age": age, "n": n, "scale": "country", "target": even,
-                     "sim": rank, **_worst(rank, even, n)})  # fmt: skip
-        pooled_w.append((total, target, world, rank))
+        cohort_rows = [
+            {"cohort": int(y), "age": age, "n": n, "scale": "world", "target": target,
+             "sim": world, **_worst(world, target, n)},
+            {"cohort": int(y), "age": age, "n": n, "scale": "country", "target": even,
+             "sim": rank, **_worst(rank, even, n)},
+        ]  # fmt: skip
+        if age < ADULT_AGE:
+            for r in cohort_rows:
+                r["status"] = NO_TARGET
+        else:
+            pooled_w.append((total, target, world, rank))
+        rows.extend(cohort_rows)
     if pooled_w:
         wsum = sum(w for w, *_ in pooled_w)
 
         def mix(i: int) -> list[float]:
             return [sum(w * v[i - 1][k] for w, *v in pooled_w) / wsum for k in range(TENTHS)]
 
-        n = sum(r["n"] for r in rows if r["scale"] == "world")
+        n = sum(r["n"] for r in rows if r["scale"] == "world" and r["status"] != NO_TARGET)
         target, world, rank = mix(1), mix(2), mix(3)
         even = [1 / TENTHS] * TENTHS
         rows.append({"cohort": None, "age": None, "n": n, "scale": "world", "target": target,
@@ -357,8 +369,9 @@ def _pct(x: float) -> str:
 def _summary(rows: list[dict[str, Any]]) -> str:
     if not rows:
         return "no rows"
-    ok = sum(1 for r in rows if r.get("status") == "within sampling error")
-    return f"{ok} of {len(rows)} within sampling error"
+    scored = [r for r in rows if r.get("status") != NO_TARGET]
+    ok = sum(1 for r in scored if r.get("status") == "within sampling error")
+    return f"{ok} of {len(scored)} within sampling error"
 
 
 def markdown(report: dict[str, Any]) -> str:
@@ -498,8 +511,10 @@ def markdown(report: dict[str, Any]) -> str:
         "People alive in the reference year, by tenth of their household's place: on the world "
         "scale (target: the tenths the PIP/WID scale gives the WPP population of the cohort's "
         "age group, country by country) and among households in the country they live in "
-        "(target: a tenth in each). The last rows pool the cohorts, weighted by their age "
-        "groups' populations. Shares are poorest tenth / middle two / richest tenth.",
+        "(target: a tenth in each). The targets are for adults: a cohort under 25 is shown "
+        "with its household at birth, and children live in poorer households more often than "
+        "adults. The last rows pool the cohorts of 25 and over, weighted by their age groups' "
+        "populations. Shares are poorest tenth / middle two / richest tenth.",
         "",
         "| Cohort | Age | Scale | Target | Simulated | Largest gap | |",
         "| --- | --- | --- | --- | --- | --- | --- |",
@@ -512,7 +527,7 @@ def markdown(report: dict[str, Any]) -> str:
         k = r["worst_tenth"]
         gap = 100 * (r["sim"][k - 1] - r["target"][k - 1])
         out.append(
-            f"| {r['cohort'] or 'all'} | {r['age'] if r['age'] is not None else '–'} | "
+            f"| {r['cohort'] or 'all 25+'} | {r['age'] if r['age'] is not None else '–'} | "
             f"{r['scale']} | {ends(r['target'])} | {ends(r['sim'])} | tenth {k}: {gap:+.1f} "
             f"points | {r['status']} |"
         )
