@@ -15,7 +15,8 @@ Marbles publishes data in two ways: the **shards** the website loads, and the sa
 | World Inequality Database                  | CC BY 4.0                                               | Yes, with citation                            | Clear                   |
 | Maddison Project Database 2023             | CC BY 4.0                                               | Yes, with citation                            | Clear                   |
 | Natural Earth admin-0 (1:50m)              | Public domain                                           | Yes: simplified outlines for the globe card   | Clear                   |
-| geoBoundaries ADM1                         | Per country; 1,468 of 3,282 units share-alike (ODbL/SA) | Not yet shipped                               | Open question O4        |
+| geoBoundaries ADM1                         | Per country; 1,468 of 3,282 units share-alike (ODbL/SA) | No: replaced by Natural Earth admin-1 (O4)    | Not used                |
+| Natural Earth admin-1 (1:10m)              | Public domain                                           | Planned: region boundaries and pins           | Clear                   |
 | DHS Program STATcompiler (published rates) | DHS Program terms of use: free, with citation           | Yes, with citation                            | Clear                   |
 | Broadbent et al. 2026 (article)            | CC BY 4.0                                               | One published estimate, cited                 | Clear                   |
 | UNICEF MICS (registered microdata)         | Per-survey access conditions, below                     | Yes: disclosed shares only, cited per survey  | Clear, with obligations |

@@ -402,34 +402,29 @@ the critical path once access arrives.
 
 ## 11. Risks
 
-| Risk                            | Impact                                                | Mitigation                                                                                                                                                                                             |
-| ------------------------------- | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Pre-1985 birth hands (no DHS)   | Least reliable starting hands, 1950s–70s              | No IPUMS census rounds (access refused): DHS/MICS retrospective histories; GDIM/WCDE/WUP marginals by cohort; donor structure; widest uncertainty; documented tiers                                    |
-| PIP has no lineup before ~1981  | Wealth percentiles for early cohorts                  | Maddison-based backcast + WID cross-check (§5.3)                                                                                                                                                       |
-| GBD year coverage               | Cause of death for early-life deaths in the 1950s–70s | **Check the current GBD release's first year** (the requirements say 1980; recent releases may start in 1990); model earlier years from the earliest GBD year + WHO Mortality Database where available |
-| Survey-region instability       | Admin-1 accuracy                                      | Per-survey crosswalks; fall back to country level                                                                                                                                                      |
-| Data terms vs open publication  | Could block publishing some derived tables            | U5 review; min-cell disclosure; publish only what the terms permit and keep the rest as site-only shards if needed                                                                                     |
-| Cross-engine float differences  | Trade replay mismatch                                 | Integer decision rule, own transcendental functions, CI replay test                                                                                                                                    |
-| Shard size creep                | Slow on low-end phones                                | Budgets in CI; quantization; binary container fallback                                                                                                                                                 |
-| Migration flows from stock data | Plausible but modeled moves                           | Open bilateral flow estimates (e.g. Abel's) for 1990+, World Bank bilateral stocks 1960–2000 for earlier; validated against foreign-born shares                                                        |
+| Risk                            | Impact                                                | Mitigation                                                                                                                                                          |
+| ------------------------------- | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Pre-1985 birth hands (no DHS)   | Least reliable starting hands, 1950s–70s              | No IPUMS census rounds (access refused): DHS/MICS retrospective histories; GDIM/WCDE/WUP marginals by cohort; donor structure; widest uncertainty; documented tiers |
+| PIP has no lineup before ~1981  | Wealth percentiles for early cohorts                  | Maddison-based backcast + WID cross-check (§5.3)                                                                                                                    |
+| GBD year coverage               | Cause of death for early-life deaths in the 1950s–80s | GBD starts in 1990 (O3): earlier deaths take the 1990 causes for the same country, sex and age, marked as modeled                                                   |
+| Survey-region instability       | Admin-1 accuracy                                      | Per-survey crosswalks; fall back to country level                                                                                                                   |
+| Data terms vs open publication  | Could block publishing some derived tables            | U5 review; min-cell disclosure; publish only what the terms permit and keep the rest as site-only shards if needed                                                  |
+| Cross-engine float differences  | Trade replay mismatch                                 | Integer decision rule, own transcendental functions, CI replay test                                                                                                 |
+| Shard size creep                | Slow on low-end phones                                | Budgets in CI; quantization; binary container fallback                                                                                                              |
+| Migration flows from stock data | Plausible but modeled moves                           | Shares living abroad from UN migrant stock (1990+) and World Bank bilateral stocks 1960–2000 for earlier; validated against foreign-born shares                     |
 
 ---
 
 ## 12. Open questions (for the user)
 
-- **O1. URL state:** keep the draw only in memory (current plan, private), or put
-  `seed + birth year` in the URL fragment so a page refresh or bookmark reproduces it (but a
-  copied link reveals the birth year)?
-- **O2. Requirements updates:** partly done on 2026-12-06 (GDIM and WCDE are in requirements
-  §10.1 since the IPUMS change; the Maddison Project is in the source registry). Still to add:
-  the WHO Mortality Database, bilateral migration flow estimates, and the "conditional-table
-  chain" interpretation of survey matching (§5.5).
-- **O3. GBD start year:** if the current release starts in 1990, accept modeled causes for all
-  pre-1990 deaths?
-- **O4. Share-alike boundaries:** about half of geoBoundaries' countries are licensed ODbL or
-  CC BY-SA. Publishing admin-1 shapes or tables derived from them makes those files share-alike
-  too. Accept that for the geography files of the data release, or source those countries'
-  boundaries elsewhere?
+All answered on 2026-12-06 (requirements change log):
+
+- **O1. URL state:** memory only. The seed and birth year never go into the URL.
+- **O2. Requirements updates:** done, deviation by deviation; see the requirements' change log.
+- **O3. GBD start year:** GBD starts in 1990; deaths before 1990 take the 1990 causes for the
+  same country, sex and age, and the number's sources say they are modeled from 1990.
+- **O4. Share-alike boundaries:** Natural Earth admin-1 (public domain) replaces geoBoundaries
+  for every country.
 
 ---
 
@@ -931,3 +926,26 @@ also include 0.01–0.04 and 0.96–0.99 (rank 0.01 → 39th, 0.02 → 60th).
 - Calibration on 2026.0-m8: schooling 120/120 (was 112/120; India 1955 women 65.0% vs 64.7%);
   births, survival, children unchanged. Draws change, so trade banks were rebuilt (fixture and
   local builds). Calibration run ~95 s (was 46 s).
+
+### Rulings on the open questions and requirements (2026-12-06)
+
+The open questions (§12) and the requirements deviations were settled with the user; the
+requirements carry a change log. Work they add before launch:
+
+- **Starting hand for everyone:** urban/rural (UN World Urbanization Prospects) and parents'
+  schooling (WCDE shares for the parents' generation) for every drawn person, tied to the
+  household wealth rank; survey tables refine them where they exist. Donors and raking (M4)
+  follow after the MVP.
+- **Migration before 1990:** the World Bank's bilateral migrant stocks 1960–2000, then re-run
+  the foreign-born and residence checks.
+- **Admin-1 boundaries:** switch the stable admin-1 set and crosswalks from geoBoundaries to
+  Natural Earth admin-1; region pins on the globe follow.
+- **Fidelity tiers:** a methodology table by country, generated from the data build.
+- **Causes of death (when the IHME account exists):** GBD level 2 from 1990; the 1990 pattern
+  before.
+
+After the MVP: rural-to-urban moves, region in mortality, survey-fitted attributes when DHS
+files arrive.
+
+Also: the public data release `data-2026.0-m8` (schema v9) was published on 2026-12-06; the
+repository variable `DATA_BUILD` is unchanged.

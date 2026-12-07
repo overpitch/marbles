@@ -1,7 +1,8 @@
 # Marbles: Requirements
 
 _Status: v1, settled for the MVP. Captured 2026-12-05 from a requirements interview. Revised
-2026-12-06: IPUMS International is not available (§10.1)._
+2026-12-06: IPUMS International is not available (§10.1); rulings on how the build departs
+from v1 (change log at the end)._
 
 Inspired by Warren Buffett's "ovarian lottery": every person alive is a marble in a barrel,
 and you don't get to choose which one is yours. Marbles lets the user draw one and see the
@@ -35,7 +36,8 @@ life it carries.
   3. **Traceability:** every number traces to a cited dataset and year, with its uncertainty
      available (§9).
 - **Privacy:** nothing the user enters leaves the device. No analytics, no cookies, no
-  third-party requests (self-host fonts and all assets).
+  third-party requests (self-host fonts and all assets). A draw lives only in the page's
+  memory: the seed and the user's birth year never go into the URL, so a reload starts over.
 
 ---
 
@@ -51,7 +53,8 @@ Modes ship **one per release**. The UI **hides** every mode not yet implemented.
 | Born at any point in history      | Everyone ever born (~117B)                        | Coarse era + region (§4.3)                                  | Later   |
 
 **Order of releases after the MVP: deferred until the MVP ships.** Candidate items: the three
-modes above, births 1920–1949 (§3.2), and the deferred attributes (§5).
+modes above, births 1920–1949 (§3.2), the deferred attributes (§5), moves from rural to urban
+areas within a country (§3.3), and attributes fitted on survey respondents (§3.3).
 
 ---
 
@@ -81,26 +84,38 @@ year as them.
 - **Survival year by year on the cohort diagonal:** age 0 uses the birth year's life table,
   age 1 the next year's, and so on, each from the table in force that calendar year.
 - **Circumstance-adjusted mortality:** yearly death risk varies with the drawn person's
-  household wealth, urban/rural, admin-1 region and mother's education.
-  - Gradients come from DHS birth and sibling histories and published studies.
+  household wealth in every country; with urban/rural and mother's education where a survey
+  model covers them; and with admin-1 region once DHS files arrive.
+  - Gradients come from published DHS rates and published studies; DHS birth and sibling
+    histories refine them when the files arrive.
   - They are recalibrated so each country × sex × year still matches its published life table.
-- **Migration:** international moves (UN DESA migrant stock by origin → destination, age,
-  sex) and rural → urban moves (urbanization trends). Later attributes come from where the
-  drawn person lives at that point.
-- **Cause of death:** one of **~20 broad causes** (GBD level 2). IHME GBD covers 1980 onward;
-  earlier deaths use modeled cause distributions with wider uncertainty.
-- **Attributes today or at death** (education attained, wealth, children, location) come
-  from matching to real survey/census respondents of the same age, sex, birth cohort and
-  current place, conditioned on the starting hand.
-  - Survivor bias is handled automatically, since surveys contain only survivors.
-  - Early deaths have sparse matches; fall back to coarser conditioning there.
-  - Matching runs in the **build pipeline**. The shipped data holds only aggregated or
+- **Migration:** international moves follow the share of each birth cohort living abroad, by
+  age, sex and destination (UN DESA migrant stock from 1990; the World Bank's bilateral
+  migrant stocks for 1960–2000 before that). Later attributes come from where the drawn person
+  lives at that point. Moves from rural to urban areas within a country come in a release
+  after the MVP (§2).
+- **Cause of death:** one of **~20 broad causes** (GBD level 2). IHME GBD covers 1990 onward;
+  deaths before 1990 take the 1990 causes for the same country, sex and age, and the number's
+  sources say so.
+- **Attributes today or at death** (education attained, wealth, children, location).
+  - **MVP:** models on published tables, conditioned on the starting hand: schooling from
+    cohort shares (WCDE) and the parent–child correlation (GDIM); adult income from the
+    intergenerational income elasticity (GDIM) and own schooling; children from cohort
+    fertility (WPP), its ratios by schooling (WCDE) and the published spread of family sizes
+    (DHS). Survivor bias is handled in the models (e.g. schooling shares are matched among
+    those who reach 25), and checked against the published shares (§9).
+  - **Later:** matching to real survey/census respondents of the same age, sex, birth cohort
+    and current place, refitted when DHS files arrive. The models stand in until then.
+  - Fitting runs in the **build pipeline**. The shipped data holds only aggregated or
     synthetic records, never real respondent rows (§11).
 
 ### 3.4 Drawn person's profile (MVP core set)
 
-- **At birth:** country, admin-1 region (where data supports it, otherwise country only),
-  urban/rural, sex, family wealth (global percentile), parents' education.
+- **At birth:** country, admin-1 region (where survey data supports it, otherwise country
+  only), urban/rural, sex, family wealth (global percentile), parents' education. Urban/rural
+  and parents' education are given for every drawn person: from public marginals (UN World
+  Urbanization Prospects; WCDE shares for the parents' generation) tied to the household's
+  wealth rank, and from survey tables where they exist.
 - **Life walk:** alive or dead today; if dead, year, age and cause of death; migration history.
 - **Today or at death:** education attained, wealth (global percentile), number of children,
   location.
@@ -209,8 +224,9 @@ source popover (§9).
 
 - **Layered reveal:**
   1. A short second-person story paragraph.
-  2. One always-visible **globe card**: zooms from the whole Earth to the drawn person's
-     admin-1 region and drops a pin (birth place; current or death place if they migrated).
+  2. One always-visible **globe card**: turns the Earth to the drawn person's admin-1 region
+     (or country, where no region is drawn) and drops a pin (birth place; current or death
+     place if they migrated).
   3. Expandable **data cards** with the full profile and context.
 - **Mobile-first**; desktop gets a wider layout of the same app.
 
@@ -234,17 +250,19 @@ source popover (§9).
 
 ### 10.1 Sources (MVP)
 
-| Need                                                       | Primary source                                                  |
-| ---------------------------------------------------------- | --------------------------------------------------------------- |
-| Births by country and year; life tables 1950+              | UN World Population Prospects (WPP)                             |
-| Joint starting-hand structure (LMICs); mortality gradients | DHS (incl. birth & sibling histories), MICS                     |
-| Joint structure elsewhere; census-based admin-1 detail     | Public-use microdata (US ACS PUMS and CPS); donor countries     |
-| Parents' education by cohort, where no survey reaches      | World Bank GDIM; Wittgenstein Centre (WCDE)                     |
-| Global wealth scale                                        | World Bank PIP (primary) + WID (top of distribution)            |
-| International migration                                    | UN DESA International Migrant Stock                             |
-| Urbanization                                               | UN World Urbanization Prospects                                 |
-| Causes of death                                            | IHME Global Burden of Disease (level 2)                         |
-| Admin-1 boundaries                                         | To choose at pipeline setup (open-licensed, e.g. geoBoundaries) |
+| Need                                                       | Primary source                                                             |
+| ---------------------------------------------------------- | -------------------------------------------------------------------------- |
+| Births by country and year; life tables 1950+              | UN World Population Prospects (WPP)                                        |
+| Joint starting-hand structure (LMICs); mortality gradients | DHS (incl. birth & sibling histories), MICS                                |
+| Published mortality and family-size rates                  | DHS Program STATcompiler; Broadbent et al. 2026 (adult deaths)             |
+| Joint structure elsewhere; census-based admin-1 detail     | Public-use microdata (US ACS PUMS and CPS); donor countries                |
+| Parents' and own education by cohort; mobility             | Wittgenstein Centre (WCDE, Zenodo records); World Bank GDIM                |
+| Adult income mobility                                      | World Bank GDIM income database                                            |
+| Global wealth scale                                        | World Bank PIP (primary) + WID (top) + Maddison (before 1981)              |
+| International migration                                    | UN DESA International Migrant Stock; World Bank bilateral stocks 1960–2000 |
+| Urbanization                                               | UN World Urbanization Prospects                                            |
+| Causes of death                                            | IHME Global Burden of Disease (level 2), 1990 on                           |
+| Country outlines; admin-1 boundaries                       | Natural Earth admin-0 and admin-1 (public domain)                          |
 
 - **Access:** the user registers for DHS and MICS. The user is independent (no
   institution), so restricted sources are out unless that changes: **IPUMS International**
@@ -257,6 +275,9 @@ source popover (§9).
 ### 10.2 Building joint distributions
 
 - An offline pipeline turns microdata into joint/conditional probability tables.
+- **MVP:** every country gets urban/rural and parents' education from public marginals
+  (WUP, WCDE) tied to household wealth; survey tables refine them where they exist. Donor
+  structure and raking, below, follow after the MVP.
 - **Countries without DHS/MICS** (high-income countries, China, Gulf states…): take joint
   structure from public-use microdata where it exists (US ACS PUMS and CPS; national
   statistics offices' public census samples), otherwise borrow it from a similar **donor
@@ -274,6 +295,8 @@ source popover (§9).
 
 Every country × period gets an internal tier, recorded in the pipeline output and shown on
 the methodology page: survey microdata → older/donor structure + raking → marginals only.
+For the MVP the page has a table by country, generated from the data build, of which parts
+come from surveys and which from published tables or models, for which birth years.
 
 ### 10.4 Reference year and versioning
 
@@ -289,7 +312,7 @@ the methodology page: survey microdata → older/donor structure + raking → ma
   years before each survey, through older mothers), GDIM/WCDE marginals by cohort, donor
   structure and modeling. These will be the least reliable years, with the widest ranges,
   above all in countries with no DHS/MICS survey.
-- Cause of death before 1980 is modeled.
+- Cause of death before 1990 is modeled from the 1990 pattern.
 - Survey matching for attributes at death is sparse for early deaths.
 
 ---
@@ -338,5 +361,25 @@ the methodology page: survey microdata → older/donor structure + raking → ma
 ## 14. Deferred decisions
 
 - Order of releases after the MVP (decide once the MVP ships).
-- Admin-1 boundary source (at pipeline setup).
 - Survey-age cutoff for donor-tier downgrade (default ~15 years; tune during the build).
+
+---
+
+## Change log
+
+Rulings of 2026-12-06 on where the build departs from v1:
+
+- **URL:** the draw stays in memory only; nothing goes in the URL (§1).
+- **Attributes today or at death:** models on published tables for the MVP; survey matching
+  later, when DHS files arrive (§3.3).
+- **Starting hand:** urban/rural and parents' education for every drawn person from public
+  marginals; donor countries and raking after the MVP (§3.4, §10.2).
+- **Migration:** shares living abroad rather than flows; World Bank bilateral stocks before
+  1990; rural-to-urban moves after the MVP (§3.3, §2).
+- **Mortality:** wealth everywhere; urban/rural and mother's education where survey models
+  exist; region and DHS sibling histories when the files arrive (§3.3).
+- **Causes of death:** GBD starts in 1990; earlier deaths use the 1990 pattern, marked (§3.3,
+  §10.5).
+- **Admin-1 boundaries:** Natural Earth (public domain), replacing geoBoundaries, about half of
+  whose countries are share-alike (§10.1).
+- **Fidelity tiers:** a generated table by country on the methodology page for launch (§10.3).
