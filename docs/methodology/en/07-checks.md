@@ -49,5 +49,17 @@ was not fitted to, which shows where its simplifications show up.
   where people born in their country were moving around the year they moved, so the timing of
   arrivals is approximate.
 
+- **Households of the living on the income scales** (Poverty and Inequality Platform and World
+  Inequality Database): the world income scale ranks everyone alive in a year, so the drawn
+  people alive in 2026 should spread over it as the scale implies for the countries they live
+  in and their ages. They do, to within a point in every tenth: pooled over the seven cohorts,
+  9.1% of them are in the world's poorest tenth against 9.2% implied, and 9.8% in the richest
+  against 10.1%. Within the country they live in, the living should also fill each tenth of
+  households equally, since the surveys describe the households of the living. Here the
+  poorest tenth comes out short, more so with age: 9.9% for the 2015 cohort, 9.4% for 1995 and
+  8.3% for 1955. Children born into poorer households die more often, and the household of a
+  drawn person's adult life follows the household they were born into, so fewer of the poorest
+  remain among the living.
+
 These differences are listed in [Limitations of this build](#limitations). The checks are
 repeated for every data build, and their report is kept with the build.

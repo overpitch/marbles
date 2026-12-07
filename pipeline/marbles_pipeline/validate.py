@@ -14,7 +14,11 @@ birth cohorts, tables as published) and compares them with:
 - **foreign-born shares in 2020** by destination and age (UN migrant stock by age), which the
   moves were fitted to by origin, not by destination;
 - **schooling by level** (WIC2023 cohort shares, the engine's target);
-- **children ever born** of women who reached 50 (WPP cohort fertility, the engine's target).
+- **children ever born** of women who reached 50 (WPP cohort fertility, the engine's target);
+- **households of the living on the income scales** in the reference year: within the country
+  they live in, a tenth in each tenth of ranks (PIP describes the living); on the world scale,
+  the tenths the PIP/WID scale implies for the countries and ages the cohort stands for (WPP
+  population by age), so differential mortality, adult incomes and moves are all tested.
 
 Writes ``<build>/validation/report.json`` and ``report.md``.
 """
@@ -253,6 +257,99 @@ def check_children(cohorts: dict[str, Any]) -> list[dict[str, Any]]:
     return rows
 
 
+TENTHS = 10
+SCALE_POINTS = 2000
+
+
+def _scale_tenths(build: str, iso3: str, year: int) -> list[float] | None:
+    """Shares of a country's households in each tenth of the world scale in ``year``, with
+    within-country ranks uniform (the scale's own premise), as the engine interpolates it."""
+    path = BUILD_DIR / build / "country" / f"{iso3}.json"
+    if not path.exists():
+        return None
+    shard = json.loads(path.read_text())
+    w = shard["wealth"]
+    yi = year - shard["startYear"]
+    if not 0 <= yi < len(w["gp"]):
+        return None
+    ranks, row = w["ranks"], w["gp"][yi]
+    counts = [0] * TENTHS
+    i = 0
+    for k in range(SCALE_POINTS):
+        r = (k + 0.5) / SCALE_POINTS
+        while i < len(ranks) - 2 and r > ranks[i + 1]:
+            i += 1
+        r0, r1 = ranks[i], ranks[i + 1]
+        f = (r - r0) / (r1 - r0) if r1 > r0 else 0.0
+        gp = min(100.0, max(0.0, row[i] + f * (row[i + 1] - row[i])))
+        counts[min(TENTHS - 1, int(gp // 10))] += 1
+    return [c / SCALE_POINTS for c in counts]
+
+
+def _worst(sim: list[float], target: list[float], n: float) -> dict[str, Any]:
+    k = max(range(TENTHS), key=lambda i: abs(sim[i] - target[i]))
+    return {
+        "worst_tenth": k + 1,
+        "status": _status(sim[k] - target[k], _share_se(target[k], n)),
+    }
+
+
+def check_living_wealth(sim: dict[str, Any], pop: pl.DataFrame, build: str) -> list[dict[str, Any]]:
+    """Households of the cohort's living in the reference year: by tenth of rank within the
+    country they live in (target: a tenth each), and by tenth of the world scale (target: the
+    scale's tenths for the WPP population of the cohort's 5-year age group, by country). The
+    last row pools the cohorts, each weighted by its age group's population."""
+    ref = sim["referenceYear"]
+    scales: dict[str, list[float] | None] = {}
+    rows: list[dict[str, Any]] = []
+    pooled_w: list[tuple[float, list[float], list[float], list[float]]] = []
+    for y, c in sim["cohorts"].items():
+        age = ref - int(y)
+        if "worldLiving" not in c or age < 1:
+            continue
+        g = min(age // 5, 15)
+        grp = pop.filter((pl.col("year") == ref) & (pl.col("group") == g))
+        target = [0.0] * TENTHS
+        total = 0.0
+        for iso3, p in grp.group_by("iso3").agg(pl.col("pop").sum()).iter_rows():
+            if iso3 not in scales:
+                scales[iso3] = _scale_tenths(build, iso3, ref)
+            sc = scales[iso3]
+            if sc is None or p <= 0:
+                continue
+            total += p
+            target = [t + p * v for t, v in zip(target, sc, strict=True)]
+        if total <= 0:
+            continue
+        target = [t / total for t in target]
+        n = sum(c["worldLiving"].values())
+        world = [c["worldLiving"].get(str(k + 1), 0) / n for k in range(TENTHS)]
+        rank_counts = [0] * TENTHS
+        for key, v in c["rankLiving"].items():
+            rank_counts[int(key.rsplit(":", 1)[1]) - 1] += v
+        rank = [k / max(sum(rank_counts), 1) for k in rank_counts]
+        even = [1 / TENTHS] * TENTHS
+        rows.append({"cohort": int(y), "age": age, "n": n, "scale": "world", "target": target,
+                     "sim": world, **_worst(world, target, n)})  # fmt: skip
+        rows.append({"cohort": int(y), "age": age, "n": n, "scale": "country", "target": even,
+                     "sim": rank, **_worst(rank, even, n)})  # fmt: skip
+        pooled_w.append((total, target, world, rank))
+    if pooled_w:
+        wsum = sum(w for w, *_ in pooled_w)
+
+        def mix(i: int) -> list[float]:
+            return [sum(w * v[i - 1][k] for w, *v in pooled_w) / wsum for k in range(TENTHS)]
+
+        n = sum(r["n"] for r in rows if r["scale"] == "world")
+        target, world, rank = mix(1), mix(2), mix(3)
+        even = [1 / TENTHS] * TENTHS
+        rows.append({"cohort": None, "age": None, "n": n, "scale": "world", "target": target,
+                     "sim": world, **_worst(world, target, n)})  # fmt: skip
+        rows.append({"cohort": None, "age": None, "n": n, "scale": "country", "target": even,
+                     "sim": rank, **_worst(rank, even, n)})  # fmt: skip
+    return rows
+
+
 def _pct(x: float) -> str:
     return f"{100 * x:.1f}%"
 
@@ -391,6 +488,34 @@ def markdown(report: dict[str, Any]) -> str:
         f"{_pct(r['none'])} | {r['status']} |"
         for r in ch
     ]
+    lw = report.get("living_wealth", [])
+    out += [
+        "",
+        "## Households of the living on the income scales (PIP/WID)",
+        "",
+        _summary(lw),
+        "",
+        "People alive in the reference year, by tenth of their household's place: on the world "
+        "scale (target: the tenths the PIP/WID scale gives the WPP population of the cohort's "
+        "age group, country by country) and among households in the country they live in "
+        "(target: a tenth in each). The last rows pool the cohorts, weighted by their age "
+        "groups' populations. Shares are poorest tenth / middle two / richest tenth.",
+        "",
+        "| Cohort | Age | Scale | Target | Simulated | Largest gap | |",
+        "| --- | --- | --- | --- | --- | --- | --- |",
+    ]
+
+    def ends(v: list[float]) -> str:
+        return f"{_pct(v[0])} / {_pct(v[4])}, {_pct(v[5])} / {_pct(v[-1])}"
+
+    for r in lw:
+        k = r["worst_tenth"]
+        gap = 100 * (r["sim"][k - 1] - r["target"][k - 1])
+        out.append(
+            f"| {r['cohort'] or 'all'} | {r['age'] if r['age'] is not None else '–'} | "
+            f"{r['scale']} | {ends(r['target'])} | {ends(r['sim'])} | tenth {k}: {gap:+.1f} "
+            f"points | {r['status']} |"
+        )
     return "\n".join(out) + "\n"
 
 
@@ -415,6 +540,7 @@ def run(build: str) -> list[Path]:
         "foreign": check_foreign(sim, foreign_by_age(), pop),
         "schooling": check_schooling(cohorts, sim["levels"]),
         "children": check_children(cohorts),
+        "living_wealth": check_living_wealth(sim, pop, build),
     }
     (vdir / "report.json").write_text(json.dumps(report, indent=1))
     (vdir / "report.md").write_text(markdown(report))

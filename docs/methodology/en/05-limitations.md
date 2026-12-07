@@ -22,7 +22,10 @@
   two correlations, one of them assumed. The household keeps one place in its country over
   adult life, and migrants are placed as if spread like everyone else in their new country. A
   drawn person's chance of dying as an adult follows the household they were born into, not
-  their household as an adult.
+  their household as an adult. Every birth is placed in its country's households as if births
+  were spread like people, and the adult household is placed among everyone born, not among
+  those who live to adulthood. As a result the poorest tenth of households is short among the
+  living: by about half a point at 30 and nearly 2 points at 70 (see [How the model is checked](#checks)).
 - A drawn person's number of children follows their birth cohort and their schooling only, not
   yet their household's income or where they lived; the gaps by schooling are today's, applied
   to every cohort. Men are given women's numbers. Children's own lives are not simulated.

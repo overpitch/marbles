@@ -51,6 +51,9 @@ const ref = manifest.referenceYear;
 type Counter = Record<string, number>;
 const inc = (o: Counter, k: string, by = 1) => (o[k] = (o[k] ?? 0) + by);
 
+/** Tenth (1–10) of a value on a 0–100 scale. */
+const tenth = (x: number) => Math.min(10, Math.max(1, Math.floor(x / 10) + 1));
+
 const reachedOf = (p: DrawnPerson) =>
   p.life.status === 'dead' ? p.life.ageAtDeath : p.life.ageToday;
 
@@ -80,6 +83,10 @@ for (const Y of YEARS) {
   const mig: Counter = {}; // dest:total / dest:foreign, alive in MIGRATION_YEAR
   const school: Counter = {}; // iso3:sex:level, reached 25
   const kids: Counter = {}; // iso3:women / iso3:children / iso3:none, women who reached 50
+  // Alive in the reference year: tenth of the household's rank among households in the country
+  // of residence (iso3:tenth), and tenth of its place on the world scale (tenth).
+  const rankLiving: Counter = {};
+  const worldLiving: Counter = {};
   for (let i = 0; i < N; i++) {
     const p = await drawPerson(data, {
       seed: hash32(SALT, Y, i),
@@ -97,7 +104,12 @@ for (const Y of YEARS) {
       inc(u5, `${c}:${q}:births`);
       if (reached < 5) inc(u5, `${c}:${q}:deaths`);
     }
-    if (p.life.status === 'alive') inc(residence, p.residence.iso3);
+    if (p.life.status === 'alive') {
+      inc(residence, p.residence.iso3);
+      const rank = p.adultWealth?.rank ?? p.birth.wealth.rank;
+      inc(rankLiving, `${p.residence.iso3}:${tenth(rank * 100)}`);
+      inc(worldLiving, String(tenth(p.endWealth.globalPercentile)));
+    }
     const aliveIn2020 =
       Y <= MIGRATION_YEAR && (p.life.status === 'alive' || p.life.deathYear > MIGRATION_YEAR);
     if (aliveIn2020) {
@@ -139,6 +151,8 @@ for (const Y of YEARS) {
     schoolingTarget,
     kids,
     fertilityTarget,
+    rankLiving,
+    worldLiving,
   };
   console.log(`${Y}: ${N} drawn persons, ${((Date.now() - t0) / 1000).toFixed(0)} s`);
 }

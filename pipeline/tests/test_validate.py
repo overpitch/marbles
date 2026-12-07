@@ -36,3 +36,36 @@ def test_schooling_and_children() -> None:
     kids = validate.check_children({"1960": _cohort()})
     assert kids[0]["sim"] == 2.5 and kids[0]["none"] == 0.1
     assert kids[0]["status"] == "within sampling error"
+
+
+def test_living_wealth_targets_the_scale(tmp_path, monkeypatch) -> None:
+    import json
+
+    import polars as pl
+
+    monkeypatch.setattr(validate, "BUILD_DIR", tmp_path)
+    (tmp_path / "b" / "country").mkdir(parents=True)
+    # AAA: ranks map straight onto the world scale; BBB: everyone in the bottom tenth.
+    for iso3, row in (("AAA", [0.0, 100.0]), ("BBB", [0.0, 5.0])):
+        shard = {"startYear": 2026, "wealth": {"ranks": [0.0, 1.0], "gp": [row]}}
+        (tmp_path / "b" / "country" / f"{iso3}.json").write_text(json.dumps(shard))
+    pop = pl.DataFrame(
+        {"iso3": ["AAA", "BBB"], "year": [2026, 2026], "group": [2, 2], "pop": [3.0, 1.0]}
+    )
+    even = {str(k): 750 for k in range(1, 11)}
+    world = {**even, "1": 3250}
+    ranks = {f"AAA:{k}": 1000 for k in range(1, 11)}
+    sim = {"referenceYear": 2026,
+           "cohorts": {"2015": {"worldLiving": world, "rankLiving": ranks}}}  # fmt: skip
+    rows = validate.check_living_wealth(sim, pop, "b")
+    w = next(r for r in rows if r["scale"] == "world" and r["cohort"] == 2015)
+    assert abs(w["target"][0] - (0.75 * 0.1 + 0.25)) < 1e-9
+    assert abs(sum(w["target"]) - 1) < 1e-9
+    assert w["status"] == "within sampling error"
+    c = next(r for r in rows if r["scale"] == "country" and r["cohort"] == 2015)
+    assert c["status"] == "within sampling error"
+    assert [r["cohort"] for r in rows[-2:]] == [None, None]
+
+    sim["cohorts"]["2015"]["rankLiving"] = {**ranks, "AAA:1": 500}
+    c = next(r for r in validate.check_living_wealth(sim, pop, "b") if r["scale"] == "country")
+    assert c["status"] == "differs" and c["worst_tenth"] == 1

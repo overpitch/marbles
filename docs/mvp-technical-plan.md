@@ -889,7 +889,7 @@ also include 0.01–0.04 and 0.96–0.99 (rank 0.01 → 39th, 0.02 → 60th).
   for the 1985 cohort's age group (source mismatch).
 - **Docs.** Methodology section "How the model is checked" (`07-checks.md`); limitations
   updated.
-- **Not yet:** migration before 1990 and returns; global wealth percentiles of the living cohort vs PIP/WID; causes of
+- **Not yet:** migration before 1990 and returns; global wealth percentiles of the living cohort vs PIP/WID (done 2026-12-07); causes of
   death (GBD needs the IHME account); urban/rural U5 check.
 
 ### M10, first part (2026-12-06): story review, performance budget, globe card
@@ -1095,3 +1095,25 @@ Requirements §8, third layer of the reveal.
 - **Checks:** unit tests (1,500 fixture draws: no placeholders or judgment words, every story
   number carried, card presence); the review harness renders cards with every story, adds two
   checks and lists each sample's card facts; e2e opens every card and runs axe.
+
+### Check: households of the living on the income scales (2026-12-07)
+
+Plan §8 row "Global wealth percentiles of the reference-year living cohort (PIP/WID)".
+
+- **Tallies** (`tools/calibrate.ts`): for each drawn person alive in the reference year, the
+  tenth of their household's rank in the country they live in (the adult household from 25,
+  else the household at birth) and the tenth of its place on the world scale.
+- **Targets** (`check_living_wealth`): within the country, a tenth in each tenth. On the world
+  scale, the tenths each country's scale gives under uniform ranks (2,000 points, interpolated
+  as the engine does), mixed by the WPP 2026 population of the cohort's 5-year age group; a
+  pooled row weights the cohorts by those populations.
+- **Result (2026.0-m11):** world scale within a point in every tenth (pooled: poorest tenth
+  9.1% vs 9.2%, richest 9.8% vs 10.1%); 2 of 16 rows within sampling error. Within the
+  country the poorest tenth is short among the living, growing with age: 9.9% (age 11), 9.4%
+  (31), 8.3% (71); pooled 9.3%. Wealth-linked child and adult mortality thin the poorest
+  births, and the adult rank follows the birth rank; births are placed as if spread like
+  people (no fertility gradient by household).
+- **Not yet:** a fix. Options: place births by household with the fertility gradient (more
+  births in poorer households, which offsets the mortality), and centre the adult rank on those
+  who reach 25 as `survivorCuts` does for schooling. Either changes every draw, so it waits
+  for a ruling on whether a cohort's living or its births should be uniform at a given age.
