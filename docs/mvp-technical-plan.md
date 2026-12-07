@@ -844,3 +844,10 @@ repository variable is not set. The local build with MICS tables is `2026.0-m7-m
   (`adultWealth`).
 - **Not yet:** adult mortality by adult household; urban/rural and age in the adult table;
   migrants' place in the destination distribution.
+
+### Wealth scale: finer ranks at the ends (2026-12-06)
+
+The shard's within-country ranks were every 5%, interpolated linearly. A country's first
+percentile can sit far below its second (US 1965: rank 0 at the world's 9th percentile, rank 0.05
+at the 73rd), so the bottom 5% was spread evenly across that gap (rank 0.01 → 22nd). Ranks now
+also include 0.01–0.04 and 0.96–0.99 (rank 0.01 → 39th, 0.02 → 60th).

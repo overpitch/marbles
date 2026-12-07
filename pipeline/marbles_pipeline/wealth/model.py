@@ -28,7 +28,13 @@ import numpy as np
 PIP_START = 1981
 BINS = 100
 MIDPOINTS = (np.arange(BINS) + 0.5) / BINS
-KNOTS = np.round(np.linspace(0.0, 1.0, 21), 2)  # within-country ranks stored in the shard
+# Within-country ranks stored in the shard: every 5%, and every 1% in the bottom and top 5%,
+# where a country's first and last percentiles can sit far from the rest.
+KNOTS = np.round(
+    np.unique(np.concatenate([np.linspace(0.0, 1.0, 21), [0.01, 0.02, 0.03, 0.04],
+                              [0.96, 0.97, 0.98, 0.99]])),
+    2,
+)  # fmt: skip
 
 # Territories with no PIP estimate: the country whose distribution stands in for them.
 DONORS = {
