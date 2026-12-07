@@ -303,10 +303,32 @@ export interface CountryShard {
   src: { srb: string[]; q: string[] };
 }
 
+/**
+ * The 100-marble trade's bank for one birth year: N drawn persons, the i-th from seed
+ * bankSeed(birthYear, i), stored as their four axis values only.
+ */
+export interface TradeBank {
+  schema: number;
+  build: string;
+  birthYear: number;
+  n: number;
+  /** Age at death, or expected age at death for those alive, in tenths of a year. */
+  lifespan: number[];
+  /** '1' where the lifespan is expected (alive), '0' where it is the age at death. */
+  expected: string;
+  /** Global income percentile today or at death, in tenths. */
+  wealth: number[];
+  schoolYears: number[];
+  /** Per record: '1' reached age 5, '0' died before 5, '2' alive and not yet 5. */
+  reached5: string;
+}
+
 export interface DataSource {
   manifest(): Promise<Manifest>;
   core(): Promise<CoreShard>;
   country(iso3: string): Promise<CountryShard>;
+  /** The trade bank for a birth year (absent from builds without banks). */
+  trade?(birthYear: number): Promise<TradeBank>;
 }
 
 export type Sex = 'female' | 'male';
@@ -391,6 +413,14 @@ export interface DrawnPerson {
    * the world's income scale in `year` (the reference year, or the year of death).
    */
   adultWealth: { rank: number; year: number; iso3: string; globalPercentile: number } | null;
+  /**
+   * The household's place on the world's income scale in the reference year, or the year of
+   * death: the adult household where there is one, else the household the drawn person was
+   * born into, in the country they live in.
+   */
+  endWealth: { year: number; globalPercentile: number };
+  /** Years of schooling completed by the reference year or death (approximate, by level). */
+  schoolYears: number;
   /** Source ids used for this draw, in the order they matter to the narrative. */
   sources: string[];
 }

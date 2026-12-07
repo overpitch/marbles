@@ -11,7 +11,10 @@ export default defineConfig({
   use: { baseURL: 'http://localhost:4173' },
   projects: [
     { name: 'desktop', use: { ...devices['Desktop Chrome'] } },
-    { name: 'mobile', use: { ...devices['Pixel 7'] } },
+    { name: 'mobile', use: { ...devices['Pixel 7'] }, testIgnore: /replay\.spec/ },
+    // Bank replay must be exact in every browser engine (plan §8).
+    { name: 'firefox', use: { ...devices['Desktop Firefox'] }, testMatch: /replay\.spec/ },
+    { name: 'webkit', use: { ...devices['Desktop Safari'] }, testMatch: /replay\.spec/ },
   ],
   webServer: {
     command: 'pnpm build && pnpm preview --port 4173 --strictPort',

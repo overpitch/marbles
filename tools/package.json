@@ -4,5 +4,5 @@
   "private": true,
   "license": "MIT",
   "type": "module",
-  "description": "Repository scripts: guard, data linking, (later) trade banks and calibration."
+  "description": "Repository scripts: guard, data linking, trade banks and calibration."
 }

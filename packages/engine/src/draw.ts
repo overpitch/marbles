@@ -27,6 +27,7 @@ import {
   type MortalityProfile,
 } from './mortality.ts';
 import { Stream } from './prng.ts';
+import { LEVEL_YEARS, SCHOOL_START_AGE } from './trade.ts';
 import { pickWeighted } from './sample.ts';
 import { SCHOOLING_MIN_AGE, schoolingPosition, schoolingSources } from './schooling.ts';
 import type {
@@ -254,15 +255,18 @@ export async function drawPerson(data: DataSource, opts: DrawOptions): Promise<D
     (iso3) => data.country(iso3),
   );
   const reached = life.status === 'dead' ? life.ageAtDeath : life.ageToday;
-  // Schooling is drawn for everyone old enough to have had a child (children depend on it),
-  // and shown from SCHOOLING_MIN_AGE.
+  // Schooling is drawn for everyone old enough to have started school (years of schooling and
+  // children depend on it), and shown from SCHOOLING_MIN_AGE.
   const position =
-    reached > country.fertility.minAge
+    reached >= SCHOOL_START_AGE
       ? schoolingPosition(country, sex, birthYear, hand, wealth.rank, world, seed)
       : null;
   const level = position?.level ?? null;
   const schooling = level && reached >= SCHOOLING_MIN_AGE ? { level } : null;
-  const born = level ? sampleChildren(country, sex, birthYear, level, reached, world, seed) : 0;
+  const born =
+    level && reached > country.fertility.minAge
+      ? sampleChildren(country, sex, birthYear, level, reached, world, seed)
+      : 0;
   const children = reached >= CHILDREN_MIN_AGE || born > 0 ? { count: born } : null;
   let adultWealth: DrawnPerson['adultWealth'] = null;
   if (position && reached >= ADULT_MIN_AGE) {
@@ -275,6 +279,14 @@ export async function drawPerson(data: DataSource, opts: DrawOptions): Promise<D
       globalPercentile: globalPercentile(residence, year, rank, world),
     };
   }
+
+  const endYear = life.status === 'dead' ? life.deathYear : manifest.referenceYear;
+  const endWealth = adultWealth
+    ? { year: adultWealth.year, globalPercentile: adultWealth.globalPercentile }
+    : { year: endYear, globalPercentile: globalPercentile(residence, endYear, wealth.rank, world) };
+  const schoolYears = level
+    ? Math.min(LEVEL_YEARS[level], Math.max(0, reached - SCHOOL_START_AGE))
+    : 0;
 
   return {
     seed,
@@ -296,6 +308,8 @@ export async function drawPerson(data: DataSource, opts: DrawOptions): Promise<D
     schooling,
     children,
     adultWealth,
+    endWealth,
+    schoolYears,
     sources: [
       ...new Set([
         ...entry.src,

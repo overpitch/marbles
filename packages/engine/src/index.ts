@@ -38,6 +38,19 @@ export {
   shareAtLeast,
   SCHOOLING_MIN_AGE,
 } from './schooling.ts';
+export {
+  bankRecord,
+  bankSeed,
+  encodeBank,
+  LEVEL_YEARS,
+  SCHOOL_START_AGE,
+  TRADE_SHOWN,
+  tradeAxes,
+  tradePick,
+  tradeSample,
+  type Reached5,
+  type TradeAxes,
+} from './trade.ts';
 export { ADULT_MIN_AGE, adultWeights, sampleAdultRank } from './adult-wealth.ts';
 export {
   CHILDREN_MIN_AGE,

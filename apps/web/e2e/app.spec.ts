@@ -103,6 +103,7 @@ test('the methodology page explains uncertainty and lists sources', async ({ pag
     'fertility-v1',
     'adult-wealth',
     'adult-wealth-v1',
+    'trade',
     'sources',
     'privacy',
   ]) {

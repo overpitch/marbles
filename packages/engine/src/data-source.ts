@@ -6,6 +6,7 @@ import {
   type CountryShard,
   type DataSource,
   type Manifest,
+  type TradeBank,
 } from './types.ts';
 
 function checkSchema<T extends { schema: number }>(what: string, value: T): T {
@@ -37,6 +38,7 @@ export function httpDataSource(
     manifest: () => get<Manifest>('manifest.json'),
     core: () => get<CoreShard>('core.json'),
     country: (iso3) => get<CountryShard>(`country/${iso3}.json`),
+    trade: (birthYear) => get<TradeBank>(`trade/${birthYear}.json`),
   };
 }
 
@@ -45,8 +47,10 @@ export function memoryDataSource(
   manifest: Manifest,
   core: CoreShard,
   countries: CountryShard[],
+  trades: TradeBank[] = [],
 ): DataSource {
   const byIso = new Map(countries.map((c) => [c.iso3, c]));
+  const byYear = new Map(trades.map((t) => [t.birthYear, t]));
   return {
     manifest: async () => checkSchema('manifest', manifest),
     core: async () => checkSchema('core', core),
@@ -54,6 +58,11 @@ export function memoryDataSource(
       const c = byIso.get(iso3);
       if (!c) throw new Error(`no shard for ${iso3}`);
       return checkSchema(iso3, c);
+    },
+    trade: async (birthYear) => {
+      const t = byYear.get(birthYear);
+      if (!t) throw new Error(`no trade bank for ${birthYear}`);
+      return checkSchema(`trade ${birthYear}`, t);
     },
   };
 }

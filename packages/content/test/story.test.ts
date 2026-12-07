@@ -120,6 +120,8 @@ describe('story harness (fixture data)', () => {
       schooling: null,
       children: null,
       adultWealth: null,
+      endWealth: { year: 2026, globalPercentile: 50 },
+      schoolYears: 0,
       sources: [],
     };
     const story = renderStory(p, await contextFor(data, p), manifest, t);
@@ -169,6 +171,8 @@ describe('story harness (fixture data)', () => {
       schooling: null,
       children: null,
       adultWealth: null,
+      endWealth: { year: 2026, globalPercentile: 50 },
+      schoolYears: 0,
       sources: [],
     };
     expect(blockText(renderStory(p, [], manifest, t)[0]!)).toBe(
@@ -222,6 +226,8 @@ describe('story harness (fixture data)', () => {
       schooling: null,
       children: null,
       adultWealth: null,
+      endWealth: { year: 2026, globalPercentile: 50 },
+      schoolYears: 0,
       sources: [],
     };
     const text = renderStory(p, [], manifest, t).map(blockText);
@@ -263,6 +269,8 @@ describe('story harness (fixture data)', () => {
       schooling: null,
       children: null,
       adultWealth: null,
+      endWealth: { year: 2026, globalPercentile: 50 },
+      schoolYears: 0,
       sources: [],
     };
     const text = renderStory(p, [], manifest, t).map(blockText);
@@ -313,6 +321,8 @@ describe('story harness (fixture data)', () => {
       schooling: { level: 'none' },
       children: null,
       adultWealth: null,
+      endWealth: { year: 2026, globalPercentile: 50 },
+      schoolYears: 0,
       sources: [],
     };
     const text = renderStory(base, await contextFor(data, base), manifest, t).map(blockText);
@@ -374,6 +384,8 @@ describe('story harness (fixture data)', () => {
       schooling: { level: 'primary' },
       children: { count: 6 },
       adultWealth: null,
+      endWealth: { year: 2026, globalPercentile: 50 },
+      schoolYears: 0,
       sources: [],
     };
     const story = renderStory(base, await contextFor(data, base), manifest, t);

@@ -64,6 +64,7 @@ uv run marbles-pipeline fertility                  # → data/interim/fertility/
 uv run marbles-pipeline build --build 2026.0-m8 --public   # → pipeline/data/build/2026.0-m8 (237 countries)
                                                    # --public leaves out tables from registered microdata; releases use it
 cd ..
+npx tsx tools/build-trade.ts pipeline/data/build/2026.0-m8   # trade banks: 10,000 drawn persons per year (~3 min)
 node tools/link-data.mjs 2026.0-m8                 # copy into apps/web/static/data/
 VITE_DATA_BUILD=2026.0-m8 pnpm dev
 ```
@@ -72,6 +73,7 @@ Regenerate the fixture after changing the shard format:
 
 ```bash
 cd pipeline && uv run marbles-pipeline build --build fixture --countries IND NGA USA BRA --out ../fixtures/data/fixture
+cd .. && npx tsx tools/build-trade.ts fixtures/data/fixture --n 1000   # smaller banks for the fixture
 ```
 
 ### Geography (public data)

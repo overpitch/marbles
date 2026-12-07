@@ -2,16 +2,23 @@
   import { onMount, tick } from 'svelte';
   import { resolve } from '$app/paths';
   import {
+    bankRecord,
+    bankSeed,
     contextFor,
     drawPerson,
     freshSeed,
+    tradeAxes,
+    tradePick,
+    tradeSample,
     UnsupportedBirthYearError,
     type DrawnPerson,
     type Manifest,
+    type TradeBank,
   } from '@marbles/engine';
   import { renderStory, type StoryBlock } from '@marbles/content';
   import { getData } from '#lib/data.ts';
   import Story from '#lib/Story.svelte';
+  import TradePanel from '#lib/TradePanel.svelte';
   import { t } from '#lib/i18n.ts';
 
   let manifest = $state<Manifest | null>(null);
@@ -23,6 +30,10 @@
   let person = $state<DrawnPerson | null>(null);
   let story = $state<StoryBlock[]>([]);
   let resultHeading = $state<HTMLHeadingElement | null>(null);
+  // The trade: 100 of the birth year's bank, chosen with the draw's seed; one swap per draw.
+  let bank = $state<TradeBank | null>(null);
+  let indices = $state<number[]>([]);
+  let swapped = $state(false);
 
   const sources = $derived(
     person && manifest ? manifest.sources.filter((s) => person!.sources.includes(s.id)) : [],
@@ -67,8 +78,13 @@
       const data = getData();
       const p = await drawPerson(data, { seed: freshSeed(), birthYear });
       const stats = await contextFor(data, p);
+      const hasBank = data.trade && `trade/${birthYear}.json` in manifest.shards;
+      const b = hasBank ? await data.trade!(birthYear) : null;
       person = p;
       story = renderStory(p, stats, manifest, t);
+      bank = b;
+      indices = b ? tradeSample(p.seed, b.n) : [];
+      swapped = false;
       drawn = true;
     } catch (e) {
       if (e instanceof UnsupportedBirthYearError) {
@@ -85,6 +101,33 @@
       await tick();
       resultHeading?.focus();
     }
+  }
+
+  async function swap() {
+    if (!manifest || !person || !bank || swapped || busy) return;
+    const i = indices[tradePick(person.seed, indices.length)]!;
+    busy = true;
+    try {
+      const data = getData();
+      const p = await drawPerson(data, {
+        seed: bankSeed(bank.birthYear, i),
+        birthYear: bank.birthYear,
+      });
+      // The replay must reproduce the bank exactly (plan §5.6); a mismatch is a bug.
+      const want = bankRecord(bank, i);
+      const got = tradeAxes(p);
+      if (JSON.stringify(want) !== JSON.stringify(got)) {
+        console.error('trade replay mismatch', { seed: p.seed, want, got });
+      }
+      const stats = await contextFor(data, p);
+      person = p;
+      story = renderStory(p, stats, manifest, t);
+      swapped = true;
+    } finally {
+      busy = false;
+    }
+    await tick();
+    resultHeading?.focus();
   }
 </script>
 
@@ -137,8 +180,16 @@
       <p class="hint">{t('draw.loading')}</p>
     {:else if person}
       <article>
-        <h2 tabindex="-1" bind:this={resultHeading}>{t('draw.heading')}</h2>
+        <h2 tabindex="-1" bind:this={resultHeading}>
+          {swapped ? t('trade.newHeading') : t('draw.heading')}
+        </h2>
+        {#if swapped}<p class="hint">{t('trade.swapped')}</p>{/if}
         <Story blocks={story} />
+        {#if bank && !swapped}
+          <TradePanel {person} {bank} {indices} onswap={swap} />
+        {:else if swapped}
+          <p class="hint">{t('trade.used')}</p>
+        {/if}
         <details>
           <summary>{t('draw.sourcesHeading')}</summary>
           <ul>
