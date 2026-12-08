@@ -103,3 +103,28 @@ def test_u5_urban_uses_the_nearest_survey() -> None:
     # Too few births in towns: no row.
     cohort["u5Urban"] = {**tally, "AAA:1:births": 100}
     assert validate.check_u5_urban({"1990": cohort}, dhs) == []
+
+
+def test_school_wealth_spreads_groups_over_fifths() -> None:
+    import polars as pl
+
+    # DHS: no schooling 40% / 30% / 20% / 10% / 0% by quintile; secondary 0 / 5 / 10 / 15 / 20.
+    shares = [[0.4 - 0.1 * q, 0.6 + 0.1 * q - 0.05 * q, 0, 0, 0.05 * q, 0] for q in range(5)]
+    survey = {"survey_id": "AA2020DHS", "iso3": "AAA", "year": 2020, "shares": shares}
+    far = {"survey_id": "AA1990DHS", "iso3": "AAA", "year": 1990, "shares": shares}
+    dhs = {s: pl.DataFrame([survey, far]) for s in ("women", "men")}
+    # Simulated: no schooling 400 / 300 / 200 / 100 / 0; secondary 100 per fifth.
+    tally = {}
+    for q in range(1, 6):
+        tally[f"AAA:female:{q}:none"] = 100 * (5 - q)
+        tally[f"AAA:female:{q}:upperSecondary"] = 100
+    out = validate.check_school_wealth({"1990": {"schoolByFifth": tally}}, dhs)
+    by = {r["group"]: r for r in out}
+    assert by["none"]["survey"] == "AA2020DHS"  # nearest 1990 + 30
+    assert by["none"]["dhs"] == [0.4, 0.3, 0.2, 0.1, 0.0]
+    assert by["none"]["sim"] == [0.4, 0.3, 0.2, 0.1, 0.0]
+    assert by["none"]["status"] == "within sampling error"
+    assert by["secondary"]["dhs"][4] == 0.4 and by["secondary"]["sim"][4] == 0.2
+    assert by["secondary"]["status"] == "differs"
+    # No survey within 10 years of the cohort at 30: no rows.
+    assert validate.check_school_wealth({"1940": {"schoolByFifth": tally}}, dhs) == []

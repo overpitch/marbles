@@ -789,7 +789,7 @@ repository variable is not set. The local build with MICS tables is `2026.0-m7-m
 - **Terms:** both WIC2023 records and GDIM are CC BY 4.0 (data-terms.md).
 - **Not yet:** schooling's effect on adult mortality, adult wealth and children; schooling in
   the destination country for children who moved; a calibration check against DHS attainment
-  by wealth quintile (§8).
+  by wealth quintile (§8; done 2026-12-08).
 
 ### M8, second part (2026-12-06): children ever born
 
@@ -1237,3 +1237,27 @@ The family entry's "Not yet": how common the drawn person's area and parents' sc
   neither), story harness (both blocks for every family from the tables, in order), e2e 15/15;
   draw + context + story median 3.99 ms in Node (bar 10 ms).
 - **Not yet:** the same numbers for families from a survey (from the survey's own tables).
+
+### Check: schooling by household wealth (2026-12-08)
+
+The schooling entry's "Not yet": a calibration check against DHS attainment by wealth quintile.
+
+- **Tally** (`tools/calibrate.ts`): `schoolByFifth`, drawn persons who reached 25 and live in
+  their birth country, by the fifth of their household's rank as an adult and their level.
+- **Check** (`check_school_wealth`): DHS STATcompiler women's and men's attainment by wealth
+  quintile (`ED_EDUC_W_*`, `ED_EDUC_M_*`, already read by the family stage), the survey
+  nearest the year the cohort was 30 (within 10 years). Two groups, as levels at 15 to 49 are
+  comparable for them: no schooling (DHS none; engine none) and secondary finished (DHS
+  secondary completed and higher; engine upper secondary and post-secondary). For each, its
+  spread over the five fifths; status on the poorest fifth's share for no schooling and the
+  richest's for secondary. Rows need ≥ 200 drawn persons in the group and a group share ≥ 3% in
+  the survey.
+- **Result (2026.0-m11):** 63 of 142 within sampling error (22 countries). Poorest fifth's
+  share of the no-schooling group: median 30% simulated vs 35% DHS, lower in 52 of 55; richest
+  fifth's share of those who finished secondary: 30% vs 42%, lower in 87 of 87 (India 2015,
+  women: 32% vs 50%). Two causes: DHS ranks households by assets, which follow schooling more
+  closely than income; and the adult household follows the person's schooling by an assumed
+  correlation of 0.45 everywhere. Other checks unchanged (births 84/84, survival 696/696,
+  schooling 120/120, children 36/36, residence 53/84, foreign-born 44/63).
+- **Not yet:** a ruling on the gap (the family stage already fits, per country, the
+  correlation of women's and men's schooling with household wealth to these tables).

@@ -57,6 +57,17 @@ was not fitted to, which shows where its simplifications show up.
   Migrants are given the ages of their destination's immigrants, and their destinations follow
   where people born in their country were moving around the year they moved, so the timing of
   arrivals is approximate.
+- **Schooling by household wealth** (Demographic and Health Surveys, women and men aged 15 to
+  49 by the wealth fifth of the household they live in, 142 comparisons in 22 countries): the
+  simulation ties schooling to the household too loosely. Of the people who never went to
+  school, the surveys put a median 35% in the poorest fifth, the simulation 30% (lower in 52 of
+  55 comparisons); of those who finished secondary school, the surveys put a median 42% in the
+  richest fifth, the simulation 30% (lower in all 87). In India in 2015, half the women who had
+  finished secondary school lived in the richest fifth; in the simulation, a third. Part of the
+  gap is in what is ranked: the surveys rank households by what they own, which follows
+  schooling and town life more closely than income does. Part is the assumed link between a
+  person's schooling and their household as an adult (see
+  [Income as an adult](#adult-wealth-schooling)).
 
 - **Households of the living on the income scales** (Poverty and Inequality Platform and World
   Inequality Database): the world income scale ranks everyone alive in a year, and the surveys

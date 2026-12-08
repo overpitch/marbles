@@ -17,6 +17,10 @@ birth cohorts, tables as published) and compares them with:
 - **foreign-born shares in 2020** by destination and age (UN migrant stock by age), which the
   moves were fitted to by origin, not by destination;
 - **schooling by level** (WIC2023 cohort shares, the engine's target);
+- **schooling by household wealth fifth** (DHS STATcompiler, women's and men's attainment by
+  wealth quintile, the survey nearest the cohort at about 30): how the people with no schooling,
+  and those who finished secondary school, spread over the fifths of households by wealth; not
+  fitted to it;
 - **children ever born** of women who reached 50 (WPP cohort fertility, the engine's target);
 - **households of the living on the income scales** in the reference year: within the country
   they live in, a tenth in each tenth of ranks (PIP describes the living); on the world scale,
@@ -40,6 +44,16 @@ from .paths import BUILD_DIR
 TOP = 12
 Z = 4.0  # "within sampling error": |difference| under 4 standard errors
 MIN_BIRTHS_U5 = 4000
+MIN_GROUP = 200  # drawn persons in a schooling group for the wealth check
+MIN_SHARE = 0.03  # the group's share of the survey's women (men)
+SURVEY_AGE = 30  # survey women and men are 15-49; the cohort is matched near this age
+SEXES = {"female": "women", "male": "men"}
+#: Schooling groups for the wealth check: engine levels, and the DHS levels (none, some primary,
+#: primary, some secondary, secondary, higher) they correspond to.
+SCHOOL_GROUPS = {
+    "none": (["none"], [0]),
+    "secondary": (["upperSecondary", "postSecondary"], [4, 5]),
+}
 DESTINATIONS = ["USA", "DEU", "SAU", "GBR", "FRA", "RUS", "ARE", "CAN", "AUS", "ESP", "ITA"]
 
 
@@ -277,6 +291,64 @@ def check_schooling(cohorts: dict[str, Any], levels: list[str]) -> list[dict[str
                     }
                 )
     return rows
+
+
+def check_school_wealth(
+    cohorts: dict[str, Any], dhs: dict[str, pl.DataFrame]
+) -> list[dict[str, Any]]:
+    """Schooling by the household's wealth fifth: for drawn persons who reached 25 and live in
+    their birth country (fifth of their household's rank as an adult), and for the DHS survey
+    nearest the cohort at about SURVEY_AGE (women and men 15-49, wealth quintile of the household
+    they live in), the share of each schooling group in each fifth. The quintiles hold about a
+    fifth of the survey's people each, so a group's spread over them is the survey's shares
+    normalised."""
+    rows = []
+    for y, c in cohorts.items():
+        year = int(y)
+        tally = c.get("schoolByFifth", {})
+        for (iso3, sex), counts in _by_country_sex(tally).items():
+            surveys = dhs[SEXES[sex]].filter(
+                (pl.col("iso3") == iso3)
+                & pl.col("year").is_between(year + SURVEY_AGE - 10, year + SURVEY_AGE + 10)
+            )
+            if surveys.is_empty():
+                continue
+            gap = (pl.col("year") - year - SURVEY_AGE).abs().alias("d")
+            best = surveys.with_columns(gap).sort("d", "year")
+            shares = best["shares"][0].to_list()
+            for group, (levels, cols) in SCHOOL_GROUPS.items():
+                sim = [sum(counts.get((q, lv), 0) for lv in levels) for q in range(1, 6)]
+                pub = [sum(shares[q][k] for k in cols) for q in range(5)]
+                n = sum(sim)
+                if n < MIN_GROUP or sum(pub) / 5 < MIN_SHARE:
+                    continue
+                sim_s = [x / n for x in sim]
+                pub_s = [x / sum(pub) for x in pub]
+                # The fifth the group leans to: poorest for no schooling, richest for secondary.
+                k = 0 if group == "none" else 4
+                diff = sim_s[k] - pub_s[k]
+                rows.append(
+                    {
+                        "cohort": year,
+                        "iso3": iso3,
+                        "sex": sex,
+                        "group": group,
+                        "survey": best["survey_id"][0],
+                        "n": n,
+                        "dhs": [round(x, 3) for x in pub_s],
+                        "sim": [round(x, 3) for x in sim_s],
+                        "status": _status(diff, _share_se(pub_s[k], n)),
+                    }
+                )
+    return rows
+
+
+def _by_country_sex(tally: dict[str, int]) -> dict[tuple[str, str], dict[tuple[int, str], int]]:
+    out: dict[tuple[str, str], dict[tuple[int, str], int]] = {}
+    for key, v in tally.items():
+        iso3, sex, q, level = key.split(":")
+        out.setdefault((iso3, sex), {})[(int(q), level)] = v
+    return out
 
 
 def check_children(cohorts: dict[str, Any]) -> list[dict[str, Any]]:
@@ -553,6 +625,29 @@ def markdown(report: dict[str, Any]) -> str:
         for r in sc
         if r["status"] != "within sampling error"
     ]
+    sw = report.get("school_wealth", [])
+    out += [
+        "",
+        "## Schooling by household wealth fifth (DHS)",
+        "",
+        _summary(sw),
+        "",
+        "Of the people with no schooling, the share in each fifth of households by wealth, "
+        "poorest first; of those who finished secondary school, the same. Simulated: drawn "
+        "persons who reached 25 and live in their birth country, by their household as an "
+        "adult. DHS: women or men aged 15 to 49 by their household's wealth quintile, in the "
+        "survey nearest the year the cohort was 30. DHS ranks households by what they own; "
+        "Marbles by income or consumption.",
+        "",
+        "| Cohort | Country | Sex | Group | Survey | DHS | Simulated | |",
+        "| --- | --- | --- | --- | --- | --- | --- | --- |",
+    ]
+    out += [
+        f"| {r['cohort']} | {r['iso3']} | {r['sex']} | {r['group']} | {r['survey']} | "
+        f"{' / '.join(f'{100 * v:.0f}' for v in r['dhs'])} | "
+        f"{' / '.join(f'{100 * v:.0f}' for v in r['sim'])} | {r['status']} |"
+        for r in sw
+    ]
     ch = report["children"]
     out += [
         "",
@@ -603,6 +698,7 @@ def markdown(report: dict[str, Any]) -> str:
 
 def run(build: str) -> list[Path]:
     from .build import load_indicators
+    from .family.inputs import schooling_by_wealth
     from .migration.inputs import foreign_by_age, population_by_age
     from .mortality.statcompiler import rates_by_residence, rates_by_wealth
 
@@ -622,6 +718,9 @@ def run(build: str) -> list[Path]:
         "residence": check_residence(sim, pop),
         "foreign": check_foreign(sim, foreign_by_age(), pop),
         "schooling": check_schooling(cohorts, sim["levels"]),
+        "school_wealth": check_school_wealth(
+            cohorts, {s: schooling_by_wealth(s, verbose=False) for s in ("women", "men")}
+        ),
         "children": check_children(cohorts),
         "living_wealth": check_living_wealth(sim, pop, build),
     }

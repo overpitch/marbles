@@ -83,6 +83,9 @@ for (const Y of YEARS) {
   const residence: Counter = {}; // alive in the reference year, by country of residence
   const mig: Counter = {}; // dest:total / dest:foreign, alive in MIGRATION_YEAR
   const school: Counter = {}; // iso3:sex:level, reached 25
+  // iso3:sex:fifth:level, reached 25 and living in the birth country, by the fifth of the
+  // household's rank as an adult (as DHS tabulates schooling by the household's wealth).
+  const schoolByFifth: Counter = {};
   const kids: Counter = {}; // iso3:women / iso3:children / iso3:none, women who reached 50
   // Alive in the reference year: tenth of the household's rank among households in the country
   // of residence (iso3:tenth), and tenth of its place on the world scale (tenth).
@@ -125,6 +128,10 @@ for (const Y of YEARS) {
       if (d !== c) inc(mig, `${d}:foreign`);
     }
     if (p.schooling) inc(school, `${c}:${sex}:${p.schooling.level}`);
+    if (p.schooling && p.adultWealth && p.adultWealth.iso3 === c) {
+      const q = Math.min(5, Math.floor(p.adultWealth.rank * 5) + 1);
+      inc(schoolByFifth, `${c}:${sex}:${q}:${p.schooling.level}`);
+    }
     if (sex === 'female' && reached >= 50 && p.children) {
       inc(kids, `${c}:women`);
       inc(kids, `${c}:children`, p.children.count);
@@ -156,6 +163,7 @@ for (const Y of YEARS) {
     residence,
     migration: mig,
     school,
+    schoolByFifth,
     schoolingTarget,
     kids,
     fertilityTarget,
