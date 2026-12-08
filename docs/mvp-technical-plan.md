@@ -90,7 +90,11 @@ marbles/
 ## 4. Data model (shards)
 
 All shards live under `/data/<build>/`. Numbers are quantized integers in JSON; GitHub Pages
-gzips JSON. If the size budgets in §7.3 are missed, switch to a binary typed-array container.
+gzips JSON. From schema 15 the long integer tables travel as differences, which gzip packs
+into about two thirds of the bytes: births by year in `core.json` (from the year before) and
+the life tables in country shards (from the year before, then from the age below). The engine
+sums them back on load (`decodeCore`, `decodeCountry` in `packages/engine/src/data-source.ts`).
+If the size budgets in §7.3 are missed, switch to a binary typed-array container.
 
 ### 4.1 `manifest.json`
 
@@ -1319,5 +1323,26 @@ The M-entry's "Not yet": Lighthouse on a throttled device (§7.3).
   compute on the 4× slower CPU: median 13 ms (budget 50 ms). Three round trips come before the
   first story (page; scripts and data; the drawn country's shard), so DevTools' slow 3G spends
   6 s on latency alone: the 6 s budget cannot hold there whatever the sizes.
-- **Not yet:** a ruling on which "slow 3G" the budget means; a binary container for shards
-  (§4) if the budget must hold on DevTools' slow 3G or WebPageTest's at 6 s with margin.
+- **Ruling (2026-12-08):** the 6 s budget means DevTools' slow 3G (2 s round trip, 400 kbit/s).
+  The other two profiles are reported, not checked.
+- **Found:** the check's server spoke HTTP/1.1, so Chromium's six connections per host added two
+  rounds that GitHub Pages (HTTP/2) does not; the error page's script loaded late and held up the
+  draw button; d3-geo would ride in the page once scripts are inlined.
+- **Fixed:** the check serves HTTP/2 over TLS with a throwaway certificate. The site inlines its
+  scripts and styles (SvelteKit's `bundleStrategy: 'inline'`), so the page's scripts cost no
+  round of their own; d3-geo (only the four functions the globe uses) is a file of its own,
+  `_app/immutable/geo.<hash>.js`, loaded after the story (`apps/web/vite.config.ts`). Schema 15:
+  births in `core.json` travel as differences from the year before, life tables as differences
+  from the year before and then from the age below; the engine sums them back on load
+  (`decodeCore`, `decodeCountry`). Decoding is exact: the fixture's trade banks came out
+  identical apart from the schema number. core.json 50.6 → 35.4 KB gz; India's shard 69 → 40
+  KB gz; the home page with its scripts and styles inside 76 KB gz (its scripts were 72 KB).
+- **Result (2026.0-m11, median of 5 visits):** slow 4G: draw button 1.4 s, first story 2.7 s;
+  WebPageTest 3G Slow: 3.3 s and 4.7 s; DevTools slow 3G: 4.4 s and 8.3 s (budget 6 s, was
+  13.3 s). On slow 3G the page arrives at 2.0 s, core.json (asked for from the page's head) by
+  about 4.9 s, and the drawn country's shard waits another 2 s and arrives by about 7.8 s.
+- **Not yet:** the budget on DevTools' slow 3G. Two 2 s waits in a row remain (the page, then the
+  shard, which needs the drawn country, which needs core.json); with 400 kbit/s for the bytes,
+  a full first story cannot come before about 7 s, whatever the sizes. Under 6 s needs the
+  story to show its first part (the birth: country and year, from core.json) before the shard
+  arrives, about 5 s: a change to how the story appears, for the user to decide.

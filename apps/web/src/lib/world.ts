@@ -1,4 +1,8 @@
+import { resolve } from '$app/paths';
 import { dataUrl } from '#lib/data.ts';
+
+/** The built geo.ts, a file of its own (vite.config.ts); undefined in development. */
+declare const __GEO_FILE__: string;
 
 /** A GeoJSON MultiPolygon, [lon, lat] positions. */
 interface MultiPolygon {
@@ -6,7 +10,7 @@ interface MultiPolygon {
   coordinates: [number, number][][][];
 }
 
-export type GeoModule = typeof import('d3-geo');
+export type GeoModule = typeof import('./geo.ts');
 
 interface WorldFile {
   v: number;
@@ -58,7 +62,9 @@ let pending: Promise<{ geo: GeoModule; shape: WorldShape }> | undefined;
 /** Loads d3-geo and the outlines once, on the first draw. */
 export function loadWorld(): Promise<{ geo: GeoModule; shape: WorldShape }> {
   pending ??= Promise.all([
-    import('d3-geo'),
+    import.meta.env.DEV
+      ? import('./geo.ts')
+      : (import(/* @vite-ignore */ `${resolve('/')}${__GEO_FILE__}`) as Promise<GeoModule>),
     fetch(dataUrl('world.json')).then(async (res) => {
       if (!res.ok) throw new Error(`world.json: HTTP ${res.status}`);
       return decodeWorld((await res.json()) as WorldFile);

@@ -1,6 +1,7 @@
 #!/usr/bin/env -S npx tsx
 // Performance budget (plan §7.3), the parts that can be measured without a device:
-// - JS (gzipped) the home page loads before the first interaction: its module preloads;
+// - JS (gzipped) the home page loads before the first interaction: the scripts inside the page
+//   (SvelteKit's inline bundle strategy, apps/web/vite.config.ts) and any module preloads;
 // - core.json and world.json (gzipped) of a data build;
 // - draw compute in Node: drawing, context numbers and the story, median over many draws.
 //   Node on a laptop is several times faster than a low-end phone, so the bar here is a
@@ -13,6 +14,8 @@ import {
   contextFor,
   drawPerson,
   hash32,
+  decodeCore,
+  decodeCountry,
   memoryDataSource,
   type CoreShard,
   type CountryShard,
@@ -39,10 +42,14 @@ const html = readFileSync(join(site, 'index.html'), 'utf8');
 const scripts = new Set(
   [...html.matchAll(/<link href="\.\/([^"]+\.js)" rel="modulepreload">/g)].map((m) => m[1]!),
 );
-let js = 0;
+const inline = [...html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)]
+  .map((m) => m[1]!)
+  .join('\n');
+let js = gzipSync(inline, { level: 9 }).length;
 for (const s of scripts) js += gz(join(site, s));
 console.log(
-  `JS, home page (${scripts.size} modules, gzipped): ${kb(js)} (budget ${kb(JS_BUDGET)})`,
+  `JS, home page (inside the page and ${scripts.size} modules, gzipped): ${kb(js)} ` +
+    `(budget ${kb(JS_BUDGET)}); the whole page ${kb(gz(join(site, 'index.html')))}`,
 );
 if (js > JS_BUDGET) problems.push('JS over budget');
 
@@ -58,8 +65,10 @@ if (core + world > CORE_BUDGET) problems.push('core.json + world.json over budge
 // Draw compute.
 const read = <T>(p: string): T => JSON.parse(readFileSync(join(dataDir, p), 'utf8')) as T;
 const manifest = read<Manifest>('manifest.json');
-const shards = readdirSync(join(dataDir, 'country')).map((f) => read<CountryShard>(`country/${f}`));
-const data = memoryDataSource(manifest, read<CoreShard>('core.json'), shards);
+const shards = readdirSync(join(dataDir, 'country')).map((f) =>
+  decodeCountry(read<CountryShard>(`country/${f}`)),
+);
+const data = memoryDataSource(manifest, decodeCore(read<CoreShard>('core.json')), shards);
 const t = createTranslator('en', messages.en!);
 const times: number[] = [];
 const span = manifest.referenceYear - manifest.minBirthYear + 1;

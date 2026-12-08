@@ -35,7 +35,7 @@ export {
   type CountryLoader,
   type Walk,
 } from './draw.ts';
-export { httpDataSource, memoryDataSource } from './data-source.ts';
+export { decodeCore, decodeCountry, httpDataSource, memoryDataSource } from './data-source.ts';
 export { shareAbroad, destinationWeights, moveProbability } from './migration.ts';
 export {
   cohortSchooling,

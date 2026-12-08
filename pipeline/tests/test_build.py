@@ -6,7 +6,16 @@ from pathlib import Path
 import polars as pl
 import pytest
 
-from marbles_pipeline.build import MAX_AGE, Q_SCALE, SCHEMA_VERSION, _q_matrix
+from marbles_pipeline.build import (
+    MAX_AGE,
+    Q_SCALE,
+    SCHEMA_VERSION,
+    _q_matrix,
+    decode_core,
+    decode_country,
+    encode_core,
+    encode_country,
+)
 
 FIXTURE = Path(__file__).resolve().parents[2] / "fixtures" / "data" / "fixture"
 
@@ -37,7 +46,7 @@ def test_q_matrix_rejects_missing_ages() -> None:
 
 def test_fixture_build_is_consistent() -> None:
     manifest = json.loads((FIXTURE / "manifest.json").read_text())
-    core = json.loads((FIXTURE / "core.json").read_text())
+    core = decode_core(json.loads((FIXTURE / "core.json").read_text()))
     assert manifest["schema"] == core["schema"] == SCHEMA_VERSION
     n_years = core["endYear"] - core["startYear"] + 1
     assert core["endYear"] == manifest["referenceYear"]
@@ -48,7 +57,7 @@ def test_fixture_build_is_consistent() -> None:
         assert len(c["births"]) == n_years
         assert all(b > 0 for b in c["births"])
         assert set(c["src"]) <= source_ids
-        shard = json.loads((FIXTURE / "country" / f"{c['iso3']}.json").read_text())
+        shard = decode_country(json.loads((FIXTURE / "country" / f"{c['iso3']}.json").read_text()))
         assert len(shard["srb"]) == n_years
         assert len(shard["qLogitSd"]) == n_years
         assert all(sd > 0 for sd in shard["qLogitSd"])
@@ -126,3 +135,17 @@ def test_life_tables_keep_four_significant_digits(tmp_path) -> None:
     assert sums[0].split("  ")[0] == (
         "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
     )
+
+
+def test_tables_travel_as_differences() -> None:
+    q = [[10, 12, 15, 100], [9, 12, 16, 100], [9, 11, 14, 100]]
+    shard = {
+        "q": {"scale": 100, "female": q, "male": q[:1]},
+        "qProj": {"years": [1], "female": q, "male": []},
+    }
+    wire = encode_country(shard)
+    assert wire["q"]["female"] == [[10, 2, 3, 85], [-1, 1, 1, -1], [0, -1, -1, 2]]
+    assert decode_country(wire) == shard
+    core = {"countries": [{"iso3": "X", "births": [100, 105, 103]}]}
+    assert encode_core(core)["countries"][0]["births"] == [100, 5, -2]
+    assert decode_core(encode_core(core)) == core

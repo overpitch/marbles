@@ -4,11 +4,15 @@
 // - "slow 4G": 562.5 ms round trip, 1.47 Mbit/s down, 0.68 Mbit/s up, CPU 4× slower;
 // - "slow 3G" (the DevTools preset): 2 s round trip, 400 kbit/s each way, CPU 4× slower;
 // - "3G Slow" (WebPageTest's profile): 400 ms round trip, 400 kbit/s each way, CPU 4× slower.
-// Three round trips come before the first story (page; scripts and data; the country's shard),
-// so DevTools' slow 3G spends 6 s on latency alone: the 6 s budget is checked on both.
-// The built site is served with gzip, as GitHub Pages serves it, from a fresh cache. For each
+// The 6 s budget for the first story is checked on DevTools' slow 3G (the user's ruling,
+// 2026-12-08); the other two profiles are reported. Before the first story come the page (its
+// scripts inside it), core.json and manifest.json (asked for from the page's head, so they wait
+// while the page arrives) and then the drawn country's shard: at least two 2 s waits in a row
+// on slow 3G, and every byte at 400 kbit/s.
+// The built site is served over HTTP/2 with gzip, as GitHub Pages serves it, from a fresh cache
+// (over HTTP/1.1 Chromium opens six connections to a host, which would add round trips). For each
 // profile: time from navigation until the draw button is ready, and until the first story is
-// shown after a birth year is entered at once (budget on slow 3G: 6 s); then a second draw.
+// shown after a birth year is entered at once; then a second draw.
 // Then draw compute on the 4× slower CPU: drawing, context numbers and the story for drawn
 // persons of the site's data build, with every shard already loaded (budget: 50 ms median).
 //
@@ -17,11 +21,13 @@
 //   VITE_DATA_BUILD=2026.0-m11 pnpm build
 // Usage: npx tsx tools/check-throttled.ts [site dir = apps/web/build] [--build 2026.0-m11]
 //        [--trials 5: visits per profile; the median is checked] [--verbose: every response,
-//        when it arrived and its size]
-import { createReadStream, existsSync, readFileSync, statSync } from 'node:fs';
-import { createServer } from 'node:http';
+//        when it arrived and its size] [--only 3G: profiles whose name contains this]
+import { execFileSync } from 'node:child_process';
+import { createReadStream, existsSync, mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs';
+import { createSecureServer } from 'node:http2';
 import { createRequire } from 'node:module';
 import type { AddressInfo } from 'node:net';
+import { tmpdir } from 'node:os';
 import { extname, join, normalize } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { gzipSync } from 'node:zlib';
@@ -37,18 +43,36 @@ if (!existsSync(join(site, 'data', dataBuild, 'manifest.json'))) {
 }
 
 const FIRST_DRAW_BUDGET_MS = 6000;
+const BUDGET_PROFILE = 'slow 3G';
 const COMPUTE_BUDGET_MS = 50;
 const CPU_SLOWDOWN = 4;
 const DRAWS = 60;
 const ti = args.indexOf('--trials');
 const TRIALS = ti >= 0 ? Number(args[ti + 1]) : 5;
-const PROFILES = [
+const oi = args.indexOf('--only');
+const ALL_PROFILES = [
   { name: 'slow 4G', latency: 562.5, down: 1638.4 * 0.9, up: 750 * 0.9 },
   { name: 'slow 3G', latency: 2000, down: 500 * 0.8, up: 500 * 0.8 },
   { name: '3G Slow (WebPageTest)', latency: 400, down: 400, up: 400 },
 ];
+const PROFILES = ALL_PROFILES.filter((p) => oi < 0 || p.name.includes(args[oi + 1]!));
 
-// A static server that gzips text, as GitHub Pages does.
+// A static HTTP/2 server that gzips text, as GitHub Pages does, with a throwaway certificate.
+const certDir = mkdtempSync(join(tmpdir(), 'marbles-throttled-'));
+execFileSync(
+  'openssl',
+  [
+    ...['req', '-x509', '-newkey', 'ec', '-pkeyopt', 'ec_paramgen_curve:prime256v1', '-nodes'],
+    ...['-days', '1', '-subj', '/CN=127.0.0.1', '-keyout', join(certDir, 'key.pem')],
+    ...['-out', join(certDir, 'cert.pem')],
+  ],
+  { stdio: 'ignore' },
+);
+const tls = {
+  key: readFileSync(join(certDir, 'key.pem')),
+  cert: readFileSync(join(certDir, 'cert.pem')),
+};
+rmSync(certDir, { recursive: true });
 const TYPES: Record<string, string> = {
   '.html': 'text/html',
   '.js': 'text/javascript',
@@ -60,7 +84,7 @@ const TYPES: Record<string, string> = {
   '.webmanifest': 'application/manifest+json',
 };
 const gzCache = new Map<string, Buffer>();
-const server = createServer((req, res) => {
+const server = createSecureServer(tls, (req, res) => {
   const path = decodeURIComponent(new URL(req.url ?? '/', 'http://x').pathname);
   let file = normalize(join(site, path));
   if (!file.startsWith(normalize(site))) return res.writeHead(403).end();
@@ -78,7 +102,7 @@ const server = createServer((req, res) => {
   createReadStream(file).pipe(res);
 });
 await new Promise<void>((ok) => server.listen(0, '127.0.0.1', ok));
-const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+const base = `https://127.0.0.1:${(server.address() as AddressInfo).port}`;
 
 // Vite and Playwright are the web app's dependencies.
 const require = createRequire(join(root, 'apps/web/package.json'));
@@ -112,7 +136,7 @@ type Profile = (typeof PROFILES)[number];
 
 /** One visit from a fresh cache: the draw button, the first story, another draw. */
 async function visit(p: Profile) {
-  const context = await browser.newContext({ ...devices['Pixel 7'] });
+  const context = await browser.newContext({ ...devices['Pixel 7'], ignoreHTTPSErrors: true });
   const page = await context.newPage();
   const cdp = await context.newCDPSession(page);
   await cdp.send('Network.enable');
@@ -169,14 +193,14 @@ for (const p of PROFILES) {
     if (k > 0 || p !== PROFILES[0]) await v.context.close();
   }
   const first = runs.map((r) => r.first);
-  const budget = p.name === 'slow 4G' ? '' : ` (budget ${secs(FIRST_DRAW_BUDGET_MS)})`;
+  const budget = p.name === BUDGET_PROFILE ? ` (budget ${secs(FIRST_DRAW_BUDGET_MS)})` : '';
   console.log(
     `${p.name}, CPU ${CPU_SLOWDOWN}× slower, median (range) of ${TRIALS} visits: draw button ` +
       `ready ${spread(runs.map((r) => r.ready))}, first story ${spread(first)}${budget}, ` +
       `another draw ${spread(runs.map((r) => r.second))}; ` +
       `${(median(runs.map((r) => r.bytes)) / 1024).toFixed(0)} KB transferred`,
   );
-  if (p.name !== 'slow 4G' && median(first) > FIRST_DRAW_BUDGET_MS) {
+  if (p.name === BUDGET_PROFILE && median(first) > FIRST_DRAW_BUDGET_MS) {
     problems.push(`first draw, ${p.name}`);
   }
   const { page, cdp, context } = runs[0]!;

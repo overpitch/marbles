@@ -12,6 +12,8 @@ import {
   cohortSurvival,
   drawPerson,
   hash32,
+  decodeCore,
+  decodeCountry,
   memoryDataSource,
   SCHOOL_LEVELS,
   World,
@@ -37,10 +39,10 @@ const SALT = 0xca11_b8a7;
 
 const read = <T>(p: string): T => JSON.parse(readFileSync(join(dir, p), 'utf8')) as T;
 const manifest = read<Manifest>('manifest.json');
-const core = read<CoreShard>('core.json');
+const core = decodeCore(read<CoreShard>('core.json'));
 const shards = new Map(
   readdirSync(join(dir, 'country')).map((f) => {
-    const c = read<CountryShard>(`country/${f}`);
+    const c = decodeCountry(read<CountryShard>(`country/${f}`));
     return [c.iso3, c] as const;
   }),
 );

@@ -12,6 +12,8 @@ import {
   contextFor,
   drawPerson,
   hash32,
+  decodeCore,
+  decodeCountry,
   memoryDataSource,
   type CoreShard,
   type CountryShard,
@@ -43,8 +45,10 @@ const EXAMPLES = 3; // failing draws listed per check
 
 const read = <T>(p: string): T => JSON.parse(readFileSync(join(dir, p), 'utf8')) as T;
 const manifest = read<Manifest>('manifest.json');
-const core = read<CoreShard>('core.json');
-const shards = readdirSync(join(dir, 'country')).map((f) => read<CountryShard>(`country/${f}`));
+const core = decodeCore(read<CoreShard>('core.json'));
+const shards = readdirSync(join(dir, 'country')).map((f) =>
+  decodeCountry(read<CountryShard>(`country/${f}`)),
+);
 const data = memoryDataSource(manifest, core, shards);
 const ref = manifest.referenceYear;
 const first = manifest.minBirthYear;

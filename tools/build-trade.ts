@@ -11,6 +11,8 @@ import {
   bankSeed,
   drawPerson,
   encodeBank,
+  decodeCore,
+  decodeCountry,
   memoryDataSource,
   SCHEMA_VERSION,
   tradeAxes,
@@ -30,8 +32,10 @@ const n = Number(opt('--n') ?? 10_000);
 
 const read = <T>(p: string): T => JSON.parse(readFileSync(join(dir, p), 'utf8')) as T;
 const manifest = read<Manifest>('manifest.json');
-const core = read<CoreShard>('core.json');
-const countries = readdirSync(join(dir, 'country')).map((f) => read<CountryShard>(`country/${f}`));
+const core = decodeCore(read<CoreShard>('core.json'));
+const countries = readdirSync(join(dir, 'country')).map((f) =>
+  decodeCountry(read<CountryShard>(`country/${f}`)),
+);
 const data = memoryDataSource(manifest, core, countries);
 const [from, to] = (opt('--years') ?? `${manifest.minBirthYear}-${manifest.referenceYear}`)
   .split('-')

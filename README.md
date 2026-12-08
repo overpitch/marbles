@@ -132,8 +132,9 @@ pnpm --filter @marbles/web test:e2e                 # end-to-end + axe (WCAG 2.2
 ```
 
 On a throttled phone (plan §7.3), with a full data build: Chromium with Lighthouse's mobile
-throttling (CPU 4× slower; slow 4G, DevTools' slow 3G, WebPageTest's 3G Slow), five visits each
-from a fresh cache, and draw compute on the slower CPU:
+throttling (CPU 4× slower; slow 4G, DevTools' slow 3G, WebPageTest's 3G Slow), the site served
+over HTTP/2 as GitHub Pages serves it, five visits each from a fresh cache, and draw compute on
+the slower CPU. The 6 s budget for the first story applies on DevTools' slow 3G:
 
 ```bash
 node tools/link-data.mjs 2026.0-m11 && VITE_DATA_BUILD=2026.0-m11 pnpm build

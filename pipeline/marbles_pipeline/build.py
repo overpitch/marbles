@@ -8,6 +8,8 @@ import hashlib
 import json
 import math
 import shutil
+from collections.abc import Callable
+from itertools import accumulate
 from pathlib import Path
 from typing import Any
 
@@ -40,7 +42,7 @@ from .uncertainty import (
     basis,
 )
 
-SCHEMA_VERSION = 14  # keep in step with packages/engine/src/types.ts
+SCHEMA_VERSION = 15  # keep in step with packages/engine/src/types.ts
 MIN_BIRTH_YEAR = 1950
 REPLICATES = 200
 Q_SCALE = 10_000_000  # probabilities stored as integers per 10 million
@@ -458,6 +460,70 @@ def _q_matrix(rows: pl.DataFrame, start: int, end: int, iso3: str, sex: str) -> 
     return matrix
 
 
+# On the wire, the long integer tables (core births by year; life tables by year × age) carry
+# differences: births from the year before, life tables from the year before and then from the
+# age below. Gzip packs the small, repetitive differences into about two thirds of the bytes;
+# the engine decodes them on load (packages/engine/src/data-source.ts).
+def _deltas(xs: list[int]) -> list[int]:
+    return [xs[0], *(b - a for a, b in zip(xs, xs[1:], strict=False))] if xs else []
+
+
+def _sums(xs: list[int]) -> list[int]:
+    return list(accumulate(xs))
+
+
+def _encode_table(m: list[list[int]]) -> list[list[int]]:
+    if not m:
+        return []
+    rows = [
+        m[0],
+        *([b - a for a, b in zip(p, r, strict=True)] for p, r in zip(m, m[1:], strict=False)),
+    ]
+    return [_deltas(r) for r in rows]
+
+
+def _decode_table(m: list[list[int]]) -> list[list[int]]:
+    out: list[list[int]] = []
+    for r in m:
+        row = _sums(r)
+        out.append([a + b for a, b in zip(out[-1], row, strict=True)] if out else row)
+    return out
+
+
+def _code_tables(
+    shard: dict[str, Any], f: Callable[[list[list[int]]], list[list[int]]]
+) -> dict[str, Any]:
+    return {
+        **shard,
+        "q": {**shard["q"], "female": f(shard["q"]["female"]), "male": f(shard["q"]["male"])},
+        "qProj": {
+            **shard["qProj"],
+            "female": f(shard["qProj"]["female"]),
+            "male": f(shard["qProj"]["male"]),
+        },
+    }
+
+
+def encode_country(shard: dict[str, Any]) -> dict[str, Any]:
+    return _code_tables(shard, _encode_table)
+
+
+def decode_country(shard: dict[str, Any]) -> dict[str, Any]:
+    return _code_tables(shard, _decode_table)
+
+
+def _code_core(core: dict[str, Any], f: Callable[[list[int]], list[int]]) -> dict[str, Any]:
+    return {**core, "countries": [{**c, "births": f(c["births"])} for c in core["countries"]]}
+
+
+def encode_core(core: dict[str, Any]) -> dict[str, Any]:
+    return _code_core(core, _deltas)
+
+
+def decode_core(core: dict[str, Any]) -> dict[str, Any]:
+    return _code_core(core, _sums)
+
+
 def _write_json(path: Path, obj: Any) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(obj, separators=(",", ":"), ensure_ascii=False))
@@ -620,18 +686,20 @@ def build(
         }
         hand_sources.update({c["id"]: c for c in cites})
         fidelity[iso3] = fidelity_entry(shard)
-        _write_json(out_dir / "country" / f"{iso3}.json", shard)
+        _write_json(out_dir / "country" / f"{iso3}.json", encode_country(shard))
 
     _write_json(
         out_dir / "core.json",
-        {
-            "schema": SCHEMA_VERSION,
-            "startYear": start,
-            "endYear": end,
-            "birthsLogSd": BIRTHS_LOG_SD.series(start, end),
-            "birthsUncertainty": basis(),
-            "countries": core_countries,
-        },
+        encode_core(
+            {
+                "schema": SCHEMA_VERSION,
+                "startYear": start,
+                "endYear": end,
+                "birthsLogSd": BIRTHS_LOG_SD.series(start, end),
+                "birthsUncertainty": basis(),
+                "countries": core_countries,
+            }
+        ),
     )
 
     world.write(out_dir, [c["iso3"] for c in core_countries])
