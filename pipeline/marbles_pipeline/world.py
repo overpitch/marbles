@@ -7,7 +7,6 @@ units of 1/S degree. Exterior rings run clockwise and holes anticlockwise (in lo
 latitude), as d3-geo's spherical polygons expect. `at` is Natural Earth's label point.
 """
 
-import hashlib
 import json
 from pathlib import Path
 from typing import Any
@@ -127,12 +126,12 @@ def add_to_build(out_dir: Path) -> Path:
     core = json.loads((out_dir / "core.json").read_text())
     write(out_dir, [c["iso3"] for c in core["countries"]])
     data = (out_dir / "world.json").read_bytes()
-    manifest["shards"]["world.json"] = {
-        "bytes": len(data),
-        "sha256": hashlib.sha256(data).hexdigest(),
-    }
+    manifest["shards"]["world.json"] = len(data)
     manifest["shards"] = dict(sorted(manifest["shards"].items()))
     if not any(s["id"] == SOURCE_ID for s in manifest["sources"]):
         manifest["sources"].append(SOURCES[SOURCE_ID].manifest_entry())
     manifest_path.write_text(json.dumps(manifest, separators=(",", ":"), ensure_ascii=False))
+    from .build import write_checksums
+
+    write_checksums(out_dir)
     return out_dir / "world.json"

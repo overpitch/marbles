@@ -16,7 +16,8 @@
 //   node tools/link-data.mjs 2026.0-m11
 //   VITE_DATA_BUILD=2026.0-m11 pnpm build
 // Usage: npx tsx tools/check-throttled.ts [site dir = apps/web/build] [--build 2026.0-m11]
-//        [--verbose: every response, when it arrived and its size]
+//        [--trials 5: visits per profile; the median is checked] [--verbose: every response,
+//        when it arrived and its size]
 import { createReadStream, existsSync, readFileSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
@@ -39,6 +40,8 @@ const FIRST_DRAW_BUDGET_MS = 6000;
 const COMPUTE_BUDGET_MS = 50;
 const CPU_SLOWDOWN = 4;
 const DRAWS = 60;
+const ti = args.indexOf('--trials');
+const TRIALS = ti >= 0 ? Number(args[ti + 1]) : 5;
 const PROFILES = [
   { name: 'slow 4G', latency: 562.5, down: 1638.4 * 0.9, up: 750 * 0.9 },
   { name: 'slow 3G', latency: 2000, down: 500 * 0.8, up: 500 * 0.8 },
@@ -105,12 +108,14 @@ const browser = await chromium.launch();
 const problems: string[] = [];
 const secs = (ms: number) => `${(ms / 1000).toFixed(1)} s`;
 
-for (const p of PROFILES) {
+type Profile = (typeof PROFILES)[number];
+
+/** One visit from a fresh cache: the draw button, the first story, another draw. */
+async function visit(p: Profile) {
   const context = await browser.newContext({ ...devices['Pixel 7'] });
   const page = await context.newPage();
   const cdp = await context.newCDPSession(page);
   await cdp.send('Network.enable');
-  await cdp.send('Network.setCacheDisabled', { cacheDisabled: false });
   await cdp.send('Network.emulateNetworkConditions', {
     offline: false,
     latency: p.latency,
@@ -128,9 +133,8 @@ for (const p of PROFILES) {
       .sizes()
       .then((s) => {
         bytes += s.responseBodySize + s.responseHeadersSize;
-        log.push(
-          `  ${secs(at)} ${(s.responseBodySize / 1024).toFixed(1)} KB ${r.url().slice(base.length)}`,
-        );
+        const kb = (s.responseBodySize / 1024).toFixed(1);
+        log.push(`  ${secs(at)} ${kb} KB ${r.url().slice(base.length)}`);
       })
       .catch(() => {});
   });
@@ -149,13 +153,33 @@ for (const p of PROFILES) {
   await draw.click();
   await page.locator('[data-block="birth"]', { hasText: '1962' }).waitFor({ timeout: 60_000 });
   const second = Date.now() - t1;
+  return { context, page, cdp, ready, first, second, bytes, log };
+}
+
+const median = (xs: number[]) => [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)]!;
+const spread = (xs: number[]) =>
+  `${secs(median(xs))} (${secs(Math.min(...xs))}–${secs(Math.max(...xs))})`;
+
+for (const p of PROFILES) {
+  const runs = [];
+  for (let k = 0; k < TRIALS; k++) {
+    const v = await visit(p);
+    runs.push(v);
+    if (VERBOSE) console.log(`${p.name}, visit ${k + 1}:\n${v.log.join('\n')}`);
+    if (k > 0 || p !== PROFILES[0]) await v.context.close();
+  }
+  const first = runs.map((r) => r.first);
+  const budget = p.name === 'slow 4G' ? '' : ` (budget ${secs(FIRST_DRAW_BUDGET_MS)})`;
   console.log(
-    `${p.name}, CPU ${CPU_SLOWDOWN}× slower: draw button ready ${secs(ready)}, first story ` +
-      `${secs(first)}${p.name === 'slow 4G' ? '' : ` (budget ${secs(FIRST_DRAW_BUDGET_MS)})`}, another draw ` +
-      `${secs(second)}; ${(bytes / 1024).toFixed(0)} KB transferred`,
+    `${p.name}, CPU ${CPU_SLOWDOWN}× slower, median (range) of ${TRIALS} visits: draw button ` +
+      `ready ${spread(runs.map((r) => r.ready))}, first story ${spread(first)}${budget}, ` +
+      `another draw ${spread(runs.map((r) => r.second))}; ` +
+      `${(median(runs.map((r) => r.bytes)) / 1024).toFixed(0)} KB transferred`,
   );
-  if (VERBOSE) console.log(log.join('\n'));
-  if (p.name !== 'slow 4G' && first > FIRST_DRAW_BUDGET_MS) problems.push(`first draw, ${p.name}`);
+  if (p.name !== 'slow 4G' && median(first) > FIRST_DRAW_BUDGET_MS) {
+    problems.push(`first draw, ${p.name}`);
+  }
+  const { page, cdp, context } = runs[0]!;
 
   if (p === PROFILES[0]) {
     // Draw compute, with the network out of the way: every shard is loaded before timing.
@@ -211,7 +235,7 @@ for (const p of PROFILES) {
     );
     if (median > COMPUTE_BUDGET_MS) problems.push('draw compute');
   }
-  await context.close();
+  if (p === PROFILES[0]) await context.close();
 }
 
 await browser.close();

@@ -96,7 +96,8 @@ gzips JSON. If the size budgets in §7.3 are missed, switch to a binary typed-ar
 
 - `build` (e.g. `2026.1`), `referenceYear`, `minBirthYear` (1950), `replicates` (R).
 - `sources[]`: id, title, publisher, edition/year, URL, license, citation text.
-- `shards{}`: path → hash and byte size, for cache-busting and integrity.
+- `shards{}`: path → byte size. SHA-256 checksums are in `SHA256SUMS` beside the manifest
+  (kept out of it from schema 14: they were 15 KB gz of a file every visit loads).
 - `fidelity{}`: ISO3 × period → tier, which also feeds the methodology page.
 
 ### 4.2 `core.json` (loads first; target ≤ 60 KB gz)
@@ -913,7 +914,7 @@ also include 0.01–0.04 and 0.96–0.99 (rank 0.01 → 39th, 0.02 → 60th).
   draw with the outlines), turned to the birth country, or between birth and residence after a
   move; jumps with reduced motion; aria-hidden with a visible caption.
 - **Not yet:** admin-1 pins (geoBoundaries licences, O4); data cards (done 2026-12-07); manual screen-reader
-  pass; Lighthouse on a throttled device.
+  pass; Lighthouse on a throttled device (measured 2026-12-08).
 
 ### Schooling among those who reach 25 (2026-12-06)
 
@@ -1294,3 +1295,29 @@ The user ruled the fix for the check above: "use DHS fits".
   assumed 84.
 - **Builds:** fixture, 2026.0-m11 and 2026.0-m11-mics rebuilt (manifests only; shards
   unchanged). A rebuild clears the build's trade banks, so they were regenerated.
+
+### Performance on a throttled phone (2026-12-08)
+
+The M-entry's "Not yet": Lighthouse on a throttled device (§7.3).
+
+- **Tool (`tools/check-throttled.ts`):** Lighthouse is not a dependency; Playwright's Chromium
+  applies the throttling Lighthouse uses for mobile (DevTools throttling, CPU 4× slower) to the
+  built site served with gzip, as GitHub Pages serves it. Profiles: slow 4G (562.5 ms round trip,
+  1.47 Mbit/s), DevTools' slow 3G (2 s, 400 kbit/s) and WebPageTest's 3G Slow (400 ms, 400
+  kbit/s); five visits each from a fresh cache, medians checked. Draw compute: the engine and
+  story bundled into the page, 60 draws with their shards loaded, on the slower CPU.
+- **Found:** the first story took 6.4 s on slow 4G and 21.3 s on DevTools' slow 3G. The draw
+  button waited for `manifest.json`, requested only after the scripts ran; `core.json` was
+  requested on the first draw; the year's trade bank (39 KB) loaded before the story.
+- **Fixed:** the page preloads `manifest.json` and `core.json` (`<link rel="preload">`), starts
+  `core.json` on mount, and fetches the trade bank after the story is shown. Schema 14: the
+  manifest's checksums move to `SHA256SUMS` (manifest 20.8 → 7.0 KB gz); life tables and
+  births keep four significant digits (WPP publishes qx to about that precision; births carry
+  several percent of uncertainty): India's shard 80 → 69 KB gz, core.json 58.9 → 50.6 KB gz.
+- **Result (2026.0-m11, median of 5 visits):** slow 4G: draw button 2.9 s, first story 4.3 s;
+  WebPageTest 3G Slow: 3.3 s and 6.1 s (budget 6 s); DevTools slow 3G: 8.9 s and 13.3 s. Draw
+  compute on the 4× slower CPU: median 13 ms (budget 50 ms). Three round trips come before the
+  first story (page; scripts and data; the drawn country's shard), so DevTools' slow 3G spends
+  6 s on latency alone: the 6 s budget cannot hold there whatever the sizes.
+- **Not yet:** a ruling on which "slow 3G" the budget means; a binary container for shards
+  (§4) if the budget must hold on DevTools' slow 3G or WebPageTest's at 6 s with margin.

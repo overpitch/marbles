@@ -25,7 +25,7 @@ def test_q_matrix_quantizes_and_closes_the_open_age_interval() -> None:
     m = _q_matrix(_rows([2000, 2001], 0.0123456789), 2000, 2001, "XXX", "female")
     assert len(m) == 2
     assert all(len(row) == MAX_AGE + 1 for row in m)
-    assert m[0][0] == round(0.0123456789 * Q_SCALE)
+    assert m[0][0] == 123500  # 0.0123456789, to four significant digits
     assert m[1][MAX_AGE] == Q_SCALE
 
 
@@ -109,3 +109,20 @@ def test_fidelity_entry_summarizes_what_each_part_rests_on() -> None:
     shard.update(hands=None, migration=None, wealth={"basis": ["donor"] * 5})
     entry = fidelity_entry(shard)
     assert (entry["hand"], entry["wealth"], entry["migration"]) == (None, "donor", None)
+
+
+def test_life_tables_keep_four_significant_digits(tmp_path) -> None:
+    from marbles_pipeline.build import _significant, write_checksums
+
+    assert _significant(1173526) == 1174000
+    assert _significant(315448) == 315400
+    assert _significant(9999) == 9999 and _significant(0) == 0
+    assert _significant(99995) == 100000
+    (tmp_path / "country").mkdir()
+    (tmp_path / "core.json").write_text("{}")
+    (tmp_path / "country" / "AAA.json").write_text("[]")
+    sums = write_checksums(tmp_path).read_text().splitlines()
+    assert [line.split("  ")[1] for line in sums] == ["core.json", "country/AAA.json"]
+    assert sums[0].split("  ")[0] == (
+        "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+    )

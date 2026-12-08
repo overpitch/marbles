@@ -40,10 +40,13 @@ from .uncertainty import (
     basis,
 )
 
-SCHEMA_VERSION = 13  # keep in step with packages/engine/src/types.ts
+SCHEMA_VERSION = 14  # keep in step with packages/engine/src/types.ts
 MIN_BIRTH_YEAR = 1950
 REPLICATES = 200
 Q_SCALE = 10_000_000  # probabilities stored as integers per 10 million
+# Significant digits kept for life tables and births: WPP publishes qx to about this precision at
+# most ages, and births carry an uncertainty of several percent.
+Q_DIGITS = 4
 MAX_AGE = 100  # WPP complete life tables: single ages 0..99 and an open 100+ row
 
 WPP_PROJECTED_FROM = 2024  # first WPP 2024 year that is a projection, not an estimate
@@ -423,6 +426,25 @@ def load_life_tables(start: int, end: int) -> pl.DataFrame:
     return out
 
 
+def _significant(n: int, digits: int = Q_DIGITS) -> int:
+    """``n`` rounded to ``digits`` significant digits (trailing zeros compress well)."""
+    if n == 0:
+        return 0
+    step = 10 ** max(0, len(str(abs(n))) - digits)
+    return int(round(n / step) * step)
+
+
+def write_checksums(out_dir: Path) -> Path:
+    """SHA256SUMS of every file in a data build (``sha256sum -c SHA256SUMS`` checks them); the
+    manifest lists only paths and sizes, so the app does not download the hashes."""
+    files = sorted(p.relative_to(out_dir).as_posix() for p in out_dir.rglob("*")
+                   if p.is_file() and p.name != "SHA256SUMS")  # fmt: skip
+    lines = [f"{hashlib.sha256((out_dir / f).read_bytes()).hexdigest()}  {f}" for f in files]
+    path = out_dir / "SHA256SUMS"
+    path.write_text("\n".join(lines) + "\n")
+    return path
+
+
 def _q_matrix(rows: pl.DataFrame, start: int, end: int, iso3: str, sex: str) -> list[list[int]]:
     matrix: list[list[int]] = []
     for year in range(start, end + 1):
@@ -430,7 +452,7 @@ def _q_matrix(rows: pl.DataFrame, start: int, end: int, iso3: str, sex: str) -> 
         ages = sub["age"].to_list()
         if ages != list(range(MAX_AGE + 1)):
             raise ValueError(f"{iso3} {sex} {year}: expected ages 0..{MAX_AGE}, got {len(ages)}")
-        q = [min(Q_SCALE, max(0, round(v * Q_SCALE))) for v in sub["qx"].to_list()]
+        q = [min(Q_SCALE, max(0, _significant(round(v * Q_SCALE)))) for v in sub["qx"].to_list()]
         q[MAX_AGE] = Q_SCALE  # open age interval: everyone dies eventually
         matrix.append(q)
     return matrix
@@ -549,7 +571,7 @@ def build(
             {
                 "iso3": iso3,
                 **names,
-                "births": g["births"].to_list(),
+                "births": [_significant(b) for b in g["births"].to_list()],
                 "src": [SRC_INDICATORS],
             }
         )
@@ -614,13 +636,9 @@ def build(
 
     world.write(out_dir, [c["iso3"] for c in core_countries])
 
-    shards = {}
-    for p in sorted(out_dir.rglob("*.json")):
-        data = p.read_bytes()
-        shards[p.relative_to(out_dir).as_posix()] = {
-            "bytes": len(data),
-            "sha256": hashlib.sha256(data).hexdigest(),
-        }
+    shards = {
+        p.relative_to(out_dir).as_posix(): p.stat().st_size for p in sorted(out_dir.rglob("*.json"))
+    }
     manifest = {
         "schema": SCHEMA_VERSION,
         "build": build_id,
@@ -651,5 +669,6 @@ def build(
     if public:
         _check_public(out_dir, manifest)
     _write_json(out_dir / "manifest.json", manifest)
+    write_checksums(out_dir)
     print(f"built {build_id}: {len(core_countries)} countries → {out_dir}")
     return out_dir

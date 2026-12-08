@@ -5,8 +5,8 @@
 // Record i of birth year Y is the drawn person from seed bankSeed(Y, i); only its four axis
 // values are stored (packages/engine/src/trade.ts).
 import { createHash } from 'node:crypto';
-import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
+import { join, relative } from 'node:path';
 import {
   bankSeed,
   drawPerson,
@@ -37,6 +37,27 @@ const [from, to] = (opt('--years') ?? `${manifest.minBirthYear}-${manifest.refer
   .split('-')
   .map(Number) as [number, number];
 
+/** SHA256SUMS of every file of the build, as the pipeline writes it (build.write_checksums). */
+function writeChecksums(root: string) {
+  const files: string[] = [];
+  const walk = (d: string) => {
+    for (const f of readdirSync(d)) {
+      const p = join(d, f);
+      if (statSync(p).isDirectory()) walk(p);
+      else if (f !== 'SHA256SUMS') files.push(relative(root, p).split('\\').join('/'));
+    }
+  };
+  walk(root);
+  files.sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
+  const lines = files.map(
+    (f) =>
+      `${createHash('sha256')
+        .update(readFileSync(join(root, f)))
+        .digest('hex')}  ${f}`,
+  );
+  writeFileSync(join(root, 'SHA256SUMS'), lines.join('\n') + '\n');
+}
+
 mkdirSync(join(dir, 'trade'), { recursive: true });
 const t0 = Date.now();
 for (let year = from; year <= to; year++) {
@@ -48,14 +69,12 @@ for (let year = from; year <= to; year++) {
   const body = JSON.stringify(encodeBank(manifest.build, year, axes, SCHEMA_VERSION));
   const path = `trade/${year}.json`;
   writeFileSync(join(dir, path), body);
-  manifest.shards[path] = {
-    bytes: Buffer.byteLength(body),
-    sha256: createHash('sha256').update(body).digest('hex'),
-  };
+  manifest.shards[path] = Buffer.byteLength(body);
   console.log(`${year}: ${n} drawn persons, ${((Date.now() - t0) / 1000).toFixed(0)} s`);
 }
 manifest.shards = Object.fromEntries(
   Object.entries(manifest.shards).sort(([a], [b]) => (a < b ? -1 : 1)),
 );
 writeFileSync(join(dir, 'manifest.json'), JSON.stringify(manifest));
+writeChecksums(dir);
 console.log(`build-trade: banks for ${from}-${to} → ${dir}/trade`);

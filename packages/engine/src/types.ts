@@ -3,7 +3,7 @@
  * Bump SCHEMA_VERSION on any breaking change, in both places.
  */
 
-export const SCHEMA_VERSION = 13;
+export const SCHEMA_VERSION = 14;
 
 export interface SourceRef {
   id: string;
@@ -37,7 +37,8 @@ export interface Manifest {
   /** Number of parameter replicates ("plausible worlds") for uncertainty propagation. */
   replicates: number;
   sources: SourceRef[];
-  shards: Record<string, { bytes: number; sha256: string }>;
+  /** Every file of the build: path → bytes. SHA-256 checksums are in SHA256SUMS beside it. */
+  shards: Record<string, number>;
   /** What each country's figures rest on, by ISO3 (requirements §10.3; methodology page). */
   fidelity?: Record<string, FidelityEntry>;
 }
