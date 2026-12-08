@@ -1184,5 +1184,35 @@ Plan §8 row "Under-5 mortality by wealth quintile and by urban/rural", second h
   above urban everywhere; ratio rural/urban median 1.33 simulated vs 1.46 DHS, simulated lower
   in 19 of 25 (NGA 2015 1.30 vs 1.81, COD 2015 1.21 vs 1.57). Outside the survey hands' under-5
   model the gap comes only through wealth (`urbanRho`), so the shortfall is expected.
-- **Not yet:** a rural term in the under-5 relative risks for the tables tier (would need the
-  DHS rural effect net of wealth for every country, e.g. from the survey hands' model).
+- **Fixed** the same day (next entry), ruled by the user: a rural term under 5.
+
+### Under-5 deaths in the countryside, net of wealth (2026-12-07)
+
+The user ruled the fix for the check above: a rural term in the under-5 risks for families
+from the published tables.
+
+- **Estimate (`mortality/rural.py`), published aggregates only:** per DHS survey and band
+  (infant, 1-4), rate(q, rural) = exp(a + β·c_q + ρ·rural) fitted by weighted least squares
+  (log scale, weights from the 95% intervals) to the five rates by wealth quintile and the two
+  by residence, each a mixture over the other variable through the survey's published wealth
+  mixes of the urban and rural population (`HC_WIXQ_P_*` by residence; the urban share is the
+  one that makes each national quintile a fifth). 569 survey-bands, 78 countries. Countries:
+  `gradients.country_gradients` (random effects, region shrinkage) on β and on ρ separately.
+  Pooled ρ 0.12 (infant), 0.17 (1-4); child ρ IND 0.01, IDN 0.06, BRA −0.01, NGA 0.33,
+  COD 0.34, ETH 0.38. Net β median 0.49 / 0.92 against the marginal 0.59 / 1.12. The seven
+  rates describe the same births twice, so per-survey variances are too small; the
+  between-survey spread dominates the country SDs.
+- **Shard (schema 12):** `mortality.rural {beta[2], betaSd[2], rho[2], rhoSd[2], basis[2],
+shock[2], src}` (`dhs-statcompiler`, `dhs-statcompiler-family`). β moves with the wealth
+  gradient's shock; ρ has its own (`rr:rural:ISO:band`).
+- **Engine:** tables-tier profiles have 10 strata (fifth × rural). Cohort weights: the births'
+  fifth shares times P(rural | fifth) under family.ts's urban copula, by Gauss-Legendre in z
+  (8 points, two panels per fifth; 4 probits per profile) and cached per country × world ×
+  year. A 20-point position grid with a probit per point took the draw from 3.5 to 45 ms;
+  now median 4.7 ms, 95th percentile 7.7 ms (bar 10). Under 5: log RR = β_b·c_q + ρ_b·rural;
+  from 5 the wealth gradient. Survey hands keep their joint model.
+- **Result (2026.0-m11):** rural/urban median 1.52 simulated vs 1.46 DHS, simulated lower in
+  11 of 25 (before 19); mean |log ratio error| 0.09 (before 0.12). Under-5 by wealth
+  unchanged (IND 2.71-2.83, NGA 2.14-2.41); births 84/84, survival 696/696, schooling
+  120/120, children 36/36, residence 53/84, foreign-born 44/63; living adults pooled 9.9% /
+  10.2% in the country's poorest / richest tenth.

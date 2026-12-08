@@ -124,8 +124,11 @@ year and its margin, not the survey tables.
 
 Infant and child mortality in urban and rural areas (CM_ECMR_C_IMR and CM_ECMR_C_CMR by
 residence, ten years before each survey) are published aggregates from the DHS Program API,
-under the same terms as the mortality rates by wealth. They are used only in the calibration
-report, which quotes the published rates for the surveys it compares with; no shard carries them.
+under the same terms as the mortality rates by wealth. With the rates by wealth and the wealth
+mixes of towns and the countryside, they give each country's under-5 rural ratio and wealth gap
+net of residence: shards carry those four fitted numbers and their margins, not the survey
+tables. The calibration report also quotes the published rates for the surveys it compares
+with.
 
 ## IHME GBD
 

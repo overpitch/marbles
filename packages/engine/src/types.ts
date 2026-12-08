@@ -3,7 +3,7 @@
  * Bump SCHEMA_VERSION on any breaking change, in both places.
  */
 
-export const SCHEMA_VERSION = 11;
+export const SCHEMA_VERSION = 12;
 
 export interface SourceRef {
   id: string;
@@ -122,6 +122,21 @@ export interface MortalityGradients {
    * higher vs none), and the lower-triangular factor of each row's covariance.
    */
   hand: { terms: string[]; coef: number[][]; chol: number[][][]; src: string[] } | null;
+  /**
+   * Under 5 (the first two bands), for families from the published tables: the wealth gradient
+   * net of urban or rural residence (log RII) and the log rate ratio of rural to urban at the
+   * same wealth, from DHS rates by wealth and by residence. Null in older builds.
+   */
+  rural: {
+    beta: number[];
+    betaSd: number[];
+    rho: number[];
+    rhoSd: number[];
+    basis: ('country' | 'region' | 'pooled')[];
+    /** Shock group of each band's rural ratio (the net gradient moves with the wealth one). */
+    shock: string[];
+    src: string[];
+  } | null;
   uncertainty: UncertaintyBasis;
   src: string[];
 }

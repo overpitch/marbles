@@ -12,16 +12,19 @@
  * (strata with higher risk thin out faster). The cohort's average death probability therefore
  * equals the life table's in every year, while poorer households lose more of their members.
  *
- * Strata: the household's wealth fifth, and where a survey-based birth hand is drawn also urban
- * or rural and the mother's schooling (5 × 2 × 4 = 40 strata). Relative risks come from the
- * shard's mortality block: a wealth gradient per age band for everyone, and, under age 5 with
- * a birth hand, a joint model of wealth, rural and mother's schooling.
+ * Strata: the household's wealth fifth; with a family from the published tables also urban or
+ * rural (5 × 2 = 10 strata); with a survey-based birth hand urban or rural and the mother's
+ * schooling (5 × 2 × 4 = 40 strata). Relative risks come from the shard's mortality block: a
+ * wealth gradient per age band for everyone; under age 5 with a family from the tables, the
+ * wealth gradient net of residence and the rural rate ratio (DHS published rates); under age 5
+ * with a survey hand, a joint model of wealth, rural and mother's schooling.
  *
  * Everything here is arithmetic on the draw's world (plus dexp), so it is bit-reproducible.
  */
 
 import { birthShares } from './births.ts';
-import { dexp, shiftLogit } from './dmath.ts';
+import { dexp, normCdf, probit, shiftLogit } from './dmath.ts';
+import { familyRhos, urbanShare } from './family.ts';
 import { surveyFor } from './hand.ts';
 import { perturbDist } from './sample.ts';
 import {
@@ -105,6 +108,89 @@ function handCohortWeights(country: CountryShard, birthYear: number, world: Worl
   return w;
 }
 
+/** 8-point Gauss–Legendre nodes and weights on [−1, 1]. */
+const GL_X = [
+  -0.9602898564975363, -0.7966664774136267, -0.525532409916329, -0.1834346424956498,
+  0.1834346424956498, 0.525532409916329, 0.7966664774136267, 0.9602898564975363,
+];
+const GL_W = [
+  0.1012285362903763, 0.2223810344533745, 0.3137066458778873, 0.362683783378362, 0.362683783378362,
+  0.3137066458778873, 0.2223810344533745, 0.1012285362903763,
+];
+const Z_BOUND = 8.3;
+
+/**
+ * Cohort mix over (wealth fifth, rural) for families from the published tables: the births'
+ * shares of the fifths (births.ts) times the chance that a family in the fifth is rural, as
+ * family.ts draws it (urban when a_u·z_w + √(1 − a_u²)·ε exceeds Φ⁻¹(1 − urban share)), averaged
+ * over the fifth's births positions z_w by Gauss–Legendre quadrature against the normal density.
+ */
+const tablesCache = new WeakMap<CountryShard, WeakMap<World, Map<number, number[]>>>();
+
+function tablesCohortWeights(country: CountryShard, birthYear: number, world: World): number[] {
+  let byWorld = tablesCache.get(country);
+  if (!byWorld) {
+    byWorld = new WeakMap();
+    tablesCache.set(country, byWorld);
+  }
+  let byYear = byWorld.get(world);
+  if (!byYear) {
+    byYear = new Map();
+    byWorld.set(world, byYear);
+  }
+  const hit = byYear.get(birthYear);
+  if (hit) return hit;
+  const w = computeTablesWeights(country, birthYear, world);
+  byYear.set(birthYear, w);
+  return w;
+}
+
+function computeTablesWeights(country: CountryShard, birthYear: number, world: World): number[] {
+  const shares = birthShares(country, birthYear, world);
+  const a = familyRhos(country, world).urban;
+  const t = probit(1 - urbanShare(country, birthYear, world));
+  const sd = Math.sqrt(1 - a * a);
+  const w = new Array<number>(10).fill(0);
+  let cum = 0;
+  let lo = -Z_BOUND;
+  for (let q = 0; q < 5; q++) {
+    const share = shares[q]!;
+    cum += share;
+    const hi = q === 4 ? Z_BOUND : probit(cum);
+    let mass = 0;
+    let urban = 0;
+    // Two panels per fifth: the outer fifths reach far into the tails.
+    const cut = q === 0 ? Math.max(lo, hi - 2) : q === 4 ? Math.min(hi, lo + 2) : (lo + hi) / 2;
+    for (const [p0, p1] of [
+      [lo, cut],
+      [cut, hi],
+    ] as const) {
+      const half = (p1 - p0) / 2;
+      const mid = (p1 + p0) / 2;
+      for (let k = 0; k < GL_X.length; k++) {
+        const z = mid + half * GL_X[k]!;
+        const f = half * GL_W[k]! * dexp(-0.5 * z * z);
+        mass += f;
+        urban += f * (1 - normCdf((t - a * z) / sd));
+      }
+    }
+    const pu = mass > 0 ? urban / mass : 0.5;
+    w[2 * q] = share * pu;
+    w[2 * q + 1] = share * (1 - pu);
+    lo = hi;
+  }
+  return w;
+}
+
+/** Under-5 net wealth gradient and rural log ratio per band, in this world. */
+function ruralCoefficients(m: MortalityGradients, world: World) {
+  const r = m.rural!;
+  return {
+    beta: r.beta.map((v, b) => v + r.betaSd[b]! * world.shock(m.wealth.shock[b]!)),
+    rho: r.rho.map((v, b) => v + r.rhoSd[b]! * world.shock(r.shock[b]!)),
+  };
+}
+
 function stratum(q: number, rural: boolean, m: number): number {
   return (q * 2 + (rural ? 1 : 0)) * 4 + m;
 }
@@ -120,6 +206,21 @@ export function mortalityProfile(
   const m = country.mortality;
   const g = wealthGradient(m, world);
   const bands = m.bands;
+  if (hand.tier === 'tables' && m.rural) {
+    const { beta, rho } = ruralCoefficients(m, world);
+    return {
+      bands,
+      weights: tablesCohortWeights(country, birthYear, world),
+      rr: g.map((gb, b) =>
+        Array.from({ length: 10 }, (_, s) => {
+          const c = centredRank(Math.floor(s / 2));
+          if (b >= beta.length) return dexp(gb * c);
+          return dexp(beta[b]! * c + (s % 2 === 1 ? rho[b]! : 0));
+        }),
+      ),
+      person: quintileOf(rank) * 2 + (hand.urban ? 0 : 1),
+    };
+  }
   if (hand.tier !== 'survey' || !m.hand) {
     return {
       bands,

@@ -336,6 +336,7 @@ export async function contextFor(data: DataSource, person: DrawnPerson): Promise
         ...residence.src.q,
         ...country.mortality.src,
         ...(usesHand ? (country.mortality.hand?.src ?? []) : []),
+        ...(hand.tier === 'tables' ? (country.mortality.rural?.src ?? []) : []),
       ],
       uncertainty: country.mortality.uncertainty,
     });

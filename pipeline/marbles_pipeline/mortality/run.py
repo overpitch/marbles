@@ -13,6 +13,11 @@ Age bands and where each gradient comes from (log RII, see ``gradients.py``):
 - **70 and over:** half the adult log RII, since relative differences in death risk narrow in
   old age (assumed).
 
+Under 5, the countryside: the DHS rates by wealth and by residence, with each survey's wealth
+mix in towns and in the countryside, give the wealth gradient net of residence and the rural
+rate ratio at the same wealth (``rural.py``), pooled and shrunk like the wealth gradient. The
+engine uses them for births whose town or countryside comes from the published tables.
+
 Writes ``data/interim/mortality/gradients.parquet`` (public sources only) and, from the MICS
 birth histories, ``mics_joint.json`` (pooled coefficients; stays out of releases until the
 MICS objectives update is sent, see docs/data-terms.md).
@@ -29,10 +34,11 @@ import numpy as np
 import polars as pl
 
 from ..build import load_indicators
+from ..family.inputs import wealth_by_residence
 from ..paths import INTERIM_DIR, RESTRICTED_DIR
 from ..wealth.inputs import load_lineup
-from . import gradients, mics_model
-from .statcompiler import rates_by_wealth
+from . import gradients, mics_model, rural
+from .statcompiler import rates_by_residence, rates_by_wealth
 
 OUT_DIR = INTERIM_DIR / "mortality"
 GRADIENTS = OUT_DIR / "gradients.parquet"
@@ -48,13 +54,23 @@ ADULT_SHOCK = "rr:adult"
 
 def country_table(countries: list[str]) -> tuple[pl.DataFrame, dict[str, Any]]:
     """One row per country: g and sd per band, the basis per band and the shock groups."""
-    slopes = gradients.survey_slopes(rates_by_wealth())
+    by_wealth = rates_by_wealth()
+    slopes = gradients.survey_slopes(by_wealth)
     regions = dict(load_lineup().select("iso3", "region").unique().iter_rows())
     table, report = gradients.country_gradients(slopes, regions, countries)
     by = {(r["iso3"], r["band"]): r for r in table.iter_rows(named=True)}
+    fits = rural.survey_fits(by_wealth, rates_by_residence(), wealth_by_residence())
+    net: dict[str, dict[tuple[str, str], dict[str, Any]]] = {}
+    for which in ("beta", "rho"):
+        t, rep = gradients.country_gradients(rural.as_slopes(fits, which), regions, countries)
+        net[which] = {(r["iso3"], r["band"]): r for r in t.iter_rows(named=True)}
+        report[f"rural_{which}"] = rep
+    report["rural_fits"] = fits.height
     rows = []
     for iso3 in countries:
         inf, ch = by[(iso3, "infant")], by[(iso3, "child")]
+        beta = [net["beta"][(iso3, b)] for b in gradients.BANDS]
+        rho = [net["rho"][(iso3, b)] for b in gradients.BANDS]
         g514 = 0.5 * (ch["g"] + ADULT_G)
         sd514 = 0.5 * math.sqrt(ch["sd"] ** 2 + ADULT_SD**2)
         rows.append({
@@ -65,6 +81,11 @@ def country_table(countries: list[str]) -> tuple[pl.DataFrame, dict[str, Any]]:
             "shock": [f"rr:w:{iso3}:infant", f"rr:w:{iso3}:child", f"rr:w:{iso3}:5-14",
                       ADULT_SHOCK, ADULT_SHOCK],
             "dhs_surveys": inf["n_surveys"],
+            "rural_beta": [r["g"] for r in beta],
+            "rural_beta_sd": [r["sd"] for r in beta],
+            "rural_rho": [r["g"] for r in rho],
+            "rural_rho_sd": [r["sd"] for r in rho],
+            "rural_basis": [r["basis"] for r in rho],
         })  # fmt: skip
     report["slopes"] = slopes.height
     return pl.DataFrame(rows), report

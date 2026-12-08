@@ -42,6 +42,27 @@ from 1990 to 2016 (Chao et al., _Lancet Global Health_ 2018).
 countries, mostly high-income. It measures childhood circumstances in many ways (parents'
 income, wealth, housing, occupation); Marbles uses its figure for economic circumstances.
 
+### Under 5, in the countryside and in towns {#survival-rural}
+
+Children in the countryside die before 5 more often than children in towns, partly because
+rural households are poorer and partly for reasons of their own (distance to clinics and
+hospitals, water and sanitation). Where the drawn person's town or countryside comes from the
+published tables (see [The family you are born into](#birth-hand)), Marbles separates the two
+under age 5. Each DHS survey report publishes the chance of dying by household wealth fifth,
+the chance of dying in towns and in the countryside, and how the households of towns and of the
+countryside spread over the wealth fifths. Together these give, for each survey, the wealth
+gap among households in the same kind of place and the countryside's extra risk at the same
+wealth (569 survey tables, 78 countries). A country's figures are the average over its
+surveys, pulled toward its region's average as for the wealth gap; countries without a DHS
+survey take their region's average or, where too few of the region's countries have a survey,
+the average over all surveyed countries.
+
+Across countries, at the same household wealth, the countryside's chance of dying is about 12%
+higher in the first year and 18% higher at ages 1 to 4. The gap differs widely: close to none
+in India, Indonesia and Brazil, where the countryside's higher child deaths are those of its
+poorer households, and 40 to 46% at ages 1 to 4 in Nigeria, the Democratic Republic of the
+Congo and Ethiopia. From age 5 the wealth gap above applies, whatever the place.
+
 ### Under 5, where a household survey covers the birth {#survival-survey}
 
 Where a drawn person's family circumstances come from a household survey (see
@@ -78,6 +99,9 @@ Each gap moves across the 200 plausible versions of the data:
 - **Under 5 (DHS):** by its estimated margin of error, which includes the surveys' sampling
   error, the gap's changes between surveys and, for countries without a survey, how much
   countries differ.
+- **Under 5, countryside (DHS):** the countryside's extra risk by its own margin of error,
+  built the same way; the wealth gap among households in the same kind of place moves with the
+  wealth gap.
 - **Under 5 (household survey model):** by the model's margins of error, computed from the
   surveys' sampling clusters so that they include clustered sampling. Coefficients move
   together as their estimated correlations say.

@@ -40,7 +40,7 @@ from .uncertainty import (
     basis,
 )
 
-SCHEMA_VERSION = 11  # keep in step with packages/engine/src/types.ts
+SCHEMA_VERSION = 12  # keep in step with packages/engine/src/types.ts
 MIN_BIRTH_YEAR = 1950
 REPLICATES = 200
 Q_SCALE = 10_000_000  # probabilities stored as integers per 10 million
@@ -59,6 +59,7 @@ HANDS_DIR = INTERIM_DIR / "hands"
 BASIS_SURVEY_SAMPLING_V1 = "survey-sampling-v1"
 MORTALITY_DIR = INTERIM_DIR / "mortality"
 SRC_GRADIENTS = ["dhs-statcompiler", "broadbent-2026"]
+SRC_RURAL = ["dhs-statcompiler", "dhs-statcompiler-family"]
 BASIS_MORTALITY_V1 = "mortality-gradients-v1"
 MIGRATION_TABLE = INTERIM_DIR / "migration" / "migration.json"
 SRC_MIGRATION = ["un-ims2024", "un-ims2020-age", "wpp2024-population", "wb-gbmd"]
@@ -102,8 +103,10 @@ def load_mics_joint() -> dict[str, Any] | None:
 
 def _mortality_block(row: dict[str, Any], joint: dict[str, Any] | None,
                      with_hand: bool) -> dict[str, Any]:  # fmt: skip
-    """Wealth gradient per age band and, where the country has birth hands, the joint under-5
-    model (wealth, rural, mother's schooling) pooled over the MICS surveys."""
+    """Wealth gradient per age band; under 5, the wealth gradient net of residence and the rural
+    rate ratio (for families from the published tables); and, where the country has birth
+    hands, the joint under-5 model (wealth, rural, mother's schooling) pooled over the MICS
+    surveys."""
     hand = None
     if with_hand and joint is not None:
         bands = [joint["bands"][b] for b in ("infant", "child")]
@@ -122,6 +125,15 @@ def _mortality_block(row: dict[str, Any], joint: dict[str, Any] | None,
             "shock": row["shock"],
         },
         "hand": hand,
+        "rural": {
+            "beta": [round(v, 4) for v in row["rural_beta"]],
+            "betaSd": [round(v, 4) for v in row["rural_beta_sd"]],
+            "rho": [round(v, 4) for v in row["rural_rho"]],
+            "rhoSd": [round(v, 4) for v in row["rural_rho_sd"]],
+            "basis": row["rural_basis"],
+            "shock": [f"rr:rural:{row['iso3']}:{b}" for b in ("infant", "child")],
+            "src": SRC_RURAL,
+        },
         "uncertainty": basis("mixed", BASIS_MORTALITY_V1),
         "src": SRC_GRADIENTS,
     }

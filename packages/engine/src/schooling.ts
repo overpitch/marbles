@@ -227,7 +227,7 @@ export function survivorFifths(
     cohort.next(baseDeathProbability(country, sex, birthYear + age, age, world));
   }
   const mix = cohort.mix();
-  const perFifth = mix.length / 5; // 1 stratum per fifth, or 8 with a survey hand
+  const perFifth = mix.length / 5; // 1 stratum per fifth, 2 with a family from the tables, 8 with a survey hand
   const v = [0, 0, 0, 0, 0];
   for (let st = 0; st < mix.length; st++) v[Math.floor(st / perFifth)]! += mix[st]!;
 

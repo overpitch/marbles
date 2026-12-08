@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import { birthShares } from '../src/births.ts';
 import { memoryDataSource } from '../src/data-source.ts';
+import { normCdf, probit } from '../src/dmath.ts';
+import { familyRhos, urbanShare } from '../src/family.ts';
 import { drawPerson } from '../src/draw.ts';
 import {
   baseDeathProbability,
@@ -200,5 +203,81 @@ describe('joint under-5 model with a birth hand', () => {
       expect(p.sources).toContain('dhs-statcompiler');
     }
     expect(seen).toBeGreaterThan(0);
+  });
+});
+
+describe('under 5 with a family from the tables', () => {
+  const tables = (urban: boolean): BirthHand => ({
+    tier: 'tables',
+    urban,
+    motherLevel: 'none',
+    fatherLevel: 'none',
+    parentsZ: 0,
+  });
+
+  it('mixes the cohort over wealth fifths and town or countryside as the family draw does', () => {
+    for (const c of countries) {
+      for (const year of [1960, 1990, 2020]) {
+        const prof = mortalityProfile(c, year, 0.5, tables(true), central);
+        expect(prof.weights).toHaveLength(10);
+        // Reference: the chance of an urban family on a fine grid of birth positions.
+        const shares = birthShares(c, year, central);
+        const a = familyRhos(c, central).urban;
+        const t = probit(1 - urbanShare(c, year, central));
+        let lo = 0;
+        shares.forEach((share, q) => {
+          const n = 2000;
+          let urban = 0;
+          for (let j = 0; j < n; j++) {
+            const z = probit(lo + ((j + 0.5) / n) * share);
+            urban += 1 - normCdf((t - a * z) / Math.sqrt(1 - a * a));
+          }
+          lo += share;
+          expect(prof.weights[2 * q]!).toBeCloseTo((share * urban) / n, 4);
+          expect(prof.weights[2 * q]! + prof.weights[2 * q + 1]!).toBeCloseTo(share, 12);
+        });
+        const urbanTotal = prof.weights.filter((_, s) => s % 2 === 0).reduce((x, y) => x + y);
+        expect(urbanTotal).toBeCloseTo(urbanShare(c, year, central), 3);
+      }
+    }
+  });
+
+  it('adds the rural ratio and the net wealth gradient under 5, the wealth gradient after', () => {
+    const r = nga.mortality.rural!;
+    const poorRural = mortalityProfile(nga, 2000, 0.05, tables(false), central);
+    const richUrban = mortalityProfile(nga, 2000, 0.95, tables(true), central);
+    expect(poorRural.person).toBe(1);
+    expect(richUrban.person).toBe(8);
+    const rr = (p: MortalityProfile, b: number) => p.rr[b]![p.person]!;
+    for (const b of [0, 1]) {
+      expect(Math.log(rr(poorRural, b) / rr(richUrban, b))).toBeCloseTo(
+        r.beta[b]! * 0.8 + r.rho[b]!,
+        9,
+      );
+    }
+    const g = nga.mortality.wealth.g[3]!;
+    expect(Math.log(rr(poorRural, 3) / rr(richUrban, 3))).toBeCloseTo(g * 0.8, 9);
+  });
+
+  it('keeps each cohort on its life table', () => {
+    const prof = mortalityProfile(nga, 1990, 0.5, tables(false), central);
+    const surv = stratumSurvival(nga, prof, 1990, 6, central);
+    let s = 1;
+    for (let age = 0; age < 6; age++)
+      s *= 1 - baseDeathProbability(nga, 'female', 1990 + age, age, central);
+    const w = prof.weights;
+    const mean = surv.reduce((acc, row, k) => acc + w[k]! * row[6]!, 0);
+    expect(mean).toBeCloseTo(s, 9);
+    // Rural children of the same fifth die more often before 5.
+    expect(surv[1]![5]!).toBeLessThan(surv[0]![5]!);
+  });
+
+  it('cites the rural rates in draws with a family from the tables', async () => {
+    const data = fixtureData();
+    for (let seed = 0; seed < 50; seed++) {
+      const p = await drawPerson(data, { seed, birthYear: 2000 });
+      if (p.birth.hand.tier !== 'tables') continue;
+      expect(p.sources).toContain('dhs-statcompiler-family');
+    }
   });
 });

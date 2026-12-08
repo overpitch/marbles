@@ -385,6 +385,7 @@ export async function drawPerson(data: DataSource, opts: DrawOptions): Promise<D
         ...country.src.q,
         ...country.mortality.src,
         ...(hand.tier === 'survey' ? (country.mortality.hand?.src ?? []) : []),
+        ...(hand.tier === 'tables' ? (country.mortality.rural?.src ?? []) : []),
         ...(moves.length > 0 ? (country.migration?.src ?? []) : []),
         ...(schooling || children ? schoolingSources(country, birthYear, true) : []),
         ...(children ? fertilitySources(country) : []),

@@ -5,11 +5,10 @@
   and correlations, the same ones for every birth year, fitted to surveys of women and men aged
   15 to 49 rather than parents, and assumed for countries richer than any surveyed country.
 - Survival depends on the household's wealth at every age, and under 5 also on rural or urban
-  home and the mother's schooling where a survey covers the birth. Elsewhere rural children
-  die more often only because rural households are poorer, so the gap between the countryside
-  and towns comes out smaller than the surveys report (see
-  [How the model is checked](#checks)). Not yet on the region within the country, or on the
-  drawn person's own schooling and income as an adult.
+  home (and, where a survey covers the birth, the mother's schooling). The countryside's extra
+  risk is read from DHS surveys, so countries never surveyed, including all high-income
+  countries, take an average over surveyed ones. Not yet on the region within the country, or
+  on the drawn person's own schooling and income as an adult.
 - The wealth gaps in survival are held steady over time, from 1950 to the projections.
 - Moves follow the share of each birth cohort living abroad, so short stays abroad and moves
   between foreign countries are not simulated, and migrants are given their destination's

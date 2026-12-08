@@ -34,11 +34,13 @@ was not fitted to, which shows where its simplifications show up.
   comparison is approximate: survey rates cover births over the ten years before the interview.
 - **Deaths before 5 in the countryside and in towns** (Demographic and Health Surveys, 25
   comparisons in eight countries): more children die before 5 in the countryside in every
-  comparison, but the gap is usually smaller than published: rural rates are a median 1.33
-  times urban ones in the simulation, against 1.46 in the surveys, and smaller in 19 of the 25
-  comparisons. Outside the survey-based families, which cover only recent births, the model
-  makes rural children die more often only because rural households are poorer. The
-  comparison is approximate in the same way as the one by wealth.
+  comparison, and the gap is of the published size on balance: rural rates are a median 1.52
+  times urban ones in the simulation, against 1.46 in the surveys, lower in 11 of the 25
+  comparisons and higher in 14. The countryside's extra risk is fitted to the surveys' published
+  rates pooled over time, so this shows how one cohort compares with one survey. Before that
+  risk was added, the countryside's higher deaths came only from its poorer households, and the
+  simulated gap was smaller in 19 of the 25 comparisons (median 1.33). The comparison is
+  approximate in the same way as the one by wealth.
 - **Where each cohort lives today** (World Population Prospects population by age): of 84
   comparisons, 53 are within sampling error and most of the rest within 10%. The simulation
   places more people in Bangladesh and Pakistan than published (up to 48% more for Bangladesh's

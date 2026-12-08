@@ -307,7 +307,7 @@ SOURCES: dict[str, Source] = {
         Source(
             id="dhs-statcompiler",
             title="The DHS Program STATcompiler: infant and child mortality by household wealth "
-            "quintile (ten years before each survey)",
+            "quintile and by urban or rural residence (ten years before each survey)",
             publisher="ICF, The DHS Program",
             edition="retrieved at fetch time (checksum in sources.lock.json)",
             url="https://www.statcompiler.com/",
@@ -315,7 +315,7 @@ SOURCES: dict[str, Source] = {
             citation=(
                 "ICF, 2026. The DHS Program STATcompiler. Funded by USAID. "
                 "http://www.statcompiler.com. Indicators CM_ECMR_C_IMR and CM_ECMR_C_CMR by "
-                "wealth quintile, all surveys."
+                "wealth quintile and by residence, all surveys."
             ),
         ),
         Source(
