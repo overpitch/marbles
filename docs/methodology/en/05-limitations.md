@@ -21,9 +21,11 @@
 - Income as an adult follows the household at birth and the drawn person's schooling through
   two correlations, one of them assumed. The household keeps one place in its country over
   adult life, and migrants are placed as if spread like everyone else in their new country. A
-  drawn person's chance of dying as an adult follows the household they were born into, not
-  their household as an adult, so the oldest adults come out slightly richer within their
-  country than the surveys describe (see [How the model is checked](#checks)).
+  drawn person's chance of dying as an adult follows the household they were born into, as the
+  studies behind the adult gap measure it, not their household as an adult. The oldest adults
+  therefore come out slightly richer within their country than an even spread (see
+  [How the model is checked](#checks)); no source used here gives the households of the living
+  by age, so how even that spread should be is not known.
 - Births lean toward poorer households by a gradient read from the country's total fertility
   rate and DHS surveys of fertility by household wealth; countries never surveyed, including all
   high-income countries, take the curve fitted to surveyed countries.

@@ -840,7 +840,7 @@ repository variable is not set. The local build with MICS tables is `2026.0-m7-m
 - **Story.** "As an adult, you live in X, where about N out of 100 households live on less than
   yours." and the world-scale context number (range from the wealth scale only). Schema **v9**
   (`adultWealth`).
-- **Not yet:** adult mortality by adult household; urban/rural and age in the adult table;
+- **Not yet:** urban/rural and age in the adult table;
   migrants' place in the destination distribution.
 
 ### Wealth scale: finer ranks at the ends (2026-12-06)
@@ -1146,6 +1146,24 @@ The user ruled both fixes for the within-country lean found by the living-househ
   birth) the living now lean poor (13% in the poorest tenth at 11), as children do; the check
   now scores only cohorts of 25 and over. Under-5 gap poorest/richest: India 2.65 to 2.84
   (surveys 2.66 to 3.09), Nigeria 2.14 to 2.39 (surveys 1.99 to 3.24). Other checks unchanged.
-- **Not yet:** adult mortality by the adult household (the oldest still lean rich); women of
-  childbearing age taken as spread evenly over the fifths; DHS wealth fifths are of assets, the
-  scale's are of income or consumption per person.
+- **Not yet:** women of childbearing age taken as spread evenly over the fifths; DHS wealth
+  fifths are of assets, the scale's are of income or consumption per person.
+
+### Adult deaths stay with the household at birth (2026-12-07)
+
+The last entry's "Not yet" listed adult mortality by the adult household as the fix for the
+oldest leaning rich within their country (9.4% of the living aged 71 in the poorest tenth).
+Tried and set aside:
+
+- **The source.** The adult gap (ages 15 to 69, and half of it from 70) is Broadbent et al.'s
+  relative index for _childhood_ economic circumstances and adult death. Applying it to the
+  household at birth is what the review measured; applying it to the adult household would
+  need a gradient by adult income, which no source in the build gives for every country.
+- **The effect.** Followed from 25 with every adult fifth at 20% and the same gap (cohort
+  1955, women, central world, the cohort's fifths rather than draws), the living aged 71 would
+  lean further rich, not less: in the poorest tenth, Brazil about 9.1% (the 2026.0-m11 draws:
+  9.8%), India 8.6% (8.8%), Nigeria 7.3% (7.8%), United States 9.4% (10.2%).
+- **The target.** The check expects adults of every age to fill each tenth of their country
+  equally. Neither PIP nor WID gives the households of the living by age, so the 0.6-point
+  shortfall at 71 is within what that assumption can support; it is reported, not tuned away.
+- **Docs:** limitations and the check now say why adult deaths follow the household at birth.

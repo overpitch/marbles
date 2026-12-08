@@ -56,8 +56,11 @@ was not fitted to, which shows where its simplifications show up.
   implies for the countries they live in and their ages. Pooled over the cohorts aged 31 to 71,
   9.9% are in their country's poorest tenth and 10.2% in its richest, and 7.0% are in the world's
   poorest tenth against 6.8% implied, 11.1% in its richest against 11.5%. The oldest come out
-  slightly richer in their country (9.4% in the poorest tenth at 71): adult deaths still fall
-  more on households that were poorer at birth. Children and young people are shown with the
+  slightly richer in their country (9.4% in the poorest tenth at 71): adult deaths fall more on
+  those born into poorer households, as the studies behind the adult gap measure. Tying adult
+  deaths to the adult household instead would widen this (in Nigeria, about 7.3% at 71 against
+  7.8% now), and the even spread expected at every age is itself an assumption: the income
+  scales do not give the households of the living by age. Children and young people are shown with the
   household they were born into, and they lean toward poorer households (13% of those aged 11
   in their country's poorest tenth), as children do in surveys, because poorer households have
   more of them; the check sets no target for them.
