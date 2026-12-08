@@ -9,6 +9,9 @@ birth cohorts, tables as published) and compares them with:
 - **under-5 deaths by household wealth fifth** (DHS STATcompiler, the survey nearest the
   cohort): the gradient was fitted to these surveys pooled over time, so this shows how one
   cohort compares with one survey;
+- **under-5 deaths in towns and in the countryside** (DHS STATcompiler, the survey nearest the
+  cohort): not fitted outside the survey hands' under-5 model, where the gap follows only from
+  households in towns being richer;
 - **where the cohort lives in the reference year** (WPP population by 5-year age group), which
   tests births, survival and moves together, none of them fitted to it;
 - **foreign-born shares in 2020** by destination and age (UN migrant stock by age), which the
@@ -94,13 +97,7 @@ def check_survival(cohorts: dict[str, Any]) -> list[dict[str, Any]]:
 def check_u5_wealth(cohorts: dict[str, Any], dhs: pl.DataFrame) -> list[dict[str, Any]]:
     """U5MR by wealth fifth: simulated cohort vs the DHS survey whose 10-year window is nearest
     the cohort (births in the 10 years before the survey)."""
-    u5 = (
-        dhs.pivot(on="band", index=["survey_id", "iso3", "year", "quintile"], values="rate")
-        .drop_nulls()
-        .with_columns(
-            (1000 * (1 - (1 - pl.col("infant") / 1000) * (1 - pl.col("child") / 1000))).alias("u5")
-        )
-    )
+    u5 = _u5(dhs, "quintile")
     rows = []
     for y, c in cohorts.items():
         year = int(y)
@@ -135,6 +132,57 @@ def check_u5_wealth(cohorts: dict[str, Any], dhs: pl.DataFrame) -> list[dict[str
                     "sim": [round(sim[q], 1) for q in range(1, 6)],
                     "dhs_ratio": pub[1] / pub[5] if pub[5] else None,
                     "sim_ratio": sim[1] / sim[5] if sim[5] else None,
+                }
+            )
+    return rows
+
+
+def _u5(dhs: pl.DataFrame, key: str) -> pl.DataFrame:
+    """Deaths before 5 per 1,000 from a survey's infant and child rates."""
+    return (
+        dhs.pivot(on="band", index=["survey_id", "iso3", "year", key], values="rate")
+        .drop_nulls()
+        .with_columns(
+            (1000 * (1 - (1 - pl.col("infant") / 1000) * (1 - pl.col("child") / 1000))).alias("u5")
+        )
+    )
+
+
+def check_u5_urban(cohorts: dict[str, Any], dhs: pl.DataFrame) -> list[dict[str, Any]]:
+    """U5MR in towns and in the countryside: simulated cohort (drawn persons with a birth hand,
+    which says urban or rural) vs the DHS survey whose 10-year window is nearest the cohort."""
+    u5 = _u5(dhs, "urban")
+    rows = []
+    for y, c in cohorts.items():
+        year = int(y)
+        tally = c.get("u5Urban", {})
+        for iso3, births in c["births"].items():
+            if births < MIN_BIRTHS_U5:
+                continue
+            n = {u: tally.get(f"{iso3}:{u}:births", 0) for u in (0, 1)}
+            if min(n.values()) < MIN_BIRTHS_U5 / 10:
+                continue
+            cand = u5.filter(
+                (pl.col("iso3") == iso3) & pl.col("year").is_between(year + 1, year + 10)
+            )
+            if cand.is_empty():
+                continue
+            best = cand.with_columns((pl.col("year") - year - 5).abs().alias("d")).sort("d")
+            sid = best["survey_id"][0]
+            pub = dict(cand.filter(pl.col("survey_id") == sid).select("urban", "u5").iter_rows())
+            if len(pub) < 2:
+                continue
+            sim = {u: 1000 * tally.get(f"{iso3}:{u}:deaths", 0) / n[u] for u in (0, 1)}
+            rows.append(
+                {
+                    "cohort": year,
+                    "iso3": iso3,
+                    "survey": sid,
+                    "dhs": [round(pub[0], 1), round(pub[1], 1)],
+                    "sim": [round(sim[0], 1), round(sim[1], 1)],
+                    "births": [n[0], n[1]],
+                    "dhs_ratio": pub[0] / pub[1] if pub[1] else None,
+                    "sim_ratio": sim[0] / sim[1] if sim[1] else None,
                 }
             )
     return rows
@@ -435,6 +483,25 @@ def markdown(report: dict[str, Any]) -> str:
             f"{' / '.join(f'{v:.0f}' for v in r['dhs'])} | "
             f"{' / '.join(f'{v:.0f}' for v in r['sim'])} | {dr} | {sr} |"
         )
+    uu = report.get("u5_urban", [])
+    out += [
+        "",
+        "## Under-5 deaths in the countryside and in towns (DHS)",
+        "",
+        "Deaths before 5 per 1,000 births, rural then urban, for drawn persons whose birth hand "
+        "says where they were born. DHS rates are for births in the 10 years before the survey.",
+        "",
+        "| Cohort | Country | Survey | DHS | Simulated | Ratio rural/urban, DHS | Simulated |",
+        "| --- | --- | --- | --- | --- | --- | --- |",
+    ]
+    for r in uu:
+        dr = f"{r['dhs_ratio']:.2f}" if r["dhs_ratio"] else "–"
+        sr = f"{r['sim_ratio']:.2f}" if r["sim_ratio"] else "–"
+        out.append(
+            f"| {r['cohort']} | {r['iso3']} | {r['survey']} | "
+            f"{' / '.join(f'{v:.0f}' for v in r['dhs'])} | "
+            f"{' / '.join(f'{v:.0f}' for v in r['sim'])} | {dr} | {sr} |"
+        )
     rs = report["residence"]
     out += [
         "",
@@ -537,7 +604,7 @@ def markdown(report: dict[str, Any]) -> str:
 def run(build: str) -> list[Path]:
     from .build import load_indicators
     from .migration.inputs import foreign_by_age, population_by_age
-    from .mortality.statcompiler import rates_by_wealth
+    from .mortality.statcompiler import rates_by_residence, rates_by_wealth
 
     vdir = BUILD_DIR / build / "validation"
     sim = json.loads((vdir / "sim.json").read_text())
@@ -551,6 +618,7 @@ def run(build: str) -> list[Path]:
         "births": check_births(cohorts, wpp, sim["n"]),
         "survival": check_survival(cohorts),
         "u5_wealth": check_u5_wealth(cohorts, rates_by_wealth(verbose=False)),
+        "u5_urban": check_u5_urban(cohorts, rates_by_residence(verbose=False)),
         "residence": check_residence(sim, pop),
         "foreign": check_foreign(sim, foreign_by_age(), pop),
         "schooling": check_schooling(cohorts, sim["levels"]),

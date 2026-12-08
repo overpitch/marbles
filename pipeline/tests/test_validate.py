@@ -76,3 +76,30 @@ def test_living_wealth_targets_the_scale(tmp_path, monkeypatch) -> None:
     rows = validate.check_living_wealth(young, pop2, "b")
     assert {r["status"] for r in rows} == {validate.NO_TARGET}
     assert validate._summary(rows) == "0 of 0 within sampling error"
+
+
+def test_u5_urban_uses_the_nearest_survey() -> None:
+    import polars as pl
+
+    rows = []
+    surveys = (("AA2000DHS", 2000, 100.0, 50.0), ("AA1996DHS", 1996, 90.0, 60.0))
+    for sid, year, rural, urban in surveys:
+        for u, rate in ((0, rural), (1, urban)):
+            rows += [
+                {"survey_id": sid, "iso3": "AAA", "year": year, "band": "infant", "urban": u,
+                 "rate": rate},
+                {"survey_id": sid, "iso3": "AAA", "year": year, "band": "child", "urban": u,
+                 "rate": 0.0},
+            ]  # fmt: skip
+    dhs = pl.DataFrame(rows)
+    tally = {"AAA:0:births": 3000, "AAA:0:deaths": 270, "AAA:1:births": 1000, "AAA:1:deaths": 60}
+    cohort = {"births": {"AAA": 4000, "BBB": 9000}, "u5Urban": tally}
+    out = validate.check_u5_urban({"1990": cohort}, dhs)
+    assert len(out) == 1
+    r = out[0]
+    assert r["survey"] == "AA1996DHS"  # births 1986-1995 centre nearest 1990 + 5
+    assert r["dhs"] == [90.0, 60.0] and r["sim"] == [90.0, 60.0]
+    assert abs(r["sim_ratio"] - 1.5) < 1e-9
+    # Too few births in towns: no row.
+    cohort["u5Urban"] = {**tally, "AAA:1:births": 100}
+    assert validate.check_u5_urban({"1990": cohort}, dhs) == []

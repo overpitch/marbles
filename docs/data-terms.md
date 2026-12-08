@@ -120,6 +120,13 @@ The total fertility rate by wealth quintile (FE_FRTR_W_TFR) is a published aggre
 DHS Program API, under the same terms as the mortality rates. Shards carry one fitted slope per
 year and its margin, not the survey tables.
 
+## DHS STATcompiler: child mortality by residence
+
+Infant and child mortality in urban and rural areas (CM_ECMR_C_IMR and CM_ECMR_C_CMR by
+residence, ten years before each survey) are published aggregates from the DHS Program API,
+under the same terms as the mortality rates by wealth. They are used only in the calibration
+report, which quotes the published rates for the surveys it compares with; no shard carries them.
+
 ## IHME GBD
 
 To review before causes of death are added (M8). Expected: non-commercial use with attribution

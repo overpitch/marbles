@@ -79,6 +79,7 @@ for (const Y of YEARS) {
   const alive: Counter = {}; // iso3:sex:age → alive at exact age
   const bySex: Counter = {}; // iso3:sex → births
   const u5: Counter = {}; // iso3:q:births / iso3:q:deaths
+  const u5Urban: Counter = {}; // iso3:u:births / iso3:u:deaths, u 1 urban, 0 rural (with a hand)
   const residence: Counter = {}; // alive in the reference year, by country of residence
   const mig: Counter = {}; // dest:total / dest:foreign, alive in MIGRATION_YEAR
   const school: Counter = {}; // iso3:sex:level, reached 25
@@ -103,6 +104,12 @@ for (const Y of YEARS) {
       const q = Math.min(5, Math.floor(p.birth.wealth.rank * 5) + 1);
       inc(u5, `${c}:${q}:births`);
       if (reached < 5) inc(u5, `${c}:${q}:deaths`);
+      const hand = p.birth.hand;
+      if (hand.tier !== 'none') {
+        const u = hand.urban ? 1 : 0;
+        inc(u5Urban, `${c}:${u}:births`);
+        if (reached < 5) inc(u5Urban, `${c}:${u}:deaths`);
+      }
     }
     if (p.life.status === 'alive') {
       inc(residence, p.residence.iso3);
@@ -145,6 +152,7 @@ for (const Y of YEARS) {
     alive,
     survivalTarget,
     u5,
+    u5Urban,
     residence,
     migration: mig,
     school,

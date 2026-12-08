@@ -890,7 +890,7 @@ also include 0.01–0.04 and 0.96–0.99 (rank 0.01 → 39th, 0.02 → 60th).
 - **Docs.** Methodology section "How the model is checked" (`07-checks.md`); limitations
   updated.
 - **Not yet:** migration before 1990 and returns; global wealth percentiles of the living cohort vs PIP/WID (done 2026-12-07); causes of
-  death (GBD needs the IHME account); urban/rural U5 check.
+  death (GBD needs the IHME account); urban/rural U5 check (done 2026-12-07).
 
 ### M10, first part (2026-12-06): story review, performance budget, globe card
 
@@ -1167,3 +1167,22 @@ Tried and set aside:
   equally. Neither PIP nor WID gives the households of the living by age, so the 0.6-point
   shortfall at 71 is within what that assumption can support; it is reported, not tuned away.
 - **Docs:** limitations and the check now say why adult deaths follow the household at birth.
+
+### Check: under-5 deaths in towns and in the countryside (2026-12-07)
+
+Plan §8 row "Under-5 mortality by wealth quintile and by urban/rural", second half.
+
+- **Data:** DHS STATcompiler infant and child mortality by residence (`CM_ECMR_C_IMR`,
+  `CM_ECMR_C_CMR`, characteristic "Residence"), the ten-year rows (STATcompiler marks the
+  five-year ones preferred): 331 surveys, 87 countries, `dhs-api/mortality_by_residence.json`.
+  Validation only; no shard carries it (data-terms.md).
+- **Tally** (`tools/calibrate.ts`): `u5Urban` births and deaths before 5 by the hand's urban
+  flag (every drawn person in 2026.0-m11 has a hand of the tables or survey tier).
+- **Check** (`check_u5_urban`): as for wealth, the survey whose ten-year window is centred
+  nearest the cohort's birth year + 5; rows need ≥ 400 births in each of town and country.
+- **Result (2026.0-m11):** 25 comparisons (IND, IDN, NGA, BGD, PAK, BRA, ETH, COD); rural
+  above urban everywhere; ratio rural/urban median 1.33 simulated vs 1.46 DHS, simulated lower
+  in 19 of 25 (NGA 2015 1.30 vs 1.81, COD 2015 1.21 vs 1.57). Outside the survey hands' under-5
+  model the gap comes only through wealth (`urbanRho`), so the shortfall is expected.
+- **Not yet:** a rural term in the under-5 relative risks for the tables tier (would need the
+  DHS rural effect net of wealth for every country, e.g. from the survey hands' model).
