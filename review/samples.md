@@ -30,7 +30,7 @@ Every story passed every check:
 
 Messages the story and data cards never use (shown elsewhere in the app, or not yet):
 
-`app.title`, `app.tagline`, `app.intro`, `app.earlyBuild`, `form.label`, `form.hint`, `form.submit`, `form.drawAgain`, `form.error.notYetSupported`, `form.error.future`, `form.error.notAYear`, `draw.loading`, `draw.loadError`, `draw.heading`, `draw.sourcesHeading`, `draw.seed`, `cards.heading`, `cards.intro`, `cards.methods`, `card.label.region`, `card.value.edu`, `card.value.handSurvey`, `story.place`, `story.parents`, `app.methodologyLink`, `num.show`, `num.published`, `num.methods`, `num.close`, `trade.heading`, `trade.intro`, `trade.axis.lifespan`, `trade.axis.lifespanNote`, `trade.axis.wealth`, `trade.axis.school`, `trade.axis.reached5`, `trade.yours`, `trade.lifespan`, `trade.wealth`, `trade.school`, `trade.reached5`, `trade.swap`, `trade.newHeading`, `trade.swapped`, `trade.used`, `methods.title`, `methods.back`, `methods.sources`, `methods.sourcesIntro`, `methods.license`, `methods.fidelity.summary`, `methods.fidelity.intro`, `methods.fidelity.country`, `methods.fidelity.hand`, `methods.fidelity.wealth`, `methods.fidelity.survival`, `methods.fidelity.schooling`, `methods.fidelity.family`, `methods.fidelity.children`, `methods.fidelity.adult`, `methods.fidelity.migration`, `methods.fidelity.handSurvey`, `methods.fidelity.handTables`, `methods.fidelity.wealthSurveys`, `methods.fidelity.wealthModeled`, `methods.fidelity.wealthDonor`, `methods.fidelity.grade`, `methods.fidelity.migrationYears`, `methods.fidelity.none`, `globe.caption`
+`app.title`, `app.tagline`, `app.intro`, `app.earlyBuild`, `form.label`, `form.hint`, `form.submit`, `form.drawAgain`, `form.error.notYetSupported`, `form.error.future`, `form.error.notAYear`, `draw.loading`, `draw.loadError`, `draw.heading`, `draw.sourcesHeading`, `draw.seed`, `cards.heading`, `cards.intro`, `cards.methods`, `card.label.region`, `card.value.edu`, `card.value.handSurvey`, `story.place`, `story.parents`, `app.methodologyLink`, `num.show`, `num.published`, `num.methods`, `num.close`, `trade.heading`, `trade.intro`, `trade.axis.lifespan`, `trade.axis.lifespanNote`, `trade.axis.wealth`, `trade.axis.school`, `trade.axis.reached5`, `trade.yours`, `trade.lifespan`, `trade.wealth`, `trade.school`, `trade.reached5`, `trade.swap`, `trade.newHeading`, `trade.swapped`, `trade.used`, `methods.title`, `methods.back`, `methods.sources`, `methods.sourcesIntro`, `methods.license`, `methods.fidelity.summary`, `methods.fidelity.intro`, `methods.fidelity.country`, `methods.fidelity.hand`, `methods.fidelity.wealth`, `methods.fidelity.births`, `methods.fidelity.survival`, `methods.fidelity.schooling`, `methods.fidelity.family`, `methods.fidelity.children`, `methods.fidelity.adult`, `methods.fidelity.migration`, `methods.fidelity.handSurvey`, `methods.fidelity.handTables`, `methods.fidelity.wealthSurveys`, `methods.fidelity.wealthModeled`, `methods.fidelity.wealthDonor`, `methods.fidelity.grade`, `methods.fidelity.migrationYears`, `methods.fidelity.none`, `globe.caption`
 
 ## Draws by stratum
 
@@ -39,23 +39,23 @@ Messages the story and data cards never use (shown elsewhere in the app, or not 
 | alive, age 0, stayed, tables | 1,312 |
 | alive, age 1–4, moved, tables | 83 |
 | alive, age 1–4, stayed, tables | 4,976 |
-| alive, age 25–49, moved, tables | 1,351 |
-| alive, age 25–49, stayed, tables | 26,326 |
-| alive, age 50–74, moved, tables | 1,126 |
-| alive, age 50–74, stayed, tables | 19,848 |
-| alive, age 5–24, moved, tables | 535 |
-| alive, age 5–24, stayed, tables | 23,766 |
-| alive, age 75+, moved, tables | 86 |
-| alive, age 75+, stayed, tables | 1,031 |
-| dead, age 0, stayed, tables | 7,234 |
+| alive, age 25–49, moved, tables | 1,349 |
+| alive, age 25–49, stayed, tables | 26,330 |
+| alive, age 50–74, moved, tables | 1,129 |
+| alive, age 50–74, stayed, tables | 19,849 |
+| alive, age 5–24, moved, tables | 534 |
+| alive, age 5–24, stayed, tables | 23,764 |
+| alive, age 75+, moved, tables | 85 |
+| alive, age 75+, stayed, tables | 1,032 |
+| dead, age 0, stayed, tables | 7,235 |
 | dead, age 1–4, moved, tables | 12 |
-| dead, age 1–4, stayed, tables | 3,302 |
-| dead, age 25–49, moved, tables | 126 |
-| dead, age 25–49, stayed, tables | 2,858 |
-| dead, age 50–74, moved, tables | 167 |
-| dead, age 50–74, stayed, tables | 3,160 |
+| dead, age 1–4, stayed, tables | 3,304 |
+| dead, age 25–49, moved, tables | 127 |
+| dead, age 25–49, stayed, tables | 2,853 |
+| dead, age 50–74, moved, tables | 166 |
+| dead, age 50–74, stayed, tables | 3,162 |
 | dead, age 5–24, moved, tables | 30 |
-| dead, age 5–24, stayed, tables | 2,653 |
+| dead, age 5–24, stayed, tables | 2,650 |
 | dead, age 75+, moved, tables | 2 |
 | dead, age 75+, stayed, tables | 16 |
 
@@ -579,7 +579,7 @@ Of the boys born in Kyrgyzstan in 2005, **about 1 in 20** died before their 21st
 
 You were born a boy in Yemen, in 2025.
 
-In 2025, **about 1 in 94** babies born in the world were born in Yemen.
+In 2025, **about 1 in 95** babies born in the world were born in Yemen.
 
 Your family lived in a town or city.
 
@@ -603,7 +603,7 @@ If you stay in Saudi Arabia, you can expect to live to **about 87**, on current 
 
 <details><summary>Number details</summary>
 
-- **about 1 in 94**: Range: 1 in 100 to 1 in 89. Based on: all births in the world in 2025. Data for 2025. Source: World Population Prospects 2024: Demographic Indicators (medium variant) (UN DESA Population Division). Figures for 2024 and later are projections, not estimates. 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
+- **about 1 in 95**: Range: 1 in 100 to 1 in 89. Based on: all births in the world in 2025. Data for 2025. Source: World Population Prospects 2024: Demographic Indicators (medium variant) (UN DESA Population Division). Figures for 2024 and later are projections, not estimates. 90% of 200 plausible versions of the data fall in this range. The source publishes no range for these figures, so the range uses an assumed margin of error.
 - **about 35 out of 100**: Range: 31 out of 100 to 42 out of 100. Based on: the share of the people of Yemen living in urban areas in 2025, as Yemen itself defines them. Births are taken to be as often urban as people; in many countries rural families have more children, so slightly more births than people are rural. Data for 2025. Source: World Urbanization Prospects 2025: urban and rural population by national definitions, 1950-2050 (UN DESA Population Division). 90% of 200 plausible versions of the data fall in this range. The range combines the margins of error published with the sources and, where none is published, assumed ones.
 - **about 30 out of 100**: Range: 22 out of 100 to 40 out of 100. Based on: the schooling of the women of the ages that had children in Yemen in 2025, weighted by how many children women of each age and level had. Data for 2025. Source: Reconstructed population by age, sex and educational attainment for 185 countries and areas, 1950-2020 (WIC2023 back-projection), version 2 (Wittgenstein Centre for Demography and Global Human Capital (IIASA, OeAW, University of Vienna)). Source: Wittgenstein Center (WIC) Population and Human Capital Projections - 2023, version V15: SSP2 (medium) projection by age, sex and education, 2020-2100 (Wittgenstein Centre for Demography and Global Human Capital (IIASA, OeAW, University of Vienna)). Source: World Population Prospects 2024: Fertility by 5-year age group of mother (estimates 1950-2023, medium-variant projections 2024-2100) (UN DESA Population Division). Figures for 2024 and later are projections, not estimates. 90% of 200 plausible versions of the data fall in this range. The range combines the margins of error published with the sources and, where none is published, assumed ones.
 - **about 1 in 150**: Range: 1 in 230 to 1 in 100. Based on: the schooling of the men of the ages that had children in Yemen in 2025, weighted by how many children men of each age and level had, with fathers taken to be 4 years older than mothers. Data for 2025. Source: Reconstructed population by age, sex and educational attainment for 185 countries and areas, 1950-2020 (WIC2023 back-projection), version 2 (Wittgenstein Centre for Demography and Global Human Capital (IIASA, OeAW, University of Vienna)). Source: Wittgenstein Center (WIC) Population and Human Capital Projections - 2023, version V15: SSP2 (medium) projection by age, sex and education, 2020-2100 (Wittgenstein Centre for Demography and Global Human Capital (IIASA, OeAW, University of Vienna)). Source: World Population Prospects 2024: Fertility by 5-year age group of mother (estimates 1950-2023, medium-variant projections 2024-2100) (UN DESA Population Division). Figures for 2024 and later are projections, not estimates. 90% of 200 plausible versions of the data fall in this range. The range combines the margins of error published with the sources and, where none is published, assumed ones.
