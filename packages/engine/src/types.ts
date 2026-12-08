@@ -50,11 +50,14 @@ export interface FidelityEntry {
   hand: number | null;
   /** [first, last] year resting on PIP's surveys, or how the distribution was made without. */
   wealth: [number, number] | 'modeled' | 'donor';
+  /** How births lean to poorer households (absent from builds before it). */
+  births?: FidelityGrade;
   survival: FidelityGrade;
   schooling: FidelityGrade;
   /** Weakest of the urban and parents' correlations with household wealth. */
   family: FidelityGrade | null;
   children: FidelityGrade;
+  /** Weakest of the income persistence and the schooling correlations. */
   adult: FidelityGrade;
   /** [first, last] migrant stock year; null where people born there stay. */
   migration: [number, number] | null;

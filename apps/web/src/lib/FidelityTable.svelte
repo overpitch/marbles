@@ -53,6 +53,7 @@
             <th scope="col">{t('methods.fidelity.country')}</th>
             <th scope="col">{t('methods.fidelity.hand')}</th>
             <th scope="col">{t('methods.fidelity.wealth')}</th>
+            <th scope="col">{t('methods.fidelity.births')}</th>
             <th scope="col">{t('methods.fidelity.survival')}</th>
             <th scope="col">{t('methods.fidelity.schooling')}</th>
             <th scope="col">{t('methods.fidelity.family')}</th>
@@ -67,6 +68,7 @@
               <th scope="row">{c.name}</th>
               <td>{hand(f)}</td>
               <td>{wealth(f)}</td>
+              <td>{grade(f.births ?? null)}</td>
               <td>{grade(f.survival)}</td>
               <td>{grade(f.schooling)}</td>
               <td>{grade(f.family)}</td>

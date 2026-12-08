@@ -80,6 +80,7 @@ def test_fidelity_entry_summarizes_what_each_part_rests_on() -> None:
         "endYear": 1954,
         "hands": {"surveys": [{"fromYear": 1990}, {"fromYear": 1975}]},
         "wealth": {"basis": ["backcast", "survey", "interpolation", "survey", "extrapolation"]},
+        "birthsByWealth": {"basis": "pooled"},
         "mortality": {"wealth": {"basis": ["region", "region", "assumed"]}},
         "schooling": {"basis": {"shares": "country", "rho": "pooled"}},
         "family": {
@@ -97,11 +98,12 @@ def test_fidelity_entry_summarizes_what_each_part_rests_on() -> None:
     assert fidelity_entry(shard) == {
         "hand": 1975,
         "wealth": [1951, 1953],
+        "births": "pooled",
         "survival": "region",
         "schooling": "pooled",
         "family": "assumed",
         "children": "country",
-        "adult": "region",
+        "adult": "assumed",  # the mothers' schooling correlation is assumed
         "migration": [1960, 2024],
     }
     shard.update(hands=None, migration=None, wealth={"basis": ["donor"] * 5})

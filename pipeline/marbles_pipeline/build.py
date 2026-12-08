@@ -456,8 +456,10 @@ def fidelity_entry(shard: dict[str, Any]) -> dict[str, Any]:
       where the family at birth comes from published tables;
     - ``wealth``: [first, last] year resting on PIP's surveys (a survey year, or between two),
       or "modeled" / "donor";
-    - ``survival``, ``schooling``, ``family``, ``children``, ``adult``: country, region,
-      pooled, base-year or assumed (the weakest of a part's fits);
+    - ``births``, ``survival``, ``schooling``, ``family``, ``children``, ``adult``: country,
+      region, pooled, base-year or assumed (the weakest of a part's fits; for ``adult``, the
+      income persistence and the women's and men's schooling correlations it shares with
+      ``family``);
     - ``migration``: [first, last] stock year, or None where people born there stay.
     """
     hands = shard.get("hands")
@@ -470,12 +472,15 @@ def fidelity_entry(shard: dict[str, Any]) -> dict[str, Any]:
         "hand": min(s["fromYear"] for s in hands["surveys"]) if hands else None,
         "wealth": [surveys[0], surveys[-1]] if surveys
         else ("donor" if "donor" in basis else "modeled"),
+        "births": shard["birthsByWealth"]["basis"],
         "survival": shard["mortality"]["wealth"]["basis"][0],
         "schooling": _weakest(*shard["schooling"]["basis"].values()),
         "family": _weakest(*(fam["basis"][k] for k in ("urbanRho", "motherRho", "fatherRho")))
         if fam else None,
         "children": shard["fertility"]["basis"]["relative"],
-        "adult": shard["adultWealth"]["basis"],
+        "adult": _weakest(shard["adultWealth"]["basis"],
+                          *(fam["basis"][k] for k in ("motherRho", "fatherRho")))
+        if fam else shard["adultWealth"]["basis"],
         "migration": [mig["years"][0], mig["years"][-1]] if mig else None,
     }  # fmt: skip
 

@@ -1283,3 +1283,14 @@ The user ruled the fix for the check above: "use DHS fits".
 - **Not yet:** a single correlation cannot concentrate a small group (those who finished
   secondary where few did) in the richest fifth as sharply as the surveys; DHS wealth is
   assets, the scale's is income or consumption.
+
+### Fidelity table: births by wealth, adult income's schooling link (2026-12-08)
+
+- **Births by wealth:** a new column, `fidelity.births` from `birthsByWealth.basis`: own
+  (DHS fertility by wealth quintile for the country, 77 countries in 2026.0-m11) or pooled (the
+  curve over TFR alone, 160). Optional in the `FidelityEntry` type; older manifests show "None".
+- **Adult income:** now the weakest of the income persistence (GDIM) and the women's and men's
+  schooling correlations it shares with the family (DHS fits): own 26, region 109, pooled 18,
+  assumed 84.
+- **Builds:** fixture, 2026.0-m11 and 2026.0-m11-mics rebuilt (manifests only; shards
+  unchanged). A rebuild clears the build's trade banks, so they were regenerated.

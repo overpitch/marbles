@@ -136,6 +136,7 @@
   "methods.fidelity.country": "Country",
   "methods.fidelity.hand": "Family at birth",
   "methods.fidelity.wealth": "Income distribution",
+  "methods.fidelity.births": "Births by wealth",
   "methods.fidelity.survival": "Survival gaps by wealth",
   "methods.fidelity.schooling": "Schooling shares",
   "methods.fidelity.family": "Ties to household wealth",
