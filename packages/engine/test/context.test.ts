@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { birthShare, cohortSurvival, contextFor, estimateAcross } from '../src/context.ts';
 import { drawPerson } from '../src/draw.ts';
+import { urbanShare } from '../src/family.ts';
 import type { DrawnPerson } from '../src/types.ts';
 import { World } from '../src/world.ts';
 import { core, countries, fixtureData, manifest } from './fixture.ts';
@@ -151,5 +152,38 @@ describe('contextFor', () => {
     expect(w.estimate.lo).toBeLessThan(w.estimate.p);
     expect(w.estimate.hi).toBeGreaterThan(w.estimate.p);
     expect(w.sources).toContain('pip-lineup');
+  });
+
+  it('tells how common a family from the tables was: area and each parent', async () => {
+    const hand = {
+      tier: 'tables' as const,
+      urban: false,
+      motherLevel: 'none' as const,
+      fatherLevel: 'primary' as const,
+      parentsZ: 0,
+    };
+    const base = person({});
+    const p = { ...base, birth: { ...base.birth, hand } };
+    const stats = await contextFor(data, p);
+    const urban = stats.find((s) => s.kind === 'urban')!;
+    const i = 1962 - nga.startYear;
+    expect(urban.estimate.p).toBeCloseTo(1 - nga.family.urban[i]!, 12);
+    expect(urban.estimate.p).toBeCloseTo(1 - urbanShare(nga, 1962, World.central()), 12);
+    expect(urban.estimate.lo).toBeLessThan(urban.estimate.p);
+    expect(urban.estimate.hi).toBeGreaterThan(urban.estimate.p);
+    expect(urban.sources).toEqual(nga.family.src.urban);
+    const parents = stats.filter((s) => s.kind === 'parentSchooling');
+    expect(parents.map((s) => s.kind === 'parentSchooling' && s.parent)).toEqual([
+      'mother',
+      'father',
+    ]);
+    // Mother: never went to school; father: primary or more, as published.
+    const m = nga.family.mothers[i]!;
+    const f = nga.family.fathers[i]!;
+    expect(parents[0]!.estimate.p).toBeCloseTo(m[0]!, 12);
+    expect(parents[1]!.estimate.p).toBeCloseTo(f[2]! + f[3]! + f[4]! + f[5]!, 12);
+    // A family from a survey, or none, gets neither.
+    const none = await contextFor(data, person({}));
+    expect(none.some((s) => s.kind === 'urban' || s.kind === 'parentSchooling')).toBe(false);
   });
 });

@@ -64,6 +64,19 @@ describe('story harness (fixture data)', () => {
       const ids = story.map((b) => b.id);
       expect(ids.slice(0, 2)).toEqual(['birth', 'birthContext']);
       expect(ids.includes('death') !== ids.includes('alive')).toBe(true);
+      // A family from the tables: the area and the parents, each followed by how common it was.
+      const tables = p.birth.hand.tier === 'tables';
+      expect(ids.includes('urbanContext')).toBe(tables);
+      expect(ids.includes('parentsContext')).toBe(tables);
+      if (tables) {
+        const i = ids.indexOf('place');
+        expect(ids.slice(i, i + 4)).toEqual(['place', 'urbanContext', 'parents', 'parentsContext']);
+        const refs = story.find((b) => b.id === 'parentsContext')!.segments;
+        expect(refs.filter((r) => typeof r !== 'string').map((r) => r.key)).toEqual([
+          'mother',
+          'father',
+        ]);
+      }
       if (p.life.status === 'dead' || p.life.ageToday > 0) expect(ids).toContain('lifeContext');
       expect(ids.includes('lifespan')).toBe(p.life.status === 'alive');
       const reached = p.life.status === 'dead' ? p.life.ageAtDeath : p.life.ageToday;
@@ -246,7 +259,7 @@ describe('story harness (fixture data)', () => {
     ]);
   });
 
-  it('tells the area and the parents when the family comes from published tables', () => {
+  it('tells the area and the parents when the family comes from published tables', async () => {
     const p: DrawnPerson = {
       seed: 1,
       replicate: 0,
@@ -297,6 +310,13 @@ describe('story harness (fixture data)', () => {
       'Your family lived in a town or city.',
       'Your mother had studied at a college or university after secondary school, and your father had finished secondary school.',
     ]);
+    // With the context numbers: how common the area and each parent's schooling were.
+    const stats = await contextFor(data, p);
+    const text = renderStory(p, stats, manifest, t).map(blockText);
+    expect(text[3]).toMatch(/^In 1975, about .+ people in Nigeria lived in rural areas\.$/);
+    expect(text[5]).toMatch(
+      /^Of the babies born in Nigeria in 1975, about .+ had a mother who had never been to school, and about .+ a father who had gone as far in school as yours or further\.$/,
+    );
   });
 
   it('joins the parents when they reached the same level', () => {

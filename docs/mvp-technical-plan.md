@@ -991,7 +991,7 @@ rural and both parents' schooling from published tables (`marbles-pipeline famil
   schooling 120/120, children 36/36); the story harness passes on 100,000 draws (76 of 78
   branches); draw + context + story median 3.1 ms in Node. Parents at the same level get one
   joint sentence ("Your mother and your father had both …").
-- **Not yet:** context numbers for the parents' schooling and the urban share; correlations that
+- **Not yet:** context numbers for the parents' schooling and the urban share (done 2026-12-08); correlations that
   change over time; births' urban share different from the population's.
 
 ### Migration before 1990: World Bank stocks, destinations from flows (2026-12-07)
@@ -1216,3 +1216,24 @@ shock[2], src}` (`dhs-statcompiler`, `dhs-statcompiler-family`). β moves with t
   unchanged (IND 2.71-2.83, NGA 2.14-2.41); births 84/84, survival 696/696, schooling
   120/120, children 36/36, residence 53/84, foreign-born 44/63; living adults pooled 9.9% /
   10.2% in the country's poorest / richest tenth.
+
+### Context numbers for the family from the tables (2026-12-08)
+
+The family entry's "Not yet": how common the drawn person's area and parents' schooling were.
+
+- **Engine (`context.ts`):** for a family from the tables, `urban` (the share of the country's
+  people in towns and cities, or in rural areas, in the birth year: `urbanShare` across worlds)
+  and `parentSchooling` for the mother and the father (the share of the year's mothers, or
+  fathers, at the parent's level or above, or for "none" at none: `parentsShares` across
+  worlds). `atLeast` moves into `schooling.ts`, shared with `shareAtLeast`. Families from a
+  survey get neither (public builds have no survey hands).
+- **Story:** "In 1985, about 25 out of 100 people in India lived in towns and cities." after the
+  area; "Of the babies born in India in 1950, about 90 out of 100 had a mother who had never been
+  to school, and about 40 out of 100 a father who had gone as far in school as yours or
+  further." after the parents. Two numbers in one sentence (`withNumbers`). Popovers say the
+  urban share is of people, not births, and name the region where a country borrows its
+  region's tables. Cards: the area's number on the birth card, the parents' on the family card.
+- **Checks:** engine test (central estimates equal the published shares; survey or no hand gets
+  neither), story harness (both blocks for every family from the tables, in order), e2e 15/15;
+  draw + context + story median 3.99 ms in Node (bar 10 ms).
+- **Not yet:** the same numbers for families from a survey (from the survey's own tables).

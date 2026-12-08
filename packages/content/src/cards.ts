@@ -43,6 +43,8 @@ export interface DataCard {
 /** Which card each context block belongs to. */
 const CONTEXT_CARD: Partial<Record<BlockId, CardId>> = {
   birthContext: 'birth',
+  urbanContext: 'birth',
+  parentsContext: 'family',
   wealthContext: 'family',
   schoolingContext: 'schooling',
   childrenContext: 'children',

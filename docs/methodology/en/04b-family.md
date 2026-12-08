@@ -104,6 +104,14 @@ Schooling here means the highest level a parent **completed**, in the Wittgenste
 levels, so the story says, for example, that a mother had finished primary school. The parents'
 schooling then shapes the drawn person's own (see [Schooling](#schooling)).
 
+After the area and after the parents' schooling, the story says how common each was: the share
+of the country's people living in towns and cities, or in rural areas, in the birth year, and
+the share of that year's babies whose mother, and whose father, had gone as far in school as the
+drawn person's or further (for a parent who never went to school, the share whose parent never
+went either). Both come from the shares above, with ranges from the margins below. The first is
+a share of people, not of births, as the UN publishes it. Where a household survey covers the
+birth, the story gives neither figure.
+
 The story tells only whether the family lived in a town or a rural area, not the region: no
 published table ties regions to household wealth and schooling for every country.
 

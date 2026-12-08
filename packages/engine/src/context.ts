@@ -9,10 +9,11 @@
  */
 
 import { birthShareAt, deathProbability, globalPercentile } from './draw.ts';
+import { parentsShares, urbanShare } from './family.ts';
 import { cohortFertility } from './fertility.ts';
 import { shareAbroad } from './migration.ts';
 import { expectedAgeAtDeath, mortalityProfile, quintileOf } from './mortality.ts';
-import { schoolingSources, shareAtLeast, WIC_BASE_YEAR } from './schooling.ts';
+import { atLeast, schoolingSources, shareAtLeast, WIC_BASE_YEAR } from './schooling.ts';
 import type {
   CoreShard,
   CountryShard,
@@ -54,6 +55,22 @@ interface ContextBase {
 export type ContextStat =
   /** Share of the world's births in `birthYear` that were in `place`. */
   | (ContextBase & { kind: 'birthShare' })
+  /**
+   * Share of people in `place` in `birthYear` living in towns and cities (`urban`) or in rural
+   * areas, the drawn person's family's area (shown for families drawn from the tables).
+   */
+  | (ContextBase & { kind: 'urban'; urban: boolean; basis: 'country' | 'region' })
+  /**
+   * Share of babies born in `place` in `birthYear` whose mother (father) completed `level` or
+   * more (for "none": never went to school), the drawn person's parent's level (shown for
+   * families drawn from the tables).
+   */
+  | (ContextBase & {
+      kind: 'parentSchooling';
+      parent: 'mother' | 'father';
+      level: SchoolLevel;
+      basis: 'country' | 'region';
+    })
   /** Share of babies of `sex` born in `place` in `birthYear` who died before birthday `birthday`. */
   | (ContextBase & { kind: 'diedBefore'; sex: Sex; birthday: number })
   /** Share of babies of `sex` born in `place` in `birthYear` still alive in `referenceYear`. */
@@ -195,6 +212,38 @@ export async function contextFor(data: DataSource, person: DrawnPerson): Promise
 
   const { rank } = person.birth.wealth;
   const { hand } = person.birth;
+  if (hand.tier === 'tables') {
+    const f = country.family;
+    const { urban } = hand;
+    stats.push({
+      ...common,
+      kind: 'urban',
+      urban,
+      basis: f.basis.urban,
+      estimate: estimateAcross(R, (w) => {
+        const u = urbanShare(country, Y, w);
+        return urban ? u : 1 - u;
+      }),
+      dataYears: [Y, Y],
+      sources: f.src.urban,
+      uncertainty: f.uncertainty,
+    });
+    for (const parent of ['mother', 'father'] as const) {
+      const level = parent === 'mother' ? hand.motherLevel : hand.fatherLevel;
+      const who = parent === 'mother' ? 'mothers' : 'fathers';
+      stats.push({
+        ...common,
+        kind: 'parentSchooling',
+        parent,
+        level,
+        basis: f.basis.parents,
+        estimate: estimateAcross(R, (w) => atLeast(parentsShares(country, who, Y, w), level)),
+        dataYears: [Y, Y],
+        sources: f.src.parents,
+        uncertainty: f.uncertainty,
+      });
+    }
+  }
   const basis = country.wealth.basis[Y - country.startYear];
   if (basis === undefined) throw new Error(`${country.iso3}: no wealth basis for ${Y}`);
   stats.push({

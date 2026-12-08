@@ -25,7 +25,9 @@ export type Segment = string | NumberRef;
 export type BlockId =
   | 'birth'
   | 'place'
+  | 'urbanContext'
   | 'parents'
+  | 'parentsContext'
   | 'birthContext'
   | 'wealthContext'
   | 'schooling'
@@ -117,6 +119,14 @@ function numberRef(key: string, stat: ContextStat, manifest: Manifest, t: Transl
     case 'livedAbroad':
       details.push(t('num.basedOn.livedAbroad', { country }));
       break;
+    case 'urban':
+      details.push(t('num.basedOn.urban', { country, birthYear }));
+      if (stat.basis === 'region') details.push(t('num.familyRegion', { country }));
+      break;
+    case 'parentSchooling':
+      details.push(t('num.basedOn.parentSchooling', { parent: stat.parent, country, birthYear }));
+      if (stat.basis === 'region') details.push(t('num.familyRegion', { country }));
+      break;
     case 'schooling':
       details.push(
         t('num.basedOn.schooling', {
@@ -183,9 +193,29 @@ function withNumber(
   values: Record<string, string | number>,
   ref: NumberRef,
 ): Segment[] {
-  const text = t(messageKey, { ...values, freq: TOKEN });
-  const [before = '', after = ''] = text.split(TOKEN);
-  return [before, ref, after].filter((s) => s !== '');
+  return withNumbers(t, messageKey, values, { freq: ref });
+}
+
+/** Formats a message whose placeholders named in `refs` become number segments. */
+function withNumbers(
+  t: Translate,
+  messageKey: string,
+  values: Record<string, string | number>,
+  refs: Record<string, NumberRef>,
+): Segment[] {
+  const names = Object.keys(refs);
+  const tokens = Object.fromEntries(names.map((n, i) => [n, `${TOKEN}${i}${TOKEN}`]));
+  const parts = t(messageKey, { ...values, ...tokens }).split(TOKEN);
+  // parts alternate text, token index, text, ...
+  const out: Segment[] = [];
+  parts.forEach((part, i) => {
+    if (i % 2 === 0) {
+      if (part !== '') out.push(part);
+    } else {
+      out.push(refs[names[Number(part)]!]!);
+    }
+  });
+  return out;
 }
 
 export function renderStory(
@@ -242,19 +272,57 @@ export function renderStory(
       },
     );
   } else if (hand.tier === 'tables') {
-    blocks.push(
-      { id: 'place', segments: [t('story.area', { urban: hand.urban ? 'yes' : 'no' })] },
-      {
-        id: 'parents',
-        segments: [
-          t('story.parentsCompleted', {
-            mother: hand.motherLevel,
-            father: hand.fatherLevel,
-            same: hand.motherLevel === hand.fatherLevel ? 'yes' : 'no',
-          }),
-        ],
-      },
-    );
+    blocks.push({
+      id: 'place',
+      segments: [t('story.area', { urban: hand.urban ? 'yes' : 'no' })],
+    });
+    const area = stats.find((s) => s.kind === 'urban');
+    if (area) {
+      blocks.push({
+        id: 'urbanContext',
+        segments: withNumber(
+          t,
+          'context.urban',
+          {
+            birthYear: String(area.birthYear),
+            country: area.place.nameIn,
+            urban: area.urban ? 'yes' : 'no',
+          },
+          numberRef('urban', area, manifest, t),
+        ),
+      });
+    }
+    blocks.push({
+      id: 'parents',
+      segments: [
+        t('story.parentsCompleted', {
+          mother: hand.motherLevel,
+          father: hand.fatherLevel,
+          same: hand.motherLevel === hand.fatherLevel ? 'yes' : 'no',
+        }),
+      ],
+    });
+    const mother = stats.find((s) => s.kind === 'parentSchooling' && s.parent === 'mother');
+    const father = stats.find((s) => s.kind === 'parentSchooling' && s.parent === 'father');
+    if (mother && father) {
+      blocks.push({
+        id: 'parentsContext',
+        segments: withNumbers(
+          t,
+          'context.parents',
+          {
+            country: mother.place.nameIn,
+            birthYear: String(mother.birthYear),
+            mother: hand.motherLevel === 'none' ? 'none' : 'other',
+            father: hand.fatherLevel === 'none' ? 'none' : 'other',
+          },
+          {
+            freqMother: numberRef('mother', mother, manifest, t),
+            freqFather: numberRef('father', father, manifest, t),
+          },
+        ),
+      });
+    }
   }
 
   const wealth = stats.find((s) => s.kind === 'livedOnLess');

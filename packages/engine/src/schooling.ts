@@ -359,7 +359,11 @@ export function shareAtLeast(
   level: SchoolLevel,
   world: World,
 ): number {
-  const shares = cohortSchooling(country, sex, birthYear, world);
+  return atLeast(cohortSchooling(country, sex, birthYear, world), level);
+}
+
+/** Share of `shares` (over SCHOOL_LEVELS) at `level` or above; for "none", the share at none. */
+export function atLeast(shares: number[], level: SchoolLevel): number {
   const k = SCHOOL_LEVELS.indexOf(level);
   if (k === 0) return shares[0]!;
   let t = 0;
