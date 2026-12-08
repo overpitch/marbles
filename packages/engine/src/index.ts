@@ -60,7 +60,7 @@ export {
   type Reached5,
   type TradeAxes,
 } from './trade.ts';
-export { ADULT_MIN_AGE, adultWeights, sampleAdultRank } from './adult-wealth.ts';
+export { ADULT_MIN_AGE, adultWeights, sampleAdultRank, schoolingKappa } from './adult-wealth.ts';
 export {
   CHILDREN_MIN_AGE,
   MALE_AGE_OFFSET,

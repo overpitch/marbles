@@ -40,7 +40,7 @@ from .uncertainty import (
     basis,
 )
 
-SCHEMA_VERSION = 12  # keep in step with packages/engine/src/types.ts
+SCHEMA_VERSION = 13  # keep in step with packages/engine/src/types.ts
 MIN_BIRTH_YEAR = 1950
 REPLICATES = 200
 Q_SCALE = 10_000_000  # probabilities stored as integers per 10 million

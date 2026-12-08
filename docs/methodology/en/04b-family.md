@@ -102,7 +102,9 @@ follows it through three published sources:
 
 Schooling here means the highest level a parent **completed**, in the Wittgenstein Centre's
 levels, so the story says, for example, that a mother had finished primary school. The parents'
-schooling then shapes the drawn person's own (see [Schooling](#schooling)).
+schooling then shapes the drawn person's own (see [Schooling](#schooling)), and the
+correlations fitted for women and for men also tie the drawn person's own schooling to their
+household as an adult (see [Income as an adult](#adult-wealth-schooling)).
 
 After the area and after the parents' schooling, the story says how common each was: the share
 of the country's people living in towns and cities, or in rural areas, in the birth year, and

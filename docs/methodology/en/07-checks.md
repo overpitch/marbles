@@ -58,23 +58,25 @@ was not fitted to, which shows where its simplifications show up.
   where people born in their country were moving around the year they moved, so the timing of
   arrivals is approximate.
 - **Schooling by household wealth** (Demographic and Health Surveys, women and men aged 15 to
-  49 by the wealth fifth of the household they live in, 142 comparisons in 22 countries): the
-  simulation ties schooling to the household too loosely. Of the people who never went to
-  school, the surveys put a median 35% in the poorest fifth, the simulation 30% (lower in 52 of
-  55 comparisons); of those who finished secondary school, the surveys put a median 42% in the
-  richest fifth, the simulation 30% (lower in all 87). In India in 2015, half the women who had
-  finished secondary school lived in the richest fifth; in the simulation, a third. Part of the
-  gap is in what is ranked: the surveys rank households by what they own, which follows
-  schooling and town life more closely than income does. Part is the assumed link between a
-  person's schooling and their household as an adult (see
-  [Income as an adult](#adult-wealth-schooling)).
+  49 by the wealth fifth of the household they live in, 142 comparisons in 22 countries; 94
+  within sampling error): of the people who never went to school, the surveys put a median 35%
+  in the poorest fifth, the simulation 34%. Of those who finished secondary school, the surveys
+  put a median 42% in the richest fifth, the simulation 33% (lower in 82 of 87). In India in
+  2015, half the women who had finished secondary school lived in the richest fifth; in the
+  simulation, 40%. How closely the household follows schooling is fitted to these same surveys,
+  as a single correlation for each country and sex, so this shows how far one correlation
+  reproduces the tables; a single correlation spreads the few who finished secondary school
+  over more fifths than the surveys do. The surveys also rank households by what they own,
+  which follows schooling more closely than income does. Before the correlation was fitted to
+  the surveys (it was assumed to be 0.45 everywhere), 63 of the 142 were within sampling error
+  and the richest fifth held a median 30% of those who finished secondary school.
 
 - **Households of the living on the income scales** (Poverty and Inequality Platform and World
   Inequality Database): the world income scale ranks everyone alive in a year, and the surveys
   behind it describe the households of the living. So the drawn adults alive in 2026 should fill
   each tenth of their country's households equally, and spread over the world scale as it
   implies for the countries they live in and their ages. Pooled over the cohorts aged 31 to 71,
-  9.9% are in their country's poorest tenth and 10.2% in its richest, and 7.0% are in the world's
+  9.8% are in their country's poorest tenth and 10.2% in its richest, and 7.0% are in the world's
   poorest tenth against 6.8% implied, 11.1% in its richest against 11.5%. The oldest come out
   slightly richer in their country (9.4% in the poorest tenth at 71): adult deaths fall more on
   those born into poorer households, as the studies behind the adult gap measure. Tying adult

@@ -5,8 +5,10 @@
  * their country on the normal scale, z_a = a·z_s + b·z_p + c·ε, where z_p is the household
  * they were born into (its within-country rank) and z_s their own position in schooling (see
  * schooling.ts). a and b are set so that z_a correlates with z_p by r (GDIM's income
- * elasticity, read as a correlation) and with z_s by kappa (assumed), given the correlation
- * rho of z_s with z_p (the schooling persistence). Where those imply a negative weight on the
+ * elasticity, read as a correlation) and with z_s by kappa, given the correlation rho of z_s
+ * with z_p (the schooling persistence). kappa is the correlation of women's (men's) schooling
+ * with the wealth of the household they live in, fitted to DHS tables by the family stage
+ * (FamilyTables.motherRho, fatherRho) and sharing their shocks. Where those imply a negative weight on the
  * parents, the weight is set to zero. z_p here is the household's position among the year's
  * births (births.ts). The rank is z_a's place among the cohort's drawn persons who reach
  * ADULT_MIN_AGE (deaths in childhood thin the poorer households), held over adult life, and
@@ -15,6 +17,7 @@
  */
 
 import { normCdf, probit } from './dmath.ts';
+import { familyRhos } from './family.ts';
 import { Stream } from './prng.ts';
 import { schoolingRho, schoolingSlope, survivorFifths } from './schooling.ts';
 import type { BirthHand, CountryShard, Sex } from './types.ts';
@@ -27,15 +30,25 @@ const MAX_CORR = 0.95;
 
 const clamp01 = (x: number, hi = MAX_CORR) => Math.min(hi, Math.max(0, x));
 
+/**
+ * Correlation of a woman's (man's) schooling position with her (his) household's wealth
+ * position: the family stage's fit to DHS schooling by wealth quintile, in this world.
+ */
+export function schoolingKappa(country: CountryShard, sex: Sex, world: World): number {
+  const r = familyRhos(country, world);
+  return sex === 'female' ? r.mother : r.father;
+}
+
 /** Weights (a on schooling, b on parents, c on noise) for this world. */
 export function adultWeights(
   country: CountryShard,
+  sex: Sex,
   birthYear: number,
   world: World,
 ): { a: number; b: number; c: number } {
   const m = country.adultWealth;
   const r = clamp01(m.r + m.rSd * world.shock(`adult:r:${country.iso3}`));
-  const k = clamp01(m.kappa + m.kappaSd * world.shock('adult:kappa'));
+  const k = clamp01(schoolingKappa(country, sex, world));
   const rho = schoolingRho(country, birthYear, world);
   const d = 1 - rho * rho;
   let a = (k - rho * r) / d;
@@ -86,7 +99,7 @@ function adultCdfTable(
   }
   const hit = byKey.get(key);
   if (hit) return hit;
-  const { a, b, c } = adultWeights(country, birthYear, world);
+  const { a, b, c } = adultWeights(country, sex, birthYear, world);
   const { v, z } = survivorFifths(country, sex, birthYear, hand, world);
   const s = schoolingSlope(country, birthYear, hand, world);
   const slope = a * s + b;
@@ -131,7 +144,7 @@ export function sampleAdultRank(
   seed: number,
 ): number {
   const clamp = (u: number) => Math.min(1 - EDGE, Math.max(EDGE, u));
-  const { a, b, c } = adultWeights(country, birthYear, world);
+  const { a, b, c } = adultWeights(country, sex, birthYear, world);
   const zw = probit(clamp(birthPosition));
   const eps = probit(clamp(new Stream(seed, 'life.adultWealth').uniform()));
   const za = a * schoolingZ + b * zw + c * eps;

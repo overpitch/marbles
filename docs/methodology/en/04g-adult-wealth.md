@@ -20,10 +20,16 @@ average, or the average of all 87 where fewer than three countries in the region
 
 ### Schooling {#adult-wealth-schooling}
 
-People with more schooling tend to live in households with more income. Marbles takes the
-correlation between a person's place in their cohort's schooling (see [Schooling](#schooling))
-and their household's place as an adult to be 0.45 everywhere (an assumption, in the range
-surveys of earnings and schooling typically find).
+People with more schooling tend to live in households with more income. How closely is taken
+from the same Demographic and Health Surveys tables as the parents' schooling (see
+[Where no survey covers the birth](#family-tables)): the schooling of women, and of men, aged 15
+to 49 in each fifth of households by wealth. The correlation fitted to them, between a person's
+place in their cohort's schooling (see [Schooling](#schooling)) and their household's place
+among the country's households, is used for women and for men separately: in India 0.67 for
+women and 0.56 for men, in Nigeria 0.73 and 0.65, in Brazil 0.56 and 0.64. Countries without a
+survey take their region's average; countries richer than any surveyed country take 0.4 (an
+assumption). The surveys rank households by what they own, which follows schooling more closely
+than income does, so these correlations may be somewhat stronger than those with income.
 
 The adult household's place is drawn so that it follows both: the household the drawn person
 was born into, by the first correlation, and their own schooling, by the second, allowing for
@@ -53,8 +59,8 @@ household at birth (see [The world's income scale](#wealth)).
 
 - **Parents' income:** the database publishes no margins of error. Marbles uses an assumed
   standard deviation of 0.08 on the correlation, and 0.15 where it is borrowed from the region.
-- **Schooling:** a standard deviation of 0.1 on the correlation of 0.45 (assumed), the same in
-  every country.
+- **Schooling:** the margins of the correlations fitted to the surveys (see
+  [Margins of error for family tables](#family-v1)), moving together with them.
 - The range shown with the number on the world's scale covers the margins of the world's income
   scale only: the household's place in its country is part of the drawn person's life, not of
   the data.

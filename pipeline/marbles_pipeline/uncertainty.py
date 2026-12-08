@@ -79,12 +79,11 @@ FERTILITY_GRADIENT_SD = 0.25
 BASIS_FERTILITY_V1 = "fertility-v1"
 
 # Income as an adult: correlation of the drawn person's household position with the parents'
-# (GDIM income elasticity, no published SE: assumed SD, wider where borrowed from the region),
-# and with their own schooling position (assumed).
+# (GDIM income elasticity, no published SE: assumed SD, wider where borrowed from the region).
+# The correlation with their own schooling is the family stage's (family/run.py: fitted to DHS
+# tables, or ASSUMED_HIGH_INCOME).
 ADULT_R_SD = 0.08
 ADULT_R_BORROWED_SD = 0.15
-ADULT_KAPPA = 0.45
-ADULT_KAPPA_SD = 0.1
 BASIS_ADULT_WEALTH_V1 = "adult-wealth-v1"
 
 

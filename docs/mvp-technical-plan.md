@@ -1259,5 +1259,27 @@ The schooling entry's "Not yet": a calibration check against DHS attainment by w
   closely than income; and the adult household follows the person's schooling by an assumed
   correlation of 0.45 everywhere. Other checks unchanged (births 84/84, survival 696/696,
   schooling 120/120, children 36/36, residence 53/84, foreign-born 44/63).
-- **Not yet:** a ruling on the gap (the family stage already fits, per country, the
-  correlation of women's and men's schooling with household wealth to these tables).
+- **Fixed** the same day (next entry), ruled by the user: the DHS fits replace the assumed 0.45.
+
+### The adult household follows schooling as DHS finds (2026-12-08)
+
+The user ruled the fix for the check above: "use DHS fits".
+
+- **Engine (`adult-wealth.ts`):** kappa, the correlation of the drawn person's schooling
+  position with their household's position as an adult, is the family stage's correlation of
+  women's (`family.motherRho`) or men's (`family.fatherRho`) schooling with household wealth,
+  fitted to DHS schooling by wealth quintile, with the same shocks (`schoolingKappa`). Countries
+  without a fit take their region's, or pooled; countries richer than any surveyed take 0.4
+  (assumed, `ASSUMED_HIGH_INCOME`). Medians over countries 0.50 (women) and 0.47 (men); India
+  0.67 and 0.56, Nigeria 0.73 and 0.65, Brazil 0.56 and 0.64. `adultWeights` takes the sex. The
+  adult household's number cites the family tables' correlation sources.
+- **Shard (schema 13):** `adultWealth.kappa` and `kappaSd` removed (`ADULT_KAPPA` gone).
+- **Result (2026.0-m11):** schooling by wealth 94 of 142 within sampling error (was 63); poorest
+  fifth's share of the no-schooling group median 34% vs 35% DHS (lower in 32 of 55, was 52);
+  richest fifth's share of those who finished secondary 33% vs 42% (lower in 82 of 87, was
+  87); India 2015, women: 40% vs 50% (was 32%). Living adults in their country's poorest tenth
+  9.8% pooled (was 9.9%), richest 10.2%; other checks unchanged (births 84/84, survival
+  696/696, schooling 120/120, children 36/36, residence 53/84, foreign-born 44/63).
+- **Not yet:** a single correlation cannot concentrate a small group (those who finished
+  secondary where few did) in the richest fifth as sharply as the surveys; DHS wealth is
+  assets, the scale's is income or consumption.

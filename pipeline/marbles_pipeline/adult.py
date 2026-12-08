@@ -8,6 +8,10 @@ correlation between parents' and children's log incomes, which is the correlatio
 between the two generations' positions (assumed). It is capped at ``MAX_R``. Economies without an
 estimate take their region's mean (the pooled mean where the region has fewer than
 ``MIN_REGION``).
+
+How closely the household follows the person's own schooling is not set here: the engine takes
+the family stage's correlations of women's and men's schooling with household wealth, fitted to
+DHS schooling by wealth quintile (``FamilyTables.motherRho``, ``fatherRho``).
 """
 
 from __future__ import annotations
@@ -18,8 +22,6 @@ import pandas as pd
 
 from .fetch import source_dir
 from .uncertainty import (
-    ADULT_KAPPA,
-    ADULT_KAPPA_SD,
     ADULT_R_BORROWED_SD,
     ADULT_R_SD,
     BASIS_ADULT_WEALTH_V1,
@@ -58,8 +60,6 @@ def persistence(countries: list[str], regions: dict[str, str]) -> dict[str, dict
         out[iso3] = {
             "r": round(r, 4),
             "rSd": sd,
-            "kappa": ADULT_KAPPA,
-            "kappaSd": ADULT_KAPPA_SD,
             "basis": b,
             "uncertainty": basis("assumed", BASIS_ADULT_WEALTH_V1),
             "src": [SOURCE_ID],

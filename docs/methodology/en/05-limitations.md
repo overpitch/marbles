@@ -21,7 +21,8 @@
   than published in several European and Gulf destinations and in Russia (see
   [How the model is checked](#checks)).
 - Income as an adult follows the household at birth and the drawn person's schooling through
-  two correlations, one of them assumed. The household keeps one place in its country over
+  two correlations: one read from income elasticities that are not quite correlations, the other
+  fitted to surveys that rank households by what they own rather than by income. The household keeps one place in its country over
   adult life, and migrants are placed as if spread like everyone else in their new country. A
   drawn person's chance of dying as an adult follows the household they were born into, as the
   studies behind the adult gap measure it, not their household as an adult. The oldest adults

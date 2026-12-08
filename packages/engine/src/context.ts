@@ -311,7 +311,7 @@ export async function contextFor(data: DataSource, person: DrawnPerson): Promise
       persistence: country.adultWealth.basis,
       estimate: estimateAcross(R, (w) => globalPercentile(residence, year, rank, w) / 100),
       dataYears: [year, year],
-      sources: [...country.adultWealth.src, ...residence.wealth.src],
+      sources: [...country.adultWealth.src, ...country.family.src.rho, ...residence.wealth.src],
       uncertainty: residence.wealth.uncertainty,
     });
   }

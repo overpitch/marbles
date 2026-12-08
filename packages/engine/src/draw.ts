@@ -389,7 +389,9 @@ export async function drawPerson(data: DataSource, opts: DrawOptions): Promise<D
         ...(moves.length > 0 ? (country.migration?.src ?? []) : []),
         ...(schooling || children ? schoolingSources(country, birthYear, true) : []),
         ...(children ? fertilitySources(country) : []),
-        ...(adultWealth ? [...country.adultWealth.src, ...residence.wealth.src] : []),
+        ...(adultWealth
+          ? [...country.adultWealth.src, ...country.family.src.rho, ...residence.wealth.src]
+          : []),
       ]),
     ],
   };

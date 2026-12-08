@@ -3,7 +3,7 @@
  * Bump SCHEMA_VERSION on any breaking change, in both places.
  */
 
-export const SCHEMA_VERSION = 12;
+export const SCHEMA_VERSION = 13;
 
 export interface SourceRef {
   id: string;
@@ -282,13 +282,12 @@ export interface SchoolingTables {
 /**
  * Income as an adult: the household's position among the country's households follows the
  * parents' household (correlation r, from GDIM's income elasticity) and the drawn person's own
- * schooling position (correlation kappa, assumed).
+ * schooling position (correlation kappa: FamilyTables.motherRho for women, fatherRho for men,
+ * fitted to DHS schooling by wealth quintile; adult-wealth.ts).
  */
 export interface AdultWealthTables {
   r: number;
   rSd: number;
-  kappa: number;
-  kappaSd: number;
   basis: 'country' | 'region' | 'pooled';
   uncertainty: UncertaintyBasis;
   src: string[];

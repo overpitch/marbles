@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { ADULT_MIN_AGE, adultWeights, sampleAdultRank } from '../src/adult-wealth.ts';
+import {
+  ADULT_MIN_AGE,
+  adultWeights,
+  sampleAdultRank,
+  schoolingKappa,
+} from '../src/adult-wealth.ts';
 import { probit } from '../src/dmath.ts';
+import { familyRhos } from '../src/family.ts';
 import { drawPerson } from '../src/draw.ts';
 import { Stream } from '../src/prng.ts';
 import { schoolingRho } from '../src/schooling.ts';
@@ -52,21 +58,32 @@ function simulate(country: CountryShard, birthYear: number, n: number) {
 describe('income as an adult', () => {
   it('weights reproduce the target correlations', () => {
     for (const c of [ind, usa]) {
-      const rho = schoolingRho(c, 1970, central);
-      const { a, b, c: e } = adultWeights(c, 1970, central);
-      const r = b + a * rho;
-      const kappa = a + b * rho;
-      expect(a * a + b * b + 2 * a * b * rho + e * e).toBeCloseTo(1, 10);
-      if (a > 0 && b > 0) {
-        expect(r).toBeCloseTo(Math.min(0.95, c.adultWealth.r), 6);
-        expect(kappa).toBeCloseTo(c.adultWealth.kappa, 6);
+      for (const sex of ['female', 'male'] as const) {
+        const rho = schoolingRho(c, 1970, central);
+        const { a, b, c: e } = adultWeights(c, sex, 1970, central);
+        const r = b + a * rho;
+        const kappa = a + b * rho;
+        expect(a * a + b * b + 2 * a * b * rho + e * e).toBeCloseTo(1, 10);
+        if (a > 0 && b > 0) {
+          expect(r).toBeCloseTo(Math.min(0.95, c.adultWealth.r), 6);
+          // Schooling and the household: the DHS fit for women, or for men.
+          expect(kappa).toBeCloseTo(sex === 'female' ? c.family.motherRho : c.family.fatherRho, 6);
+        }
       }
+    }
+  });
+
+  it('shares the uncertainty of the family stage fits', () => {
+    for (let r = 0; r < 20; r++) {
+      const w = World.forReplicate(r);
+      expect(schoolingKappa(ind, 'female', w)).toBe(familyRhos(ind, w).mother);
+      expect(schoolingKappa(ind, 'male', w)).toBe(familyRhos(ind, w).father);
     }
   });
 
   it('follows the parents and the schooling in simulation', () => {
     const { zp, zs, za } = simulate(usa, 1970, 8000);
-    const { a, b } = adultWeights(usa, 1970, central);
+    const { a, b } = adultWeights(usa, 'female', 1970, central);
     const rho = schoolingRho(usa, 1970, central);
     expect(corr(zp, za)).toBeCloseTo(b + a * rho, 1);
     expect(corr(zs, za)).toBeCloseTo(a + b * rho, 1);

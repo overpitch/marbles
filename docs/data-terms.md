@@ -112,7 +112,9 @@ citation. Shards carry only 20 fitted coefficients (one line per parity), not th
 The shares of the urban and rural population in each wealth quintile (HC_WIXQ_P__) and of women
 and men by schooling in each wealth quintile (ED_EDUC_W__, ED_EDUC_M_*) are published aggregates
 from the DHS Program API, under the same terms as the mortality rates. Shards carry only three
-fitted correlations per country, not the survey tables.
+fitted correlations per country, not the survey tables. The two schooling correlations also set
+how closely the household as an adult follows the person's schooling; the calibration report
+(not a shard) compares the simulation with the schooling tables by wealth quintile.
 
 ## DHS STATcompiler: fertility by wealth
 
