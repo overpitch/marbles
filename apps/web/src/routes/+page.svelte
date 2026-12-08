@@ -16,7 +16,7 @@
     type TradeBank,
   } from '@marbles/engine';
   import { renderCards, renderStory, type DataCard, type StoryBlock } from '@marbles/content';
-  import { getData } from '#lib/data.ts';
+  import { dataUrl, getData } from '#lib/data.ts';
   import DataCards from '#lib/DataCards.svelte';
   import GlobeCard from '#lib/GlobeCard.svelte';
   import Story from '#lib/Story.svelte';
@@ -43,13 +43,17 @@
   );
 
   onMount(() => {
-    getData()
-      .manifest()
-      .then(
-        (m: Manifest) => (manifest = m),
-        () => (loadError = true),
-      );
+    const data = getData();
+    data.manifest().then(
+      (m: Manifest) => (manifest = m),
+      () => (loadError = true),
+    );
+    // Every draw needs core.json: start it now (the page preloads both, see <svelte:head>).
+    data.core().catch(() => {});
   });
+
+  /** Counts draws, so a trade bank that arrives after a newer draw is dropped. */
+  let drawCount = 0;
 
   function validate(m: Manifest): number | null {
     const trimmed = yearInput.trim();
@@ -81,14 +85,24 @@
       const data = getData();
       const p = await drawPerson(data, { seed: freshSeed(), birthYear });
       const stats = await contextFor(data, p);
-      const hasBank = data.trade && `trade/${birthYear}.json` in manifest.shards;
-      const b = hasBank ? await data.trade!(birthYear) : null;
       person = p;
       story = renderStory(p, stats, manifest, t);
-      bank = b;
-      indices = b ? tradeSample(p.seed, b.n) : [];
+      bank = null;
+      indices = [];
       swapped = false;
       drawn = true;
+      // The trade's bank is not needed for the story: fetch it once the story is shown.
+      const id = ++drawCount;
+      if (data.trade && `trade/${birthYear}.json` in manifest.shards) {
+        data.trade(birthYear).then(
+          (b) => {
+            if (id !== drawCount) return;
+            bank = b;
+            indices = tradeSample(p.seed, b.n);
+          },
+          () => {},
+        );
+      }
     } catch (e) {
       if (e instanceof UnsupportedBirthYearError) {
         error = t('form.error.notYetSupported', { min: String(e.minBirthYear) });
@@ -133,6 +147,13 @@
     resultHeading?.focus();
   }
 </script>
+
+<svelte:head>
+  <!-- Fetched in parallel with the scripts: the draw button waits for the manifest, every draw
+       needs core.json. -->
+  <link rel="preload" href={dataUrl('manifest.json')} as="fetch" crossorigin="anonymous" />
+  <link rel="preload" href={dataUrl('core.json')} as="fetch" crossorigin="anonymous" />
+</svelte:head>
 
 <main>
   <header>
