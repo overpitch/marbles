@@ -11,6 +11,7 @@
   "form.error.future": "Please enter a year no later than {max}.",
   "form.error.notAYear": "Please enter a year, for example 1962.",
   "draw.loading": "Drawing a marble…",
+  "draw.loadingRest": "Loading the rest of this life…",
   "draw.loadError": "The data could not be loaded. Please reload the page.",
   "draw.heading": "Your marble",
   "draw.sourcesHeading": "Sources",

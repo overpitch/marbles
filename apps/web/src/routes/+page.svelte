@@ -5,6 +5,7 @@
     bankRecord,
     bankSeed,
     contextFor,
+    drawBirthplace,
     drawPerson,
     freshSeed,
     tradeAxes,
@@ -15,7 +16,13 @@
     type Manifest,
     type TradeBank,
   } from '@marbles/engine';
-  import { renderCards, renderStory, type DataCard, type StoryBlock } from '@marbles/content';
+  import {
+    renderBirthplace,
+    renderCards,
+    renderStory,
+    type DataCard,
+    type StoryBlock,
+  } from '@marbles/content';
   import { dataUrl, getData } from '#lib/data.ts';
   import DataCards from '#lib/DataCards.svelte';
   import GlobeCard from '#lib/GlobeCard.svelte';
@@ -31,6 +38,8 @@
   // The draw lives only in memory: nothing about the user leaves the device or enters the URL.
   let person = $state<DrawnPerson | null>(null);
   let story = $state<StoryBlock[]>([]);
+  // The story's first sentence (country and year), shown while the country's shard loads.
+  let early = $state<StoryBlock | null>(null);
   const cards = $derived<DataCard[]>(person ? renderCards(person, story, t) : []);
   let resultHeading = $state<HTMLHeadingElement | null>(null);
   // The trade: 100 of the birth year's bank, chosen with the draw's seed; one swap per draw.
@@ -81,9 +90,18 @@
     if (birthYear === null) return;
     busy = true;
     let drawn = false;
+    const id = ++drawCount;
     try {
       const data = getData();
-      const p = await drawPerson(data, { seed: freshSeed(), birthYear });
+      const seed = freshSeed();
+      // The birthplace needs core.json only; on a slow network the shard takes seconds more.
+      drawBirthplace(data, { seed, birthYear }).then(
+        (place) => {
+          if (busy && id === drawCount) early = renderBirthplace(place, t);
+        },
+        () => {},
+      );
+      const p = await drawPerson(data, { seed, birthYear });
       const stats = await contextFor(data, p);
       person = p;
       story = renderStory(p, stats, manifest, t);
@@ -92,7 +110,6 @@
       swapped = false;
       drawn = true;
       // The trade's bank is not needed for the story: fetch it once the story is shown.
-      const id = ++drawCount;
       if (data.trade && `trade/${birthYear}.json` in manifest.shards) {
         data.trade(birthYear).then(
           (b) => {
@@ -112,6 +129,7 @@
       }
     } finally {
       busy = false;
+      early = null;
     }
     if (drawn) {
       // The result renders once `busy` clears; move focus there so screen readers land on it.
@@ -201,7 +219,10 @@
 
   <section aria-live="polite" aria-busy={busy}>
     {#if busy}
-      <p class="hint">{t('draw.loading')}</p>
+      {#if early}
+        <div data-early><Story blocks={[early]} /></div>
+      {/if}
+      <p class="hint">{early ? t('draw.loadingRest') : t('draw.loading')}</p>
     {:else if person}
       <article>
         <h2 tabindex="-1" bind:this={resultHeading}>

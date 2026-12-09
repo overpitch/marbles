@@ -5,6 +5,7 @@ export const messages: Record<string, Messages> = { en };
 export { createTranslator, type Translate, type Values, type Messages } from './translator.ts';
 export {
   renderStory,
+  renderBirthplace,
   blockText,
   formatFreq,
   type StoryBlock,

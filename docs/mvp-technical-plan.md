@@ -323,8 +323,11 @@ Lighthouse CI on Moto G-class throttling with slow 4G, plus a manual 3G check:
 | ---------------------------------------- | ------------------------- |
 | JS (gz), initial route                   | ≤ 90 KB                   |
 | `core.json` + world topology             | ≤ 120 KB                  |
-| Time to first draw result on slow 3G     | ≤ 6 s                     |
+| Time to first draw result on slow 3G¹    | ≤ 6 s                     |
 | Draw compute (sample + walk + narrative) | ≤ 50 ms on low-end device |
+
+¹ DevTools' slow 3G (2 s round trip, 400 kbit/s), CPU 4× slower; the result is the story's
+first sentence (country and year), the rest follows (rulings of 2026-12-08 and 2026-12-09).
 
 ### 7.4 Data governance
 
@@ -1341,8 +1344,14 @@ The M-entry's "Not yet": Lighthouse on a throttled device (§7.3).
   WebPageTest 3G Slow: 3.3 s and 4.7 s; DevTools slow 3G: 4.4 s and 8.3 s (budget 6 s, was
   13.3 s). On slow 3G the page arrives at 2.0 s, core.json (asked for from the page's head) by
   about 4.9 s, and the drawn country's shard waits another 2 s and arrives by about 7.8 s.
-- **Not yet:** the budget on DevTools' slow 3G. Two 2 s waits in a row remain (the page, then the
-  shard, which needs the drawn country, which needs core.json); with 400 kbit/s for the bytes,
-  a full first story cannot come before about 7 s, whatever the sizes. Under 6 s needs the
-  story to show its first part (the birth: country and year, from core.json) before the shard
-  arrives, about 5 s: a change to how the story appears, for the user to decide.
+- **Ruling (2026-12-09): show the start early.** A full first story cannot come before about
+  7 s on DevTools' slow 3G whatever the sizes (two 2 s waits in a row: the page, then the
+  shard, which needs the drawn country, which needs `core.json`). So the story's first
+  sentence, the country and year ("You were born in India, in 1990."), shows as soon as
+  `core.json` is in, with "Loading the rest of this life…" below it; the full story replaces it,
+  adding the sex. The engine's `drawBirthplace` draws the country from `core.json` alone on the
+  same stream as `drawPerson` (a test checks they agree for any seed, year and uncertainty
+  setting); an e2e test holds the shards back and checks the sentence and its accessibility.
+- **Result (2026.0-m11, median of 5 visits):** DevTools slow 3G: draw button 4.4 s, first
+  sentence 5.3 s (budget 6 s), full story 8.0 s; WebPageTest 3G Slow: 3.3 s, 3.4 s, 4.7 s; slow
+  4G: 1.4 s, 1.5 s, 2.4 s. `tools/check-throttled.ts` checks the budget on the first sentence.

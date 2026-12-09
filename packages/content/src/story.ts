@@ -218,6 +218,26 @@ function withNumbers(
   return out;
 }
 
+/**
+ * The story's first sentence from the birthplace alone (drawBirthplace), shown while the rest
+ * of the draw loads: the country and year, without the sex, which needs the country's shard.
+ */
+export function renderBirthplace(
+  place: { nameIn: string; birthYear: number },
+  t: Translate,
+): StoryBlock {
+  return {
+    id: 'birth',
+    segments: [
+      t('story.birth', {
+        sex: 'unknown',
+        country: place.nameIn,
+        birthYear: String(place.birthYear),
+      }),
+    ],
+  };
+}
+
 export function renderStory(
   p: DrawnPerson,
   stats: ContextStat[],

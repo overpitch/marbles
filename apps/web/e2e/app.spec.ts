@@ -86,6 +86,32 @@ test('data cards list the profile and the figures behind the story', async ({ pa
   await expectAccessible(page);
 });
 
+test('the birth sentence shows while the country data loads', async ({ page }) => {
+  // Hold the country shards back, as a slow network would.
+  let release = () => {};
+  const held = new Promise<void>((r) => (release = r));
+  await page.route('**/country/*.json', async (route) => {
+    await held;
+    await route.continue();
+  });
+  await page.goto('/');
+  await page.getByLabel('Your birth year').fill('1990');
+  await page.getByRole('button', { name: 'Draw a marble' }).click();
+  const early = page.locator('[data-early] [data-block="birth"]');
+  await expect(early).toHaveText(/^You were born in .+, in 1990\.$/);
+  await expect(page.getByText('Loading the rest of this life…')).toBeVisible();
+  const country = (await early.textContent())!.match(/born in (.+), in 1990/)![1]!;
+  await expectAccessible(page);
+
+  release();
+  await expect(page.getByRole('heading', { name: 'Your marble', exact: true })).toBeFocused();
+  await expect(page.locator('[data-early]')).toHaveCount(0);
+  // The same country, now with the sex.
+  const full = await page.locator('[data-block="birth"]').textContent();
+  expect(full).toMatch(/^You were born an? (girl|boy) in .+, in 1990\.$/);
+  expect(full).toContain(`in ${country}, in 1990.`);
+});
+
 test('invalid birth years get plain messages', async ({ page }) => {
   await page.goto('/');
   const input = page.getByLabel('Your birth year');

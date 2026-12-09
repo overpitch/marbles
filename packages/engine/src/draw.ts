@@ -270,7 +270,15 @@ export async function walkLife(
   };
 }
 
-export async function drawPerson(data: DataSource, opts: DrawOptions): Promise<DrawnPerson> {
+/** Where a draw is born: the country, from core.json alone. */
+export interface Birthplace {
+  iso3: string;
+  name: string;
+  nameIn: string;
+  birthYear: number;
+}
+
+async function birthplaceOf(data: DataSource, opts: DrawOptions) {
   const manifest = await data.manifest();
   const { seed, birthYear } = opts;
   if (
@@ -280,11 +288,24 @@ export async function drawPerson(data: DataSource, opts: DrawOptions): Promise<D
   ) {
     throw new UnsupportedBirthYearError(birthYear, manifest.minBirthYear, manifest.referenceYear);
   }
-
   const world = World.forDraw(seed, manifest.replicates, opts.uncertainty ?? true);
   const core = await data.core();
   const ci = sampleBirthCountry(core, birthYear, world, new Stream(seed, 'birth.country'));
-  const entry = core.countries[ci]!;
+  return { manifest, world, entry: core.countries[ci]! };
+}
+
+/**
+ * The country drawPerson will place this draw in, before the country's shard is fetched: the
+ * page shows it while the shard loads (on a slow network that is seconds).
+ */
+export async function drawBirthplace(data: DataSource, opts: DrawOptions): Promise<Birthplace> {
+  const { entry } = await birthplaceOf(data, opts);
+  return { iso3: entry.iso3, name: entry.name, nameIn: entry.nameIn, birthYear: opts.birthYear };
+}
+
+export async function drawPerson(data: DataSource, opts: DrawOptions): Promise<DrawnPerson> {
+  const { seed, birthYear } = opts;
+  const { manifest, world, entry } = await birthplaceOf(data, opts);
   const country = await data.country(entry.iso3);
   const sex = sampleSex(country, birthYear, new Stream(seed, 'birth.sex'));
   const surveyHand = sampleHand(country, birthYear, world, seed);

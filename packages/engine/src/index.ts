@@ -22,6 +22,7 @@ export {
   type MortalityProfile,
 } from './mortality.ts';
 export {
+  drawBirthplace,
   drawPerson,
   walkLife,
   sampleBirthCountry,
@@ -31,6 +32,7 @@ export {
   globalPercentile,
   sampleBirthWealth,
   UnsupportedBirthYearError,
+  type Birthplace,
   type DrawOptions,
   type CountryLoader,
   type Walk,

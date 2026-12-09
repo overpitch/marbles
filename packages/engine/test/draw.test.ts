@@ -1,6 +1,11 @@
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
-import { drawPerson, globalPercentile, UnsupportedBirthYearError } from '../src/draw.ts';
+import {
+  drawBirthplace,
+  drawPerson,
+  globalPercentile,
+  UnsupportedBirthYearError,
+} from '../src/draw.ts';
 import { World } from '../src/world.ts';
 import { core, countries, fixtureData, manifest } from './fixture.ts';
 
@@ -12,6 +17,35 @@ describe('drawPerson', () => {
     const a = await drawPerson(data, { seed: 12345, birthYear: 1962 });
     const b = await drawPerson(data, { seed: 12345, birthYear: 1962 });
     expect(a).toEqual(b);
+  });
+
+  it('is born where drawBirthplace said, without the shards', async () => {
+    const coreOnly = {
+      manifest: data.manifest,
+      core: data.core,
+      country: () => Promise.reject(new Error('no shards before the birthplace')),
+    };
+    await fc.assert(
+      fc.asyncProperty(
+        fc.integer({ min: 0, max: 0xffffffff }),
+        fc.integer({ min: manifest.minBirthYear, max: manifest.referenceYear }),
+        fc.boolean(),
+        async (seed, birthYear, uncertainty) => {
+          const place = await drawBirthplace(coreOnly, { seed, birthYear, uncertainty });
+          const p = await drawPerson(data, { seed, birthYear, uncertainty });
+          expect(place).toEqual({
+            iso3: p.birth.iso3,
+            name: p.birth.countryName,
+            nameIn: p.birth.countryNameIn,
+            birthYear,
+          });
+        },
+      ),
+      { numRuns: 60 },
+    );
+    await expect(drawBirthplace(coreOnly, { seed: 1, birthYear: 1949 })).rejects.toBeInstanceOf(
+      UnsupportedBirthYearError,
+    );
   });
 
   it('rejects unsupported birth years', async () => {

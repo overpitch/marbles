@@ -7,6 +7,7 @@ import {
   createTranslator,
   findBannedWords,
   messages,
+  renderBirthplace,
   renderStory,
 } from '../src/index.ts';
 
@@ -140,6 +141,10 @@ describe('story harness (fixture data)', () => {
     const story = renderStory(p, await contextFor(data, p), manifest, t);
     const text = story.map(blockText);
     expect(text[0]).toBe('You were born a girl in Nigeria, in 1962.');
+    // Shown while the rest loads: the same sentence without the sex.
+    expect(blockText(renderBirthplace({ nameIn: 'Nigeria', birthYear: 1962 }, t))).toBe(
+      'You were born in Nigeria, in 1962.',
+    );
     expect(text[1]).toMatch(
       /^In 1962, about (1 in \d+|\d+ out of 100) babies born in the world were born in Nigeria\.$/,
     );

@@ -4,15 +4,16 @@
 // - "slow 4G": 562.5 ms round trip, 1.47 Mbit/s down, 0.68 Mbit/s up, CPU 4× slower;
 // - "slow 3G" (the DevTools preset): 2 s round trip, 400 kbit/s each way, CPU 4× slower;
 // - "3G Slow" (WebPageTest's profile): 400 ms round trip, 400 kbit/s each way, CPU 4× slower.
-// The 6 s budget for the first story is checked on DevTools' slow 3G (the user's ruling,
-// 2026-12-08); the other two profiles are reported. Before the first story come the page (its
+// The 6 s budget is checked on DevTools' slow 3G (the user's ruling, 2026-12-08) for the
+// story's first sentence (country and year, shown while the rest loads: the user's ruling,
+// 2026-12-09); the full story and the other two profiles are reported. Before the first story come the page (its
 // scripts inside it), core.json and manifest.json (asked for from the page's head, so they wait
 // while the page arrives) and then the drawn country's shard: at least two 2 s waits in a row
 // on slow 3G, and every byte at 400 kbit/s.
 // The built site is served over HTTP/2 with gzip, as GitHub Pages serves it, from a fresh cache
 // (over HTTP/1.1 Chromium opens six connections to a host, which would add round trips). For each
-// profile: time from navigation until the draw button is ready, and until the first story is
-// shown after a birth year is entered at once; then a second draw.
+// profile: time from navigation until the draw button is ready, until the first sentence and
+// until the full story are shown after a birth year is entered at once; then a second draw.
 // Then draw compute on the 4× slower CPU: drawing, context numbers and the story for drawn
 // persons of the site's data build, with every shard already loaded (budget: 50 ms median).
 //
@@ -170,14 +171,19 @@ async function visit(p: Profile) {
   const ready = Date.now() - t0;
   await page.getByLabel('Your birth year').fill('1990');
   await draw.click();
-  await page.locator('[data-block="birth"]').waitFor({ timeout: 60_000 });
+  // The first sentence: shown early while the shard loads, or with the story when it is quick.
+  await page.locator('[data-block="birth"]').first().waitFor({ timeout: 60_000 });
   const first = Date.now() - t0;
+  await page.locator('article [data-block="birth"]').waitFor({ timeout: 60_000 });
+  const full = Date.now() - t0;
   const t1 = Date.now();
   await page.getByLabel('Your birth year').fill('1962');
   await draw.click();
-  await page.locator('[data-block="birth"]', { hasText: '1962' }).waitFor({ timeout: 60_000 });
+  await page
+    .locator('article [data-block="birth"]', { hasText: '1962' })
+    .waitFor({ timeout: 60_000 });
   const second = Date.now() - t1;
-  return { context, page, cdp, ready, first, second, bytes, log };
+  return { context, page, cdp, ready, first, full, second, bytes, log };
 }
 
 const median = (xs: number[]) => [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)]!;
@@ -196,7 +202,8 @@ for (const p of PROFILES) {
   const budget = p.name === BUDGET_PROFILE ? ` (budget ${secs(FIRST_DRAW_BUDGET_MS)})` : '';
   console.log(
     `${p.name}, CPU ${CPU_SLOWDOWN}× slower, median (range) of ${TRIALS} visits: draw button ` +
-      `ready ${spread(runs.map((r) => r.ready))}, first story ${spread(first)}${budget}, ` +
+      `ready ${spread(runs.map((r) => r.ready))}, first sentence ${spread(first)}${budget}, ` +
+      `full story ${spread(runs.map((r) => r.full))}, ` +
       `another draw ${spread(runs.map((r) => r.second))}; ` +
       `${(median(runs.map((r) => r.bytes)) / 1024).toFixed(0)} KB transferred`,
   );
