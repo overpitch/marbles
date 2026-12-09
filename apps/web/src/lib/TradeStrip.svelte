@@ -9,6 +9,7 @@
     min,
     max,
     caption,
+    before,
   }: {
     label: string;
     note?: string;
@@ -17,6 +18,8 @@
     min: number;
     max: number;
     caption: string;
+    /** After a swap: the marble given up, drawn as a ring. */
+    before?: number;
   } = $props();
 
   const W = 320;
@@ -47,6 +50,9 @@
     {#each dots as d, i (i)}
       <circle cx={d.cx} cy={H - 14 - R - 1 - d.level * (2 * R + 1)} r={R} class="dot" />
     {/each}
+    {#if before !== undefined}
+      <circle cx={x(before)} cy={H - 14} r={R + 2.5} class="before" />
+    {/if}
     <line x1={x(mine)} x2={x(mine)} y1="2" y2={H - 10} class="mine-line" />
     <circle cx={x(mine)} cy={H - 14} r={R + 2.5} class="mine" />
     <text x="8" y={H - 1} class="tick">{min}</text>
@@ -81,6 +87,11 @@
   }
   .mine {
     fill: var(--fg);
+  }
+  .before {
+    fill: var(--bg);
+    stroke: var(--fg);
+    stroke-width: 1.5;
   }
   .tick {
     fill: var(--muted);

@@ -48,6 +48,9 @@
   let bank = $state<TradeBank | null>(null);
   let indices = $state<number[]>([]);
   let swapped = $state(false);
+  // After the swap: the marble given up, and the new one's place among the 100.
+  let gaveUp = $state<DrawnPerson | null>(null);
+  let pick = $state(0);
 
   const sources = $derived(
     person && manifest ? manifest.sources.filter((s) => person!.sources.includes(s.id)) : [],
@@ -114,6 +117,7 @@
       bank = null;
       indices = [];
       swapped = false;
+      gaveUp = null;
       drawn = true;
       // The trade's bank is not needed for the story: fetch it once the story is shown.
       if (data.trade && `trade/${birthYear}.json` in manifest.shards) {
@@ -146,7 +150,8 @@
 
   async function swap() {
     if (!manifest || !person || !bank || swapped || busy) return;
-    const i = indices[tradePick(person.seed, indices.length)]!;
+    const k = tradePick(person.seed, indices.length);
+    const i = indices[k]!;
     busy = true;
     try {
       const data = getData();
@@ -161,6 +166,8 @@
         console.error('trade replay mismatch', { seed: p.seed, want, got });
       }
       const stats = await contextFor(data, p);
+      gaveUp = person;
+      pick = k;
       person = p;
       story = renderStory(p, stats, manifest, t);
       swapped = true;
@@ -265,6 +272,9 @@
         {#if bank && !swapped}
           <TradePanel {person} {bank} {indices} onswap={swap} />
         {:else if swapped}
+          {#if bank && gaveUp}
+            <TradePanel {person} {bank} {indices} {gaveUp} {pick} />
+          {/if}
           <p class="hint">{t('trade.used')}</p>
         {/if}
         <details>

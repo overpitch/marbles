@@ -8,15 +8,25 @@
     bank,
     indices,
     onswap,
+    gaveUp,
+    pick,
   }: {
     person: DrawnPerson;
     bank: TradeBank;
     indices: number[];
-    onswap: () => void;
+    /** Before the swap: offer it. */
+    onswap?: () => void;
+    /** After the swap: the marble given up, and where the new one sits among the 100. */
+    gaveUp?: DrawnPerson;
+    pick?: number;
   } = $props();
 
   const mine = $derived(tradeAxes(person));
-  const others = $derived(indices.map((i) => bankRecord(bank, i)));
+  const before = $derived(gaveUp ? tradeAxes(gaveUp) : null);
+  const all = $derived(indices.map((i) => bankRecord(bank, i)));
+  // The pictures show all 100; after a swap the counts leave out the new marble itself.
+  const others = $derived(pick === undefined ? all : all.filter((_, k) => k !== pick));
+  const group = $derived(pick === undefined ? 'all' : 'rest');
 
   /** How many of `values` are above, below and equal to `x`. */
   function compare(values: number[], x: number) {
@@ -32,6 +42,9 @@
   const lifespans = $derived(others.map((o) => o.lifespan));
   const wealths = $derived(others.map((o) => o.wealth));
   const schools = $derived(others.map((o) => o.schoolYears));
+
+  /** A caption, and after a swap the marble given up. */
+  const both = (now: string, then: string | null) => (then ? `${now} ${then}` : now);
   const reached = $derived({
     yes: others.filter((o) => o.reached5 === 'yes').length,
     no: others.filter((o) => o.reached5 === 'no').length,
@@ -40,49 +53,77 @@
 </script>
 
 <section class="trade" aria-labelledby="trade-heading">
-  <h2 id="trade-heading">{t('trade.heading')}</h2>
-  <p>{t('trade.intro', { birthYear: String(person.birthYear) })}</p>
+  {#if before}
+    <h2 id="trade-heading">{t('trade.after.heading')}</h2>
+    <p>{t('trade.after.intro', { birthYear: String(person.birthYear) })}</p>
+  {:else}
+    <h2 id="trade-heading">{t('trade.heading')}</h2>
+    <p>{t('trade.intro', { birthYear: String(person.birthYear) })}</p>
+  {/if}
 
   <TradeStrip
     label={t('trade.axis.lifespan')}
     note={t('trade.axis.lifespanNote')}
-    values={lifespans}
+    values={all.map((o) => o.lifespan)}
     mine={mine.lifespan}
+    before={before?.lifespan}
     min={0}
     max={110}
-    caption={t('trade.lifespan', {
-      age: mine.lifespan,
-      expected: mine.expected ? 'yes' : 'no',
-      ...compare(lifespans, mine.lifespan),
-    })}
+    caption={both(
+      t('trade.lifespan', {
+        age: mine.lifespan,
+        expected: mine.expected ? 'yes' : 'no',
+        others: group,
+        ...compare(lifespans, mine.lifespan),
+      }),
+      before &&
+        t('trade.after.lifespan', {
+          age: before.lifespan,
+          expected: before.expected ? 'yes' : 'no',
+        }),
+    )}
   />
   <TradeStrip
     label={t('trade.axis.wealth')}
-    values={wealths}
+    values={all.map((o) => o.wealth)}
     mine={mine.wealth}
+    before={before?.wealth}
     min={0}
     max={100}
-    caption={t('trade.wealth', { value: mine.wealth, ...compare(wealths, mine.wealth) })}
+    caption={both(
+      t('trade.wealth', { value: mine.wealth, others: group, ...compare(wealths, mine.wealth) }),
+      before && t('trade.after.wealth', { value: before.wealth }),
+    )}
   />
   <TradeStrip
     label={t('trade.axis.school')}
-    values={schools}
+    values={all.map((o) => o.schoolYears)}
     mine={mine.schoolYears}
+    before={before?.schoolYears}
     min={0}
     max={15}
-    caption={t('trade.school', { years: mine.schoolYears, ...compare(schools, mine.schoolYears) })}
+    caption={both(
+      t('trade.school', {
+        years: mine.schoolYears,
+        others: group,
+        ...compare(schools, mine.schoolYears),
+      }),
+      before && t('trade.after.school', { years: before.schoolYears }),
+    )}
   />
   <figure>
     <figcaption><strong>{t('trade.axis.reached5')}</strong></figcaption>
     <p class="caption">
-      {t('trade.reached5', {
-        ...reached,
-        mine: mine.reached5 === 'notYet' ? 'notYet' : mine.reached5,
-      })}
+      {both(
+        t('trade.reached5', { ...reached, others: group, mine: mine.reached5 }),
+        before && t('trade.after.reached5', { mine: before.reached5 }),
+      )}
     </p>
   </figure>
 
-  <button type="button" onclick={onswap}>{t('trade.swap')}</button>
+  {#if onswap}
+    <button type="button" onclick={onswap}>{t('trade.swap')}</button>
+  {/if}
 </section>
 
 <style>
