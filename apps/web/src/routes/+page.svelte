@@ -182,8 +182,8 @@
     <section class="lottery" aria-labelledby="lottery-heading">
       <img
         class="portrait"
-        src={asset('img/buffett-2015.webp')}
-        alt="Warren Buffett"
+        src={asset('img/buffett-2015-watercolor.webp')}
+        alt="Warren Buffett, in a watercolor portrait"
         width="112"
         height="112"
         decoding="async"

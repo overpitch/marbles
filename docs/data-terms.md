@@ -142,11 +142,12 @@ GBD-derived tables.
 
 ## Photograph of Warren Buffett (Wikimedia Commons)
 
-The splash's portrait, `apps/web/static/img/buffett-2015.webp`, is "Warren Buffett at the 2015
-SelectUSA Investment Summit (cropped).jpg"
+The splash's portrait, `apps/web/static/img/buffett-2015-watercolor.webp`, is painted from
+"Warren Buffett at the 2015 SelectUSA Investment Summit (cropped).jpg"
 (https://commons.wikimedia.org/wiki/File:Warren_Buffett_at_the_2015_SelectUSA_Investment_Summit_(cropped).jpg),
 a still from a video of the U.S. International Trade Administration: a work of the U.S.
-government, in the public domain. Taken from Commons' 250-pixel copy, cropped square and
-re-encoded at 224 pixels (4 KB). The page credits it and says that Warren Buffett has no
-connection with Marbles: public domain covers the photograph, not a use of his likeness that
-would suggest an endorsement.
+government, in the public domain. Commons' 250-pixel copy was cropped square and rendered as
+watercolor and ink by `tools/paint-portrait.sh` (ImageMagick), then encoded at 224 pixels (5
+KB). The page credits the photo and says that Warren Buffett has no connection with Marbles:
+public domain covers the photograph, not a use of his likeness that would suggest an
+endorsement.
