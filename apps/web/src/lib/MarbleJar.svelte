@@ -3,6 +3,8 @@
   // The layout is fixed, from a seeded generator, so the prerendered page and the browser agree.
   const W = 240;
   const H = 300;
+  // The open mouth's top edge, less a margin: the jar has no lid, so nothing sits above it.
+  const TOP = 26;
   const R = 9;
   // Inside of the jar's body, where the marbles sit.
   const BODY = { x0: 22, x1: 218, y0: 78, y1: 288 };
@@ -61,7 +63,7 @@
 
 <svg
   class="jar"
-  viewBox="0 0 {W} {H}"
+  viewBox="0 {TOP} {W} {H - TOP}"
   aria-hidden="true"
   focusable="false"
   xmlns="http://www.w3.org/2000/svg"
@@ -92,11 +94,10 @@
     {/each}
   </g>
   <circle class="chosen" cx={CHOSEN.x} cy={CHOSEN.y} r={R + 0.5} fill="url(#jar-m0)" />
-  <!-- Reflections on the glass, then the rim and lid. -->
+  <!-- Reflections on the glass, then the open mouth: no lid, so a marble can come out. -->
   <path class="shine" d="M40 110 V250" />
   <path class="shine thin" d="M200 120 V170" />
-  <rect class="rim" x="64" y="30" width="112" height="14" rx="5" />
-  <rect class="lid" x="60" y="14" width="120" height="20" rx="6" />
+  <ellipse class="mouth" cx="120" cy="40" rx="52" ry="7" />
 </svg>
 
 <style>
@@ -121,15 +122,10 @@
   .shine.thin {
     stroke-width: 3;
   }
-  .rim {
-    fill: var(--bg);
+  .mouth {
+    fill: color-mix(in srgb, var(--muted) 22%, var(--bg));
     stroke: var(--muted);
     stroke-width: 2.5;
-  }
-  .lid {
-    fill: var(--marble-b);
-    stroke: var(--muted);
-    stroke-width: 2;
   }
   .chosen {
     stroke: var(--fg);

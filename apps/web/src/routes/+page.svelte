@@ -181,9 +181,9 @@
 
 <main>
   <header class="brand">
-    <MarbleJar />
     <h1>{t('app.title')}</h1>
     <p class="tagline">{t('app.tagline')}</p>
+    <MarbleJar />
   </header>
 
   <section class="lottery" aria-labelledby="lottery-heading">
@@ -310,7 +310,16 @@
       align-items: center;
     }
     .brand :global(.jar) {
+      grid-column: 1;
       grid-row: 1 / 3;
+    }
+    .brand h1 {
+      grid-column: 2;
+      grid-row: 1;
+    }
+    .brand .tagline {
+      grid-column: 2;
+      grid-row: 2;
     }
     .brand h1,
     .brand .tagline {
@@ -347,9 +356,14 @@
       top: 2rem;
       align-self: start;
     }
-    .lottery {
+    main .lottery {
       grid-area: lottery;
+      margin: 0;
+    }
+    /* The title's top lines up with the top of Buffett's test. */
+    .brand h1 {
       margin-top: 0;
+      line-height: 1.1;
     }
     .start {
       grid-area: start;
