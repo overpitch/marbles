@@ -65,6 +65,24 @@ test('a draw shows a story with context numbers, accessibly and privately', asyn
   expect(offsite).toEqual([]);
 });
 
+test('the story starts in view after a draw and after a swap', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByRole('region', { name: "Buffett's test" })).toBeVisible();
+  await drawFor(page, '1962');
+  const first = page.locator('article [data-block="birth"]');
+  await expect(first).toBeInViewport({ ratio: 1 });
+  // The splash is folded to a line, and opens again.
+  const fold = page.locator('details.lottery');
+  await expect(fold).not.toHaveAttribute('open');
+  await fold.locator('summary').click();
+  await expect(fold).toContainText('ovarian lottery');
+  await expectAccessible(page);
+
+  await page.getByRole('button', { name: 'Swap for one of these 100, at random' }).click();
+  await expect(page.getByRole('heading', { name: 'Your new marble', exact: true })).toBeFocused();
+  await expect(first).toBeInViewport({ ratio: 1 });
+});
+
 test('data cards list the profile and the figures behind the story', async ({ page }) => {
   await page.goto('/');
   await drawFor(page, '1962');

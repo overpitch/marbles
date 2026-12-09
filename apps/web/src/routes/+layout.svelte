@@ -20,6 +20,7 @@
     --accent: #2f5d8a;
     --error: #a12c2c;
     --marble-a: #8fb3d9;
+    --dot: #4a7fb5;
     --marble-b: #2f5d8a;
     color-scheme: light dark;
     font-family:
@@ -40,6 +41,7 @@
       --accent: #9cc2ea;
       --error: #f08c8c;
       --marble-a: #9cc2ea;
+      --dot: #9cc2ea;
       --marble-b: #3c6e9e;
     }
   }

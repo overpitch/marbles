@@ -145,6 +145,8 @@
   }
   svg {
     display: block;
+    /* In rem, so it grows with the type on large displays. */
+    width: 15rem;
     max-width: 100%;
     height: auto;
   }

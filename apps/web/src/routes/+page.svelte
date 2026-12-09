@@ -52,6 +52,9 @@
   let gaveUp = $state<DrawnPerson | null>(null);
   let pick = $state(0);
 
+  // From the first draw on, the splash folds away and the result takes the top of the page.
+  const started = $derived(busy || person !== null);
+
   const sources = $derived(
     person && manifest ? manifest.sources.filter((s) => person!.sources.includes(s.id)) : [],
   );
@@ -142,9 +145,7 @@
       early = null;
     }
     if (drawn) {
-      // The result renders once `busy` clears; move focus there so screen readers land on it.
-      await tick();
-      resultHeading?.focus();
+      await showResult();
     }
   }
 
@@ -174,8 +175,15 @@
     } finally {
       busy = false;
     }
+    await showResult();
+  }
+
+  /** The result renders once `busy` clears: bring it to the top of the view, and move focus to
+   * its heading so screen readers land on it. */
+  async function showResult() {
     await tick();
-    resultHeading?.focus();
+    resultHeading?.focus({ preventScroll: true });
+    resultHeading?.scrollIntoView({ block: 'start' });
   }
 </script>
 
@@ -186,72 +194,90 @@
   <link rel="preload" href={dataUrl('core.json')} as="fetch" crossorigin="anonymous" />
 </svelte:head>
 
-<main>
-  <header class="brand">
-    <h1>{t('app.title')}</h1>
-    <p class="tagline">{t('app.tagline')}</p>
-    <MarbleJar />
-  </header>
+<main class:started>
+  <div class="side">
+    <header class="brand">
+      <h1>{t('app.title')}</h1>
+      <p class="tagline">{t('app.tagline')}</p>
+      <MarbleJar />
+    </header>
 
-  <section class="lottery" aria-labelledby="lottery-heading">
-    <div class="portrait">
-      {#if portrait}
-        <img
-          src={asset('img/buffett-portrait.webp')}
-          alt="Warren Buffett, in a watercolor portrait"
-          width="288"
-          height="383"
-          decoding="async"
-        />
-      {/if}
-    </div>
-    <h2 id="lottery-heading">{t('app.lottery.heading')}</h2>
-    <p>{t('app.lottery.body1')}</p>
-    <p>{t('app.lottery.body2')}</p>
-    <p class="note">
-      {t('app.lottery.source')}
-      {t('app.lottery.noConnection')}
-    </p>
-  </section>
-
-  <div class="start">
-    <p>{t('app.lottery.marbles')}</p>
-    <p>{t('app.intro')}</p>
-
-    <form onsubmit={draw} novalidate>
-      <label for="birth-year">{t('form.label')}</label>
-      <div class="row">
-        <input
-          id="birth-year"
-          name="birth-year"
-          type="text"
-          inputmode="numeric"
-          autocomplete="bday-year"
-          maxlength="4"
-          placeholder="1962"
-          bind:value={yearInput}
-          aria-describedby="birth-year-hint{error ? ' birth-year-error' : ''}"
-          aria-invalid={error ? 'true' : undefined}
-        />
-        <button type="submit" disabled={!manifest || busy}>
-          {person ? t('form.drawAgain') : t('form.submit')}
-        </button>
-      </div>
-      <p id="birth-year-hint" class="hint">
-        {#if manifest}
-          {t('form.hint', {
-            min: String(manifest.minBirthYear),
-            max: String(manifest.referenceYear),
-          })}
+    {#snippet portraitImage()}
+      <div class="portrait">
+        {#if portrait}
+          <img
+            src={asset('img/buffett-portrait.webp')}
+            alt="Warren Buffett, in a watercolor portrait"
+            width="288"
+            height="383"
+            decoding="async"
+          />
         {/if}
+      </div>
+    {/snippet}
+    {#snippet lotteryText()}
+      <p>{t('app.lottery.body1')}</p>
+      <p>{t('app.lottery.body2')}</p>
+      <p class="note">
+        {t('app.lottery.source')}
+        {t('app.lottery.noConnection')}
       </p>
-      {#if error}
-        <p id="birth-year-error" class="error" role="alert">{error}</p>
+    {/snippet}
+    {#if started}
+      <details class="lottery folded">
+        <summary>{t('app.lottery.heading')}</summary>
+        {@render portraitImage()}
+        {@render lotteryText()}
+      </details>
+    {:else}
+      <section class="lottery" aria-labelledby="lottery-heading">
+        {@render portraitImage()}
+        <h2 id="lottery-heading">{t('app.lottery.heading')}</h2>
+        {@render lotteryText()}
+      </section>
+    {/if}
+
+    <div class="start">
+      {#if !started}
+        <p>{t('app.lottery.marbles')}</p>
+        <p>{t('app.intro')}</p>
       {/if}
-      {#if loadError}
-        <p class="error" role="alert">{t('draw.loadError')}</p>
-      {/if}
-    </form>
+
+      <form onsubmit={draw} novalidate>
+        <label for="birth-year">{t('form.label')}</label>
+        <div class="row">
+          <input
+            id="birth-year"
+            name="birth-year"
+            type="text"
+            inputmode="numeric"
+            autocomplete="bday-year"
+            maxlength="4"
+            placeholder="1962"
+            bind:value={yearInput}
+            aria-describedby="birth-year-hint{error ? ' birth-year-error' : ''}"
+            aria-invalid={error ? 'true' : undefined}
+          />
+          <button type="submit" disabled={!manifest || busy}>
+            {person ? t('form.drawAgain') : t('form.submit')}
+          </button>
+        </div>
+        <p id="birth-year-hint" class="hint">
+          {#if manifest}
+            {t('form.hint', {
+              min: String(manifest.minBirthYear),
+              max: String(manifest.referenceYear),
+            })}
+          {/if}
+        </p>
+        {#if error}
+          <p id="birth-year-error" class="error" role="alert">{error}</p>
+        {/if}
+        {#if loadError}
+          <p class="error" role="alert">{t('draw.loadError')}</p>
+        {/if}
+      </form>
+    </div>
   </div>
 
   <section class="result" aria-live="polite" aria-busy={busy}>
@@ -266,18 +292,20 @@
           {swapped ? t('trade.newHeading') : t('draw.heading')}
         </h2>
         {#if swapped}<p class="hint">{t('trade.swapped')}</p>{/if}
-        <GlobeCard {person} />
-        <Story blocks={story} />
-        <DataCards {cards} />
-        {#if bank && !swapped}
-          <TradePanel {person} {bank} {indices} onswap={swap} />
-        {:else if swapped}
-          {#if bank && gaveUp}
-            <TradePanel {person} {bank} {indices} {gaveUp} {pick} />
+        <div class="globe-cell"><GlobeCard {person} /></div>
+        <div class="story-cell"><Story blocks={story} /></div>
+        <div class="cards-cell"><DataCards {cards} /></div>
+        <div class="trade-cell">
+          {#if bank && !swapped}
+            <TradePanel {person} {bank} {indices} onswap={swap} />
+          {:else if swapped}
+            {#if bank && gaveUp}
+              <TradePanel {person} {bank} {indices} {gaveUp} {pick} />
+            {/if}
+            <p class="hint">{t('trade.used')}</p>
           {/if}
-          <p class="hint">{t('trade.used')}</p>
-        {/if}
-        <details>
+        </div>
+        <details class="sources">
           <summary>{t('draw.sourcesHeading')}</summary>
           <ul>
             {#each sources as s (s.id)}
@@ -303,6 +331,10 @@
     max-width: 40rem;
     margin: 0 auto;
     padding: 1.5rem 1.25rem 4rem;
+  }
+  /* Only a box of its own beside a result on wide screens (below). */
+  .side {
+    display: contents;
   }
   /* Phones: a smaller jar, so the title and the start of Buffett's test show on the first screen. */
   @media (max-width: 39.99rem) {
@@ -384,10 +416,50 @@
     footer {
       grid-area: footer;
     }
+    /* After a draw: the title, a smaller jar, Buffett's test folded to a line and the form stay
+       in view on the left; the result starts at the top beside them. */
+    main.started {
+      grid-template-columns: minmax(14rem, 18rem) minmax(0, 44rem);
+      grid-template-areas:
+        'side result'
+        'side footer';
+      grid-template-rows: auto 1fr;
+    }
+    .started .side {
+      grid-area: side;
+      display: block;
+      position: sticky;
+      top: 1.5rem;
+      align-self: start;
+      /* Room for focus rings inside the scrolling box. */
+      box-sizing: border-box;
+      max-height: calc(100vh - 3rem);
+      margin: -0.5rem;
+      padding: 0.5rem;
+      overflow-y: auto;
+    }
+    .started .brand {
+      position: static;
+    }
+    .started .brand :global(.jar) {
+      width: min(60%, 12rem);
+    }
+    main.started .lottery {
+      margin-top: 1.25rem;
+    }
+    /* Opened again, the narrow column has no room for text beside the portrait. */
+    .folded .portrait {
+      float: none;
+      margin: 0.25rem auto 1rem;
+    }
+    .started form {
+      margin-top: 1.5rem;
+      border-bottom: 0;
+    }
   }
   @media (min-width: 75rem) {
     main {
-      grid-template-columns: minmax(14rem, 21rem) minmax(0, 32rem) minmax(16rem, 26rem);
+      grid-template-columns: minmax(14rem, 21rem) minmax(28rem, 32rem) minmax(16rem, 26rem);
       grid-template-areas:
         'brand lottery start'
         'brand result result'
@@ -405,9 +477,58 @@
     .start form {
       margin-bottom: 0;
     }
-    .result,
-    footer {
+    footer .note {
       max-width: 44rem;
+    }
+    /* The story with the globe and the data cards beside it, then the trade across both. */
+    main.started {
+      grid-template-columns: minmax(14rem, 19rem) minmax(0, 63rem);
+      grid-template-areas:
+        'side result'
+        'side footer';
+      grid-template-rows: auto 1fr;
+    }
+    article {
+      display: grid;
+      grid-template-columns: minmax(0, 33fr) minmax(0, 26fr);
+      grid-template-areas:
+        'heading heading'
+        'swapped swapped'
+        'story globe'
+        'story cards'
+        'trade trade'
+        'sources sources';
+      grid-template-rows: auto auto auto 1fr auto auto;
+      column-gap: clamp(2rem, 3vw, 3rem);
+    }
+    article > h2 {
+      grid-area: heading;
+      margin-bottom: 0.75rem;
+    }
+    article > .hint {
+      grid-area: swapped;
+      margin: -0.25rem 0 0.75rem;
+    }
+    .story-cell :global([data-block='birth']) {
+      margin-top: 0;
+    }
+    .globe-cell :global(figure) {
+      margin-top: 0.25rem;
+    }
+    .globe-cell {
+      grid-area: globe;
+    }
+    .story-cell {
+      grid-area: story;
+    }
+    .cards-cell {
+      grid-area: cards;
+    }
+    .trade-cell {
+      grid-area: trade;
+    }
+    .sources {
+      grid-area: sources;
     }
   }
   h1 {
@@ -461,6 +582,20 @@
   }
   .lottery p:last-child {
     margin-bottom: 0;
+  }
+  .lottery.folded {
+    font-size: 1rem;
+    padding-block: 0;
+  }
+  .folded summary {
+    min-height: 2.75rem;
+    box-sizing: border-box;
+    padding: 0.6rem 0;
+    color: inherit;
+    font-weight: 600;
+  }
+  .folded[open] {
+    padding-bottom: 1rem;
   }
   .note,
   .hint {
@@ -521,8 +656,15 @@
     color: var(--error);
     font-weight: 600;
   }
-  h2 {
-    font-size: 1.25rem;
+  .result h2 {
+    margin-top: 0;
+    font-size: 1.5rem;
+    line-height: 1.3;
+    scroll-margin-top: 2rem;
+  }
+  /* It takes focus from the script after a draw and is not in the tab order: no ring needed. */
+  .result h2:focus-visible {
+    outline: none;
   }
   footer {
     margin-top: 3rem;
