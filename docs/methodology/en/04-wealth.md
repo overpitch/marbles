@@ -16,14 +16,16 @@ survey's births. Elsewhere it is drawn from the country's births, as below.
 Poorer households have more children, so a country's births are not spread over its households
 the way its people are. Marbles draws the birth first, then reads the household's place from it:
 in each fifth of the country's people, from the poorest to the richest, births are in proportion
-to how many children women there have.
+to how many children are born there.
 
-That gradient comes from the Demographic and Health Surveys, which publish the total fertility
-rate by household wealth fifth for 316 surveys in 77 countries. In a typical survey, women in
-the poorest fifth have about twice as many children as women in the richest. The gradient is
-steepest where women have about three children on average (the poorest fifth then has about 2
-times the richest fifth's births) and flatter both where families are very large and where
-they are small (about 1.8 times at a total fertility rate of 6 and about 1.6 times at 1.5).
+That gradient comes from the Demographic and Health Surveys, which count the births of the years
+before each survey by household wealth fifth: 290 surveys in 78 countries. Women in the poorest
+fifth have about twice as many children as women in the richest, but the poorest fifth's people
+include more children and so fewer women of childbearing age; counted directly, the poorest
+fifth has fewer births than the women's fertility alone would suggest. The gradient is steepest
+where women have about three children on average (the poorest fifth then has about 1.5 times the
+richest fifth's births) and flatter both where families are very large and where they are small
+(about 1.4 times at a total fertility rate of 6 and about 1.2 times at 1.5).
 Marbles reads it for every country and year from the country's total fertility rate (World
 Population Prospects). A country with surveys keeps its own difference from that curve, halved
 for a country with one survey and kept more fully with more. Countries never surveyed, which
@@ -34,8 +36,8 @@ the poorer fifths there too).
 Each plausible version of the data shifts a country's gradient by its margin of error: the
 spread of surveys around the curve, narrowed by the number of the country's own surveys.
 
-Within a fifth, births are spread evenly. With a typical gradient, about 27 in 100 births fall
-in the poorest fifth of people and about 14 in the richest.
+Within a fifth, births are spread evenly. With a typical gradient, about 24 in 100 births fall
+in the poorest fifth of people and about 17 in the richest.
 
 The drawn person's family at birth (town or country, the parents' schooling) and their place
 among their cohort's schooling follow their place among the year's births, because the tables

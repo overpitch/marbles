@@ -6,8 +6,8 @@ from marbles_pipeline.fertility import by_wealth
 
 
 def test_slope_recovers_a_log_linear_gradient() -> None:
-    tfr = [3.0 * math.exp(0.8 * c) for c in by_wealth.CENTRED]
-    assert abs(by_wealth.slope(tfr) - 0.8) < 1e-12
+    births = [3000.0 * math.exp(0.8 * c) for c in by_wealth.CENTRED]
+    assert abs(by_wealth.slope(births) - 0.8) < 1e-12
     assert by_wealth.slope([4.0] * 5) == 0.0
 
 
@@ -16,8 +16,8 @@ def test_fit_reads_the_curve_and_shrinks_country_offsets() -> None:
     for i in range(40):
         t = 1.5 + 0.12 * i
         rows.append({"survey_id": f"S{i}", "iso3": f"C{i % 20:02d}", "year": 2000 + i,
-                     "tfr_q": t, "beta": 0.6})  # fmt: skip
-    rows.append({"survey_id": "X", "iso3": "XXX", "year": 2010, "tfr_q": 3.0, "beta": 1.6})
+                     "tfr": t, "beta": 0.6})  # fmt: skip
+    rows.append({"survey_id": "X", "iso3": "XXX", "year": 2010, "tfr": 3.0, "beta": 1.6})
     fit = by_wealth.fit_gradient(pl.DataFrame(rows))
     # The curve sits near the common slope; the outlier's own offset is shrunk by half.
     assert abs(fit.curve(5.5) - 0.6) < 0.01

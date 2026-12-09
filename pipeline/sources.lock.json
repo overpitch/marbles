@@ -1,4 +1,9 @@
 {
+  "dhs-api/births_by_wealth.json": {
+    "url": "https://api.dhsprogram.com/rest/dhs/data?f=json&indicatorIds=RH_DELP_C_NUM&breakdown=all&characteristicCategory=wealth%20quintile&perpage=10000&returnFields=SurveyId,IndicatorId,CharacteristicCategory,CharacteristicLabel,Value,IsPreferred",
+    "sha256": "79e5db735129c21755980d0332d0e4cfa16cabe7a260b7c303fe6068d394c555",
+    "bytes": "646955"
+  },
   "dhs-api/children_ever_born_1.json": {
     "url": "https://api.dhsprogram.com/rest/dhs/data?f=json&indicatorIds=FE_CEBA_W_CH0,FE_CEBA_W_CH1,FE_CEBA_W_CH2,FE_CEBA_W_CH3,FE_CEBA_W_CH4,FE_CEBA_W_CH5,FE_CEBA_W_CH6,FE_CEBA_W_CH7,FE_CEBA_W_CH8,FE_CEBA_W_CH9,FE_CEBA_W_C10,FE_CEBA_W_MNC,FE_CEBA_W_UNW&breakdown=all&characteristicCategory=age%20(5-year%20groups)&perpage=5000&page=1&returnFields=SurveyId,IndicatorId,CharacteristicCategory,CharacteristicLabel,Value,IsPreferred",
     "sha256": "623699cb8fe2e6bd62f138d8deb4a14673d46153bb08419338a1f24455d0c9db",

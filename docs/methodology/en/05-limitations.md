@@ -30,7 +30,7 @@
   [How the model is checked](#checks)); no source used here gives the households of the living
   by age, so how even that spread should be is not known.
 - Births lean toward poorer households by a gradient read from the country's total fertility
-  rate and DHS surveys of fertility by household wealth; countries never surveyed, including all
+  rate and DHS counts of births by household wealth; countries never surveyed, including all
   high-income countries, take the curve fitted to surveyed countries.
 - A drawn person's number of children follows their birth cohort and their schooling only, not
   yet their household's income or where they lived; the gaps by schooling are today's, applied

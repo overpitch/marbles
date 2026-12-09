@@ -116,10 +116,11 @@ fitted correlations per country, not the survey tables. The two schooling correl
 how closely the household as an adult follows the person's schooling; the calibration report
 (not a shard) compares the simulation with the schooling tables by wealth quintile.
 
-## DHS STATcompiler: fertility by wealth
+## DHS STATcompiler: births by wealth
 
-The total fertility rate by wealth quintile (FE_FRTR_W_TFR) is a published aggregate from the
-DHS Program API, under the same terms as the mortality rates. Shards carry one fitted slope per
+The number of live births by wealth quintile (RH_DELP_C_NUM, the base of each survey's table
+of places of delivery) is a published aggregate from the DHS Program API, under the same terms
+as the mortality rates. Shards carry one fitted slope per
 year and its margin, not the survey tables.
 
 ## DHS STATcompiler: child mortality by residence

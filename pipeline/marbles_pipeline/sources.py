@@ -333,16 +333,16 @@ SOURCES: dict[str, Source] = {
             ),
         ),
         Source(
-            id="dhs-statcompiler-tfr",
-            title="The DHS Program STATcompiler: total fertility rate by household wealth "
-            "quintile (three years before each survey)",
+            id="dhs-statcompiler-births",
+            title="The DHS Program STATcompiler: live births by household wealth quintile "
+            "(the years before each survey)",
             publisher="ICF, The DHS Program",
             edition="retrieved at fetch time (checksum in sources.lock.json)",
             url="https://www.statcompiler.com/",
             license="The DHS Program terms of use (free, with citation)",
             citation=(
                 "ICF, 2026. The DHS Program STATcompiler. Funded by USAID. "
-                "http://www.statcompiler.com. Indicator FE_FRTR_W_TFR by wealth quintile, "
+                "http://www.statcompiler.com. Indicator RH_DELP_C_NUM by wealth quintile, "
                 "all surveys."
             ),
         ),

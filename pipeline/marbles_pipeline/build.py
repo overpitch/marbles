@@ -75,7 +75,7 @@ FERTILITY_TABLE = INTERIM_DIR / "fertility" / "fertility.json"
 SRC_WPP_FERTILITY, SRC_CEB = "wpp2024-fertility", "dhs-statcompiler-ceb"
 FAMILY_TABLE = INTERIM_DIR / "family" / "family.json"
 SRC_WUP, SRC_FAMILY_RHO = "wup2025-urban", "dhs-statcompiler-family"
-SRC_BIRTHS_WEALTH = "dhs-statcompiler-tfr"
+SRC_BIRTHS_WEALTH = "dhs-statcompiler-births"
 
 
 def load_hands(iso3: str) -> tuple[dict[str, Any] | None, list[dict[str, str]]]:

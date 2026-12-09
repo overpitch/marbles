@@ -1355,3 +1355,27 @@ The M-entry's "Not yet": Lighthouse on a throttled device (§7.3).
 - **Result (2026.0-m11, median of 5 visits):** DevTools slow 3G: draw button 4.4 s, first
   sentence 5.3 s (budget 6 s), full story 8.0 s; WebPageTest 3G Slow: 3.3 s, 3.4 s, 4.7 s; slow
   4G: 1.4 s, 1.5 s, 2.4 s. `tools/check-throttled.ts` checks the budget on the first sentence.
+
+### Births by wealth counted directly (2026-12-09)
+
+An earlier entry's "Not yet": women of childbearing age taken as spread evenly over the fifths.
+
+- **Found:** DHS tables count the live births of the years before each survey by household
+  wealth quintile (`RH_DELP_C_NUM`, the base of the table of places of delivery). Over 272
+  surveys with both, births lean far less toward the poorest fifth than the fifths' TFRs
+  suggest: the poorest fifth holds 3.3 points fewer of the births (median), the richest 2.6
+  points more, and the slope of log births on the centred rank averages 0.44 against 0.82 for
+  log TFR. Poorer households hold more children, so fewer of their people are women of 15-49.
+- **Changed:** the per-survey slope is fitted to the births counts (290 surveys, 78 countries;
+  source `dhs-statcompiler-births` replaces `dhs-statcompiler-tfr`), and the curve is read
+  against WPP's TFR for the survey's country and year, as it is read for every draw. The curve
+  is now about 0.26 at a TFR of 1.5, 0.50 near 3 and 0.39 at 6 (poorest/richest births 1.2,
+  1.5 and 1.4 times). The engine is unchanged: the slope already meant shares of births.
+- **Result (2026.0-m11):** births 84/84, survival 696/696, schooling 120/120, children 36/36,
+  residence 53/84 unchanged; foreign-born 43/63 (was 44); schooling by wealth 92/142 (was 94):
+  of people with no schooling, the poorest fifth's share 35.0% simulated against 35.2% DHS; of
+  those who finished secondary school, the richest fifth's 35.0% against 44.9% (the known
+  limitation). Under-5 gap poorest/richest: India 2.56 to 2.81 (surveys 2.66 to 3.09), Nigeria
+  2.03 to 2.31 (surveys 1.99 to 3.24). Living adults within their country: 9.8% in the poorest
+  tenth, 10.2% in the richest (unchanged). Review samples: 29 stories, 0 failing checks.
+- **Not yet:** DHS wealth fifths are of assets, the scale's of income or consumption per person.
