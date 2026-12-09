@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount, tick } from 'svelte';
-  import { resolve } from '$app/paths';
+  import { asset, resolve } from '$app/paths';
   import {
     bankRecord,
     bankSeed,
@@ -180,10 +180,23 @@
     <h1>{t('app.title')}</h1>
     <p class="tagline">{t('app.tagline')}</p>
     <section class="lottery" aria-labelledby="lottery-heading">
+      <img
+        class="portrait"
+        src={asset('img/buffett-2015.webp')}
+        alt="Warren Buffett"
+        width="112"
+        height="112"
+        decoding="async"
+        fetchpriority="low"
+      />
       <h2 id="lottery-heading">{t('app.lottery.heading')}</h2>
       <p>{t('app.lottery.body1')}</p>
       <p>{t('app.lottery.body2')}</p>
-      <p class="note">{t('app.lottery.source')}</p>
+      <p class="note">
+        {t('app.lottery.source')}
+        {t('app.lottery.photo')}
+        {t('app.lottery.noConnection')}
+      </p>
     </section>
     <p>{t('app.lottery.marbles')}</p>
     <p>{t('app.intro')}</p>
@@ -291,6 +304,26 @@
     border-left: 4px solid var(--marble-a);
     background: color-mix(in srgb, var(--marble-a) 8%, transparent);
     border-radius: 0 0.5rem 0.5rem 0;
+  }
+  .lottery::after {
+    content: '';
+    display: block;
+    clear: both;
+  }
+  .portrait {
+    float: right;
+    width: 7rem;
+    height: 7rem;
+    margin: 0 0 0.5rem 1rem;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid var(--marble-a);
+  }
+  @media (max-width: 30rem) {
+    .portrait {
+      width: 5.5rem;
+      height: 5.5rem;
+    }
   }
   .lottery h2 {
     margin-top: 0;

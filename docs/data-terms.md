@@ -28,6 +28,7 @@ Marbles publishes data in two ways: the **shards** the website loads, and the sa
 | Wittgenstein Centre WIC2023 (Zenodo)       | CC BY 4.0                                               | Yes, with citation                            | Clear                   |
 | IHME GBD                                   | Non-commercial, CC BY-NC style                          | Not yet used                                  | To review (M8)          |
 | National statistics offices' census files  | Per office                                              | Not yet used                                  | Case by case            |
+| Photograph of Warren Buffett (Commons)     | Public domain (U.S. government work)                    | Yes: the splash portrait, credited            | Clear                   |
 
 ## UNICEF MICS
 
@@ -138,3 +139,14 @@ with.
 To review before causes of death are added (M8). Expected: non-commercial use with attribution
 (compatible with Marbles, which has no ads or paid tier), and a matching licence on
 GBD-derived tables.
+
+## Photograph of Warren Buffett (Wikimedia Commons)
+
+The splash's portrait, `apps/web/static/img/buffett-2015.webp`, is "Warren Buffett at the 2015
+SelectUSA Investment Summit (cropped).jpg"
+(https://commons.wikimedia.org/wiki/File:Warren_Buffett_at_the_2015_SelectUSA_Investment_Summit_(cropped).jpg),
+a still from a video of the U.S. International Trade Administration: a work of the U.S.
+government, in the public domain. Taken from Commons' 250-pixel copy, cropped square and
+re-encoded at 224 pixels (4 KB). The page credits it and says that Warren Buffett has no
+connection with Marbles: public domain covers the photograph, not a use of his likeness that
+would suggest an endorsement.
