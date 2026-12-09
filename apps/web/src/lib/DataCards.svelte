@@ -114,4 +114,10 @@
   a {
     color: var(--accent);
   }
+  @media (pointer: coarse) {
+    .methods a {
+      display: inline-block;
+      padding-block: 0.7rem;
+    }
+  }
 </style>

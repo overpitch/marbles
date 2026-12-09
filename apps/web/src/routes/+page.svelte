@@ -239,8 +239,8 @@
 
     <div class="start">
       {#if !started}
-        <p>{t('app.lottery.marbles')}</p>
-        <p>{t('app.intro')}</p>
+        <p class="try">{t('app.lottery.marbles')}</p>
+        <p class="intro">{t('app.intro')}</p>
       {/if}
 
       <form onsubmit={draw} novalidate>
@@ -336,19 +336,15 @@
   .side {
     display: contents;
   }
-  /* Phones: a smaller jar, so the title and the start of Buffett's test show on the first screen. */
-  @media (max-width: 39.99rem) {
-    .brand :global(.jar) {
-      width: min(60%, 13rem);
-    }
-  }
-  /* Tablets: the jar sits beside the title, so Buffett's test starts higher up. */
-  @media (min-width: 40rem) and (max-width: 61.99rem) {
+  /* Phones and tablets: a small jar beside the title, then the form, so the first screen says what
+     to do. Buffett's test follows, and the invitation that refers back to it closes the page.
+     Only text moves: the keyboard order is the same as in the markup. */
+  @media (max-width: 61.99rem) {
     .brand {
       display: grid;
-      grid-template-columns: 13rem 1fr;
+      grid-template-columns: clamp(6rem, 30vw, 13rem) 1fr;
       grid-template-rows: auto auto;
-      column-gap: 2rem;
+      column-gap: clamp(1rem, 4vw, 2rem);
       align-items: center;
     }
     .brand :global(.jar) {
@@ -358,21 +354,51 @@
     .brand h1 {
       grid-column: 2;
       grid-row: 1;
+      align-self: end;
+      margin: 0;
+      line-height: 1.2;
     }
     .brand .tagline {
       grid-column: 2;
       grid-row: 2;
+      align-self: start;
+      margin-bottom: 0;
     }
     .brand h1,
     .brand .tagline {
       text-align: left;
     }
-    .brand h1 {
-      align-self: end;
+    main:not(.started) {
+      display: flex;
+      flex-direction: column;
+    }
+    main:not(.started) .start {
+      display: contents;
+    }
+    main:not(.started) .lottery,
+    .try {
+      order: 1;
+    }
+    main:not(.started) .result,
+    main:not(.started) footer {
+      order: 2;
+    }
+    .intro {
+      margin: 1.25rem 0 0;
+    }
+    main:not(.started) form {
+      margin: 0;
+      padding-top: 1.25rem;
+      border-top: 0;
+    }
+    .try {
       margin: 0;
     }
+  }
+  @media (max-width: 39.99rem) {
     .brand .tagline {
-      align-self: start;
+      font-size: 1.05rem;
+      line-height: 1.4;
     }
   }
   /* Wider screens put the splash side by side, so it fits without scrolling: the jar and title
@@ -455,6 +481,36 @@
     .started form {
       margin-top: 1.5rem;
       border-bottom: 0;
+    }
+  }
+  /* Two columns have no room for the form beside Buffett's test: it goes above, as on phones. */
+  @media (min-width: 62rem) and (max-width: 74.99rem) {
+    main:not(.started) {
+      grid-template-areas:
+        'brand intro'
+        'brand form'
+        'brand lottery'
+        'brand try'
+        'brand result'
+        'brand footer';
+      grid-template-rows: auto auto auto auto auto 1fr;
+    }
+    main:not(.started) .start {
+      display: contents;
+    }
+    main:not(.started) .intro {
+      grid-area: intro;
+      margin-top: 0;
+    }
+    main:not(.started) form {
+      grid-area: form;
+      margin: 0 0 1.75rem;
+      padding-top: 0.5rem;
+      border-top: 0;
+    }
+    .try {
+      grid-area: try;
+      margin: 1.25rem 0 0;
     }
   }
   @media (min-width: 75rem) {
@@ -682,5 +738,20 @@
   }
   a {
     color: var(--accent);
+  }
+  .sources li {
+    overflow-wrap: anywhere;
+  }
+  /* Fingers need taller targets than a mouse. */
+  @media (pointer: coarse) {
+    .sources summary {
+      min-height: 2.75rem;
+      box-sizing: border-box;
+      padding: 0.7rem 0;
+    }
+    footer a {
+      display: inline-block;
+      padding-block: 0.7rem;
+    }
   }
 </style>

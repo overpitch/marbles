@@ -18,6 +18,9 @@ const slug = (s: string) =>
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '');
 
+// The section headings of the file being parsed, in order, for the contents list.
+let headings: { id: string; text: string }[] = [];
+
 const marked = new Marked({
   renderer: {
     // Headings may end with {#id} for a stable anchor; otherwise the id is a slug of the text.
@@ -26,6 +29,7 @@ const marked = new Marked({
       const m = raw.match(/^(.*?)\s*\{#([a-z0-9-]+)\}$/);
       const text = m ? m[1]! : raw;
       const id = m ? m[2]! : slug(text);
+      if (depth === 2) headings.push({ id, text });
       return `<h${depth} id="${id}">${text}</h${depth}>\n`;
     },
   },
@@ -34,6 +38,10 @@ const marked = new Marked({
 export const load: PageServerLoad = () => {
   const sections = Object.keys(files)
     .sort()
-    .map((path) => marked.parse(files[path]!, { async: false }) as string);
+    .map((path) => {
+      headings = [];
+      const html = marked.parse(files[path]!, { async: false }) as string;
+      return { html, headings };
+    });
   return { sections };
 };

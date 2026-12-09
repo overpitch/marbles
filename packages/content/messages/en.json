@@ -145,6 +145,7 @@
   "trade.used": "You have used your swap. To try again, draw a new marble.",
   "methods.title": "How Marbles works",
   "methods.back": "← Back to Marbles",
+  "methods.contents": "Contents",
   "methods.sources": "Sources",
   "methods.sourcesIntro": "Data build {build} uses these sources:",
   "methods.license": "License: {license}.",

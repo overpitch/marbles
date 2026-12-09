@@ -122,6 +122,23 @@
     color: inherit;
     cursor: pointer;
   }
+  /* Fingers need taller targets than a mouse: the padding grows the button, the equal negative
+     margin keeps the lines where they are. */
+  @media (pointer: coarse) {
+    .story.context {
+      line-height: 1.8;
+    }
+    .num {
+      padding-block: 0.35em;
+      margin-block: -0.35em;
+    }
+    .actions a {
+      padding-block: 0.7rem;
+    }
+    .close {
+      min-height: 2.75rem;
+    }
+  }
   .visually-hidden {
     position: absolute;
     width: 1px;

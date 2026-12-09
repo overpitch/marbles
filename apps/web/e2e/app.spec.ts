@@ -83,6 +83,26 @@ test('the story starts in view after a draw and after a swap', async ({ page }) 
   await expect(first).toBeInViewport({ ratio: 1 });
 });
 
+test('the form is on the first screen, also on small phones and landscape tablets', async ({
+  page,
+}) => {
+  for (const [width, height] of [
+    [320, 568],
+    [375, 667],
+    [768, 1024],
+    [1024, 768],
+    [1280, 800],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await page.goto('/');
+    await expect(page.getByRole('button', { name: 'Draw a marble' })).toBeInViewport({ ratio: 1 });
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(overflow, `sideways scroll at ${width}`).toBe(0);
+  }
+});
+
 test('data cards list the profile and the figures behind the story', async ({ page }) => {
   await page.goto('/');
   await drawFor(page, '1962');
@@ -195,6 +215,52 @@ test('the methodology page explains uncertainty and lists sources', async ({ pag
   await expect(page.getByRole('row', { name: /^United States/ })).toContainText('Assumed');
   await expectAccessible(page);
   expect(offsite).toEqual([]);
+});
+
+test('the methodology contents list reaches every section', async ({ page, isMobile }) => {
+  await page.goto('/methodology');
+  const bar = page.locator('nav.contents-bar');
+  if (isMobile) await bar.locator('summary').click();
+  const nav = page.getByRole('navigation', { name: 'Contents' });
+  // Every section heading is listed, in page order.
+  const headings = page.locator('.prose > h2');
+  await expect(page.locator('#sources + p')).toBeVisible();
+  await expect(nav.getByRole('link')).toHaveText(await headings.allTextContents());
+  await expectAccessible(page);
+
+  await nav.getByRole('link', { name: 'The 100-marble trade' }).click();
+  const target = page.locator('#trade');
+  await expect(target).toBeInViewport({ ratio: 1 });
+  await expect(nav).toBeInViewport();
+  if (isMobile) {
+    // The bar closes again, and the heading stops clear of it.
+    await expect(bar.locator('details')).not.toHaveAttribute('open');
+    const barBox = (await bar.boundingBox())!;
+    expect((await target.boundingBox())!.y).toBeGreaterThanOrEqual(barBox.y + barBox.height);
+  }
+});
+
+test('the country table keeps its header row and country names in view', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto('/methodology');
+  await page.getByText(/^What each country.s figures rest on/).click();
+  const box = page.locator('.scroll');
+  // The fixture has few countries: a low box makes it scroll both ways, as the full table does.
+  await box.evaluate((el) => {
+    el.style.maxHeight = '9rem';
+    el.scrollTop = 80;
+    el.scrollLeft = 200;
+  });
+  const offsets = await box.evaluate((el) => {
+    const outer = el.getBoundingClientRect();
+    const corner = el.querySelector('thead th')!.getBoundingClientRect();
+    return {
+      scrolled: [el.scrollTop > 0, el.scrollLeft > 0],
+      top: corner.top - outer.top,
+      left: corner.left - outer.left,
+    };
+  });
+  expect(offsets).toEqual({ scrolled: [true, true], top: 1, left: 1 });
 });
 
 test('the number details link reaches the methodology section', async ({ page }) => {

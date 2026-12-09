@@ -39,7 +39,8 @@
   <p>{t('methods.fidelity.intro', { build: manifest.build, survey: surveyed })}</p>
   <details>
     <summary>{t('methods.fidelity.summary', { count: rows.length })}</summary>
-    <!-- Scrolls sideways on narrow screens, so it takes keyboard focus. -->
+    <!-- Scrolls in its own box, so the header row and the country names stay in view; it takes
+         keyboard focus so it can be scrolled from there. -->
     <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
     <div
       class="scroll"
@@ -92,14 +93,18 @@
     color: var(--accent);
   }
   .scroll {
-    overflow-x: auto;
+    max-height: 70vh;
+    overflow: auto;
     margin-top: 0.75rem;
+    border: 1px solid var(--line);
   }
   .scroll:focus-visible {
     outline: 2px solid var(--accent);
   }
+  /* Separate borders: collapsed ones do not move with cells that stay in view. */
   table {
-    border-collapse: collapse;
+    border-collapse: separate;
+    border-spacing: 0;
     width: 100%;
     font-size: 0.85rem;
   }
@@ -113,10 +118,20 @@
   thead th {
     position: sticky;
     top: 0;
-    background: var(--bg, Canvas);
+    z-index: 1;
+    background: var(--bg);
+  }
+  tr > th:first-child {
+    position: sticky;
+    left: 0;
+    min-width: 6.5rem;
+    background: var(--bg);
+    border-right: 1px solid var(--line);
+  }
+  thead th:first-child {
+    z-index: 2;
   }
   tbody th {
     font-weight: 500;
-    white-space: nowrap;
   }
 </style>
