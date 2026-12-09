@@ -43,6 +43,18 @@
       --marble-b: #3c6e9e;
     }
   }
+  /* Large displays: the type grows with the screen (in percent, so the reader's own font
+     size still counts), so the page fills it instead of floating small in the middle. */
+  @media (min-width: 100rem) {
+    :global(:root) {
+      font-size: 112.5%;
+    }
+  }
+  @media (min-width: 125rem) {
+    :global(:root) {
+      font-size: 125%;
+    }
+  }
   :global(body) {
     margin: 0;
     background: var(--bg);

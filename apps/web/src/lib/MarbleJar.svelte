@@ -102,7 +102,7 @@
 <style>
   .jar {
     display: block;
-    width: min(80vw, 21rem);
+    width: min(100%, 21rem);
     height: auto;
     margin: 0 auto;
   }

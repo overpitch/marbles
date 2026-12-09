@@ -180,70 +180,74 @@
 </svelte:head>
 
 <main>
-  <header>
+  <header class="brand">
     <MarbleJar />
     <h1>{t('app.title')}</h1>
     <p class="tagline">{t('app.tagline')}</p>
-    <section class="lottery" aria-labelledby="lottery-heading">
-      <div class="portrait">
-        {#if portrait}
-          <img
-            src={asset('img/buffett-portrait.webp')}
-            alt="Warren Buffett, in a watercolor portrait"
-            width="288"
-            height="383"
-            decoding="async"
-          />
-        {/if}
-      </div>
-      <h2 id="lottery-heading">{t('app.lottery.heading')}</h2>
-      <p>{t('app.lottery.body1')}</p>
-      <p>{t('app.lottery.body2')}</p>
-      <p class="note">
-        {t('app.lottery.source')}
-        {t('app.lottery.noConnection')}
-      </p>
-    </section>
-    <p>{t('app.lottery.marbles')}</p>
-    <p>{t('app.intro')}</p>
   </header>
 
-  <form onsubmit={draw} novalidate>
-    <label for="birth-year">{t('form.label')}</label>
-    <div class="row">
-      <input
-        id="birth-year"
-        name="birth-year"
-        type="text"
-        inputmode="numeric"
-        autocomplete="bday-year"
-        maxlength="4"
-        placeholder="1962"
-        bind:value={yearInput}
-        aria-describedby="birth-year-hint{error ? ' birth-year-error' : ''}"
-        aria-invalid={error ? 'true' : undefined}
-      />
-      <button type="submit" disabled={!manifest || busy}>
-        {person ? t('form.drawAgain') : t('form.submit')}
-      </button>
-    </div>
-    <p id="birth-year-hint" class="hint">
-      {#if manifest}
-        {t('form.hint', {
-          min: String(manifest.minBirthYear),
-          max: String(manifest.referenceYear),
-        })}
+  <section class="lottery" aria-labelledby="lottery-heading">
+    <div class="portrait">
+      {#if portrait}
+        <img
+          src={asset('img/buffett-portrait.webp')}
+          alt="Warren Buffett, in a watercolor portrait"
+          width="288"
+          height="383"
+          decoding="async"
+        />
       {/if}
+    </div>
+    <h2 id="lottery-heading">{t('app.lottery.heading')}</h2>
+    <p>{t('app.lottery.body1')}</p>
+    <p>{t('app.lottery.body2')}</p>
+    <p class="note">
+      {t('app.lottery.source')}
+      {t('app.lottery.noConnection')}
     </p>
-    {#if error}
-      <p id="birth-year-error" class="error" role="alert">{error}</p>
-    {/if}
-    {#if loadError}
-      <p class="error" role="alert">{t('draw.loadError')}</p>
-    {/if}
-  </form>
+  </section>
 
-  <section aria-live="polite" aria-busy={busy}>
+  <div class="start">
+    <p>{t('app.lottery.marbles')}</p>
+    <p>{t('app.intro')}</p>
+
+    <form onsubmit={draw} novalidate>
+      <label for="birth-year">{t('form.label')}</label>
+      <div class="row">
+        <input
+          id="birth-year"
+          name="birth-year"
+          type="text"
+          inputmode="numeric"
+          autocomplete="bday-year"
+          maxlength="4"
+          placeholder="1962"
+          bind:value={yearInput}
+          aria-describedby="birth-year-hint{error ? ' birth-year-error' : ''}"
+          aria-invalid={error ? 'true' : undefined}
+        />
+        <button type="submit" disabled={!manifest || busy}>
+          {person ? t('form.drawAgain') : t('form.submit')}
+        </button>
+      </div>
+      <p id="birth-year-hint" class="hint">
+        {#if manifest}
+          {t('form.hint', {
+            min: String(manifest.minBirthYear),
+            max: String(manifest.referenceYear),
+          })}
+        {/if}
+      </p>
+      {#if error}
+        <p id="birth-year-error" class="error" role="alert">{error}</p>
+      {/if}
+      {#if loadError}
+        <p class="error" role="alert">{t('draw.loadError')}</p>
+      {/if}
+    </form>
+  </div>
+
+  <section class="result" aria-live="polite" aria-busy={busy}>
     {#if busy}
       {#if early}
         <div data-early><Story blocks={[early]} /></div>
@@ -290,8 +294,97 @@
     margin: 0 auto;
     padding: 1.5rem 1.25rem 4rem;
   }
-  header {
-    text-align: left;
+  /* Phones: a smaller jar, so the title and the start of Buffett's test show on the first screen. */
+  @media (max-width: 39.99rem) {
+    .brand :global(.jar) {
+      width: min(60%, 13rem);
+    }
+  }
+  /* Tablets: the jar sits beside the title, so Buffett's test starts higher up. */
+  @media (min-width: 40rem) and (max-width: 61.99rem) {
+    .brand {
+      display: grid;
+      grid-template-columns: 13rem 1fr;
+      grid-template-rows: auto auto;
+      column-gap: 2rem;
+      align-items: center;
+    }
+    .brand :global(.jar) {
+      grid-row: 1 / 3;
+    }
+    .brand h1,
+    .brand .tagline {
+      text-align: left;
+    }
+    .brand h1 {
+      align-self: end;
+      margin: 0;
+    }
+    .brand .tagline {
+      align-self: start;
+    }
+  }
+  /* Wider screens put the splash side by side, so it fits without scrolling: the jar and title
+     stay in view on the left; Buffett's test, the start and the story run beside them. */
+  @media (min-width: 62rem) {
+    main {
+      max-width: none;
+      display: grid;
+      grid-template-columns: minmax(17rem, 22rem) minmax(0, 40rem);
+      grid-template-areas:
+        'brand lottery'
+        'brand start'
+        'brand result'
+        'brand footer';
+      grid-template-rows: auto auto auto 1fr;
+      justify-content: center;
+      column-gap: 3.5rem;
+      padding: 2rem 2rem 4rem;
+    }
+    .brand {
+      grid-area: brand;
+      position: sticky;
+      top: 2rem;
+      align-self: start;
+    }
+    .lottery {
+      grid-area: lottery;
+      margin-top: 0;
+    }
+    .start {
+      grid-area: start;
+    }
+    .result {
+      grid-area: result;
+    }
+    footer {
+      grid-area: footer;
+    }
+  }
+  @media (min-width: 75rem) {
+    main {
+      grid-template-columns: minmax(14rem, 21rem) minmax(0, 32rem) minmax(16rem, 26rem);
+      grid-template-areas:
+        'brand lottery start'
+        'brand result result'
+        'brand footer footer';
+      grid-template-rows: auto auto 1fr;
+      column-gap: clamp(2rem, 3vw, 3rem);
+    }
+    /* Centred in the row, so its middle lines up with the jar's and Buffett's test. */
+    .start {
+      align-self: center;
+    }
+    .start > p:first-child {
+      margin-top: 0;
+    }
+    .start form {
+      margin-bottom: 0;
+    }
+    .result,
+    footer {
+      max-width: 44rem;
+    }
   }
   h1 {
     font-size: 2.4rem;
