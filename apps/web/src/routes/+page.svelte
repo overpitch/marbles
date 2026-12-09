@@ -201,7 +201,6 @@
       <p>{t('app.lottery.body2')}</p>
       <p class="note">
         {t('app.lottery.source')}
-        {t('app.lottery.photo')}
         {t('app.lottery.noConnection')}
       </p>
     </section>
