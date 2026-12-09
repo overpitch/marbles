@@ -28,7 +28,7 @@ Marbles publishes data in two ways: the **shards** the website loads, and the sa
 | Wittgenstein Centre WIC2023 (Zenodo)       | CC BY 4.0                                               | Yes, with citation                            | Clear                   |
 | IHME GBD                                   | Non-commercial, CC BY-NC style                          | Not yet used                                  | To review (M8)          |
 | National statistics offices' census files  | Per office                                              | Not yet used                                  | Case by case            |
-| Photograph of Warren Buffett (Commons)     | Public domain (U.S. government work)                    | Yes: the splash portrait, credited            | Clear                   |
+| Photograph of Warren Buffett (Commons)     | Public domain (U.S. government work)                    | Yes: basis of the splash portrait, credited   | Clear                   |
 
 ## UNICEF MICS
 
@@ -142,12 +142,11 @@ GBD-derived tables.
 
 ## Photograph of Warren Buffett (Wikimedia Commons)
 
-The splash's portrait, `apps/web/static/img/buffett-2015-watercolor.webp`, is painted from
-"Warren Buffett at the 2015 SelectUSA Investment Summit (cropped).jpg"
+The splash's portrait, `apps/web/static/img/buffett-portrait.webp`, is a watercolor supplied
+by the project's owner (2026-12-09), after "Warren Buffett at the 2015 SelectUSA Investment
+Summit (cropped).jpg"
 (https://commons.wikimedia.org/wiki/File:Warren_Buffett_at_the_2015_SelectUSA_Investment_Summit_(cropped).jpg),
 a still from a video of the U.S. International Trade Administration: a work of the U.S.
-government, in the public domain. Commons' 250-pixel copy was cropped square and rendered as
-watercolor and ink by `tools/paint-portrait.sh` (ImageMagick), then encoded at 224 pixels (5
-KB). The page credits the photo and says that Warren Buffett has no connection with Marbles:
-public domain covers the photograph, not a use of his likeness that would suggest an
-endorsement.
+government, in the public domain. Encoded at 288 × 383 pixels (WebP, 24 KB). The page credits
+the photo and says that Warren Buffett has no connection with Marbles: public domain covers the
+photograph, not a use of his likeness that would suggest an endorsement.

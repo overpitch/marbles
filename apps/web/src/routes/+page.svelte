@@ -32,6 +32,7 @@
   import { t } from '#lib/i18n.ts';
 
   let manifest = $state<Manifest | null>(null);
+  let portrait = $state(false);
   let loadError = $state(false);
   let yearInput = $state('');
   let error = $state<string | null>(null);
@@ -59,7 +60,11 @@
       () => (loadError = true),
     );
     // Every draw needs core.json: start it now (the page preloads both, see <svelte:head>).
-    data.core().catch(() => {});
+    // The portrait waits for it, so its bytes do not slow the first draw on a slow network.
+    data.core().then(
+      () => (portrait = true),
+      () => (portrait = true),
+    );
   });
 
   /** Counts draws, so a trade bank that arrives after a newer draw is dropped. */
@@ -180,15 +185,17 @@
     <h1>{t('app.title')}</h1>
     <p class="tagline">{t('app.tagline')}</p>
     <section class="lottery" aria-labelledby="lottery-heading">
-      <img
-        class="portrait"
-        src={asset('img/buffett-2015-watercolor.webp')}
-        alt="Warren Buffett, in a watercolor portrait"
-        width="112"
-        height="112"
-        decoding="async"
-        fetchpriority="low"
-      />
+      <div class="portrait">
+        {#if portrait}
+          <img
+            src={asset('img/buffett-portrait.webp')}
+            alt="Warren Buffett, in a watercolor portrait"
+            width="288"
+            height="383"
+            decoding="async"
+          />
+        {/if}
+      </div>
       <h2 id="lottery-heading">{t('app.lottery.heading')}</h2>
       <p>{t('app.lottery.body1')}</p>
       <p>{t('app.lottery.body2')}</p>
@@ -310,19 +317,26 @@
     display: block;
     clear: both;
   }
+  /* The painting on its white paper, shown whole, like a print. */
   .portrait {
     float: right;
-    width: 7rem;
-    height: 7rem;
-    margin: 0 0 0.5rem 1rem;
-    border-radius: 50%;
-    object-fit: cover;
-    border: 3px solid var(--marble-a);
+    width: 9rem;
+    aspect-ratio: 288 / 383;
+    margin: 0 0 0.75rem 1.25rem;
+    background: #fff;
+    border-radius: 0.25rem;
+    box-shadow: 0 1px 4px rgb(0 0 0 / 0.18);
+    overflow: hidden;
+  }
+  .portrait img {
+    display: block;
+    width: 100%;
+    height: 100%;
   }
   @media (max-width: 30rem) {
     .portrait {
-      width: 5.5rem;
-      height: 5.5rem;
+      width: 6.5rem;
+      margin-left: 0.9rem;
     }
   }
   .lottery h2 {
