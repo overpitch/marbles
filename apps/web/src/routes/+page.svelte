@@ -26,6 +26,7 @@
   import { dataUrl, getData } from '#lib/data.ts';
   import DataCards from '#lib/DataCards.svelte';
   import GlobeCard from '#lib/GlobeCard.svelte';
+  import MarbleJar from '#lib/MarbleJar.svelte';
   import Story from '#lib/Story.svelte';
   import TradePanel from '#lib/TradePanel.svelte';
   import { t } from '#lib/i18n.ts';
@@ -175,11 +176,17 @@
 
 <main>
   <header>
-    <div class="marble" aria-hidden="true"></div>
+    <MarbleJar />
     <h1>{t('app.title')}</h1>
     <p class="tagline">{t('app.tagline')}</p>
+    <section class="lottery" aria-labelledby="lottery-heading">
+      <h2 id="lottery-heading">{t('app.lottery.heading')}</h2>
+      <p>{t('app.lottery.body1')}</p>
+      <p>{t('app.lottery.body2')}</p>
+      <p class="note">{t('app.lottery.source')}</p>
+    </section>
+    <p>{t('app.lottery.marbles')}</p>
     <p>{t('app.intro')}</p>
-    <p class="note">{t('app.earlyBuild')}</p>
   </header>
 
   <form onsubmit={draw} novalidate>
@@ -253,6 +260,7 @@
   </section>
 
   <footer>
+    <p class="note">{t('app.earlyBuild')}</p>
     <a href={resolve('/methodology')}>{t('app.methodologyLink')}</a>
   </footer>
 </main>
@@ -263,26 +271,33 @@
     margin: 0 auto;
     padding: 1.5rem 1.25rem 4rem;
   }
-  .marble {
-    width: 3rem;
-    height: 3rem;
-    border-radius: 50%;
-    background: radial-gradient(
-      circle at 35% 30%,
-      #fff 0 8%,
-      var(--marble-a) 30%,
-      var(--marble-b) 100%
-    );
-    margin-bottom: 0.5rem;
+  header {
+    text-align: left;
   }
   h1 {
-    font-size: 2rem;
-    margin: 0 0 0.25rem;
+    font-size: 2.4rem;
+    margin: 0.75rem 0 0.25rem;
     letter-spacing: -0.01em;
+    text-align: center;
   }
   .tagline {
-    font-size: 1.15rem;
+    font-size: 1.2rem;
     margin-top: 0;
+    text-align: center;
+  }
+  .lottery {
+    margin: 1.75rem 0;
+    padding: 1rem 1.25rem;
+    border-left: 4px solid var(--marble-a);
+    background: color-mix(in srgb, var(--marble-a) 8%, transparent);
+    border-radius: 0 0.5rem 0.5rem 0;
+  }
+  .lottery h2 {
+    margin-top: 0;
+    font-size: 1.15rem;
+  }
+  .lottery p:last-child {
+    margin-bottom: 0;
   }
   .note,
   .hint {
