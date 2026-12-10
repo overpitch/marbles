@@ -11,6 +11,7 @@
   "app.earlyBuild": "Early build: the country of birth, sex, the household's place on the world's income scale, whether it was in a town or a rural area, the parents' schooling, survival (which depends on that household), moves to other countries, schooling, children and income as an adult are simulated everywhere. The region within the country is not simulated yet.",
   "form.label": "Your birth year",
   "form.hint": "Supported years: {min}–{max}",
+  "form.privacy": "Marbles does not store your birth year, your choices or anything else about you. It uses no accounts, no cookies and no analytics.",
   "form.submit": "Draw a marble",
   "form.drawAgain": "Draw another marble",
   "form.error.notYetSupported": "Birth years before {min} are not yet supported. Earlier years will come in a later release.",

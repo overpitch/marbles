@@ -37,7 +37,8 @@
   let yearInput = $state('');
   let error = $state<string | null>(null);
   let busy = $state(false);
-  // The draw lives only in memory: nothing about the user leaves the device or enters the URL.
+  // The draw lives only in memory: nothing about the user is stored or enters the page's URL. The
+  // host sees which data files are fetched: the drawn country's, and the birth year's trade bank.
   let person = $state<DrawnPerson | null>(null);
   let story = $state<StoryBlock[]>([]);
   // The story's first sentence (country and year), shown while the country's shard loads.
@@ -255,7 +256,7 @@
             maxlength="4"
             placeholder="1962"
             bind:value={yearInput}
-            aria-describedby="birth-year-hint{error ? ' birth-year-error' : ''}"
+            aria-describedby="birth-year-hint birth-year-privacy{error ? ' birth-year-error' : ''}"
             aria-invalid={error ? 'true' : undefined}
           />
           <button type="submit" disabled={!manifest || busy}>
@@ -270,6 +271,7 @@
             })}
           {/if}
         </p>
+        <p id="birth-year-privacy" class="hint">{t('form.privacy')}</p>
         {#if error}
           <p id="birth-year-error" class="error" role="alert">{error}</p>
         {/if}
@@ -727,6 +729,11 @@
     padding-top: 1rem;
     border-top: 1px solid var(--line);
     font-size: 0.9rem;
+  }
+  /* The promise about the birth year sits where the user decides whether to enter it. */
+  #birth-year-hint,
+  #birth-year-privacy {
+    margin: 0.6rem 0 0;
   }
   details {
     margin-top: 2rem;

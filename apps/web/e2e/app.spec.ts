@@ -57,6 +57,11 @@ test('a draw shows a story with context numbers, accessibly and privately', asyn
   await expect(panel.getByRole('link', { name: 'How this is estimated' })).toBeVisible();
   await expectAccessible(page);
 
+  // The form says nothing is stored, and nothing is.
+  await expect(page.locator('form')).toContainText('Marbles does not store your birth year');
+  expect(await page.context().storageState()).toEqual({ cookies: [], origins: [] });
+  expect(await page.evaluate(() => localStorage.length + sessionStorage.length)).toBe(0);
+
   await page.keyboard.press('Escape');
   await expect(panel).toHaveCount(0);
   await expect(num).toBeFocused();

@@ -48,5 +48,10 @@
 
 ## Privacy {#privacy}
 
-The birth year you enter stays on your device. Marbles has no accounts, no analytics and no
-cookies, and makes no requests to other sites.
+Marbles does not store your birth year, your choices or anything else about you. The draw is made
+on your device and is gone when you close or reload the page. Marbles has no accounts, no
+analytics and no cookies, and makes no requests to other sites.
+
+To show a draw, the page fetches data files from the site itself: one for the drawn person's
+country, and one with the 100-marble trade for the birth year you entered. As with any website,
+the company that hosts the site can see which files are requested and from which internet address.
