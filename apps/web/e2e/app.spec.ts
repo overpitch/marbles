@@ -22,7 +22,7 @@ function watchThirdParty(page: Page): string[] {
 
 async function drawFor(page: Page, year: string) {
   await page.getByLabel('Your birth year').fill(year);
-  await page.getByRole('button', { name: /Draw (a|another) marble/ }).click();
+  await page.locator('form').getByRole('button').click();
   await expect(page.getByRole('heading', { name: 'Your marble', exact: true })).toBeFocused();
 }
 
@@ -41,7 +41,7 @@ test('a draw shows a story with context numbers, accessibly and privately', asyn
   );
   // The globe: a decorative picture with its caption in words.
   await expect(page.locator('figure.globe figcaption')).toHaveText(
-    /^Map: .+, where you were born(, and .+, where you (live|lived when you died))?\.$/,
+    /^Globe: .+, where you were born(, and .+, where you (live|lived when you died))?\.$/,
   );
   await expect(page.locator('figure.globe svg')).toHaveAttribute('aria-hidden', 'true');
   await expect(page.locator('figure.globe svg path.birth')).toHaveAttribute('d', /^M/);
@@ -268,6 +268,22 @@ test('the country table keeps its header row and country names in view', async (
     };
   });
   expect(offsets).toEqual({ scrolled: [true, true], top: 1, left: 1 });
+});
+
+test('the country table finds a country by name', async ({ page }) => {
+  await page.goto('/methodology');
+  await page.getByText(/What each country's figures rest on/).click();
+  const rows = page.locator('.scroll tbody tr');
+  const all = await rows.count();
+  const find = page.getByLabel('Find a country');
+  await find.fill('bràz');
+  await expect(rows).toHaveCount(1);
+  await expect(rows.first()).toContainText('Brazil');
+  await expect(page.getByText('1 country matches')).toBeVisible();
+  await find.fill('zzz');
+  await expect(page.getByText('No country matches')).toBeVisible();
+  await find.fill('');
+  await expect(rows).toHaveCount(all);
 });
 
 test('shared links have a preview, and the tab an icon', async ({ page, request }) => {

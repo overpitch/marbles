@@ -73,7 +73,7 @@
     line-height: 1.6;
   }
   .story.context {
-    font-size: 1.05rem;
+    font-size: 1rem;
     color: var(--muted);
   }
   .num {
@@ -113,7 +113,7 @@
   }
   .close {
     font: inherit;
-    font-size: 0.85rem;
+    font-size: 0.9rem;
     padding: 0.3rem 0.7rem;
     min-height: 2rem;
     border: 1px solid var(--muted);

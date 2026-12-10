@@ -59,4 +59,15 @@ test('the trade shows 100 marbles on four measures and swaps once', async ({ pag
     .analyze();
   expect(afterViolations.map((v) => `${v.id}: ${v.help}`)).toEqual([]);
   expect(errors).toEqual([]);
+
+  // The result ends with the next step: the same year again, whatever the field holds by then.
+  const field = page.getByLabel('Your birth year');
+  await field.fill('19');
+  await page.getByRole('button', { name: 'Draw another marble from 1962' }).click();
+  await expect(page.getByRole('heading', { name: 'Your marble', exact: true })).toBeFocused();
+  await expect(page.locator('[data-block="birth"]')).toContainText('in 1962.');
+  await expect(field).toHaveValue('1962');
+  await page.getByRole('button', { name: 'Change the birth year' }).click();
+  await expect(field).toBeFocused();
+  await expect(field).toBeInViewport();
 });

@@ -46,6 +46,7 @@
   let early = $state<StoryBlock | null>(null);
   const cards = $derived<DataCard[]>(person ? renderCards(person, story, t) : []);
   let resultHeading = $state<HTMLHeadingElement | null>(null);
+  let yearField = $state<HTMLInputElement | null>(null);
   // The trade: 100 of the birth year's bank, chosen with the draw's seed; one swap per draw.
   let bank = $state<TradeBank | null>(null);
   let indices = $state<number[]>([]);
@@ -180,6 +181,19 @@
     await showResult();
   }
 
+  /** From the end of the result: the same year again, whatever the field says by now. */
+  async function drawAgain() {
+    if (!person) return;
+    yearInput = String(person.birthYear);
+    await draw();
+  }
+
+  /** From the end of the result: back to the field, its year selected for typing over. */
+  function changeYear() {
+    yearField?.focus();
+    yearField?.select();
+  }
+
   /** The result renders once `busy` clears: bring it to the top of the view, and move focus to
    * its heading so screen readers land on it. */
   async function showResult() {
@@ -229,14 +243,22 @@
     {#if started}
       <details class="lottery folded">
         <summary>{t('app.lottery.heading')}</summary>
-        {@render portraitImage()}
-        {@render lotteryText()}
+        <div class="told">
+          {@render portraitImage()}
+          <div class="opening"><p>{t('app.lottery.lead')}</p></div>
+          <div class="words">{@render lotteryText()}</div>
+        </div>
       </details>
     {:else}
       <section class="lottery" aria-labelledby="lottery-heading">
-        {@render portraitImage()}
-        <h2 id="lottery-heading">{t('app.lottery.heading')}</h2>
-        {@render lotteryText()}
+        <div class="told">
+          {@render portraitImage()}
+          <div class="opening">
+            <h2 id="lottery-heading">{t('app.lottery.heading')}</h2>
+            <p>{t('app.lottery.lead')}</p>
+          </div>
+          <div class="words">{@render lotteryText()}</div>
+        </div>
       </section>
     {/if}
 
@@ -258,10 +280,12 @@
             maxlength="4"
             placeholder="1962"
             bind:value={yearInput}
+            bind:this={yearField}
             aria-describedby="birth-year-hint birth-year-privacy{error ? ' birth-year-error' : ''}"
             aria-invalid={error ? 'true' : undefined}
           />
-          <button type="submit" disabled={!manifest || busy}>
+          <!-- One filled button at a time: after a draw, the next step is at the end of the result. -->
+          <button type="submit" class:quiet={person !== null} disabled={!manifest || busy}>
             {person ? t('form.drawAgain') : t('form.submit')}
           </button>
         </div>
@@ -314,6 +338,12 @@
             <p class="hint">{t('trade.used')}</p>
           {/if}
         </div>
+        <p class="again">
+          <button type="button" class:quiet={!swapped} onclick={drawAgain}>
+            {t('draw.again', { birthYear: String(person.birthYear) })}
+          </button>
+          <button type="button" class="link" onclick={changeYear}>{t('draw.changeYear')}</button>
+        </p>
         <details class="sources">
           <summary>{t('draw.sourcesHeading')}</summary>
           <ul>
@@ -482,11 +512,6 @@
     main.started .lottery {
       margin-top: 1.25rem;
     }
-    /* Opened again, the narrow column has no room for text beside the portrait. */
-    .folded .portrait {
-      float: none;
-      margin: 0.25rem auto 1rem;
-    }
     .started form {
       margin-top: 1.5rem;
       border-bottom: 0;
@@ -536,15 +561,17 @@
     main .lottery {
       align-self: start;
     }
-    /* Centred in the row, so its middle lines up with the jar's and Buffett's test. */
-    .start {
-      align-self: center;
+    /* Its first line is level with the heading of Buffett's test. */
+    main:not(.started) .start {
+      align-self: start;
+      padding-top: 1rem;
     }
     .start > p:first-child {
       margin-top: 0;
     }
     .start form {
       margin-bottom: 0;
+      border-bottom: 0;
     }
     footer .note {
       max-width: 44rem;
@@ -566,8 +593,9 @@
         'story globe'
         'story cards'
         'trade trade'
+        'again again'
         'sources sources';
-      grid-template-rows: auto auto auto 1fr auto auto;
+      grid-template-rows: auto auto auto 1fr auto auto auto;
       column-gap: clamp(2rem, 3vw, 3rem);
     }
     article > h2 {
@@ -596,6 +624,9 @@
     .trade-cell {
       grid-area: trade;
     }
+    .again {
+      grid-area: again;
+    }
     .sources {
       grid-area: sources;
     }
@@ -617,18 +648,43 @@
     border-left: 4px solid var(--marble-a);
     background: color-mix(in srgb, var(--marble-a) 8%, transparent);
     border-radius: 0 0.5rem 0.5rem 0;
+    container-type: inline-size;
   }
-  .lottery::after {
-    content: '';
-    display: block;
-    clear: both;
+  /* The heading and first sentence beside the portrait, then the text at its full measure; where there is room, the
+     portrait has a column of its own. Either way every line of text is equally long. */
+  .told {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'opening portrait'
+      'words words';
+    column-gap: 1.25rem;
+  }
+  .opening {
+    grid-area: opening;
+  }
+  .opening p {
+    margin: 0.5rem 0 0;
+  }
+  .words {
+    grid-area: words;
+  }
+  .words > p:first-child {
+    margin-top: 1rem;
+  }
+  @container (min-width: 34rem) {
+    .told {
+      grid-template-areas:
+        'opening portrait'
+        'words portrait';
+      grid-template-rows: auto 1fr;
+    }
   }
   /* The painting on its white paper, shown whole, like a print. */
   .portrait {
-    float: right;
-    width: 9rem;
+    grid-area: portrait;
+    width: 6.5rem;
     aspect-ratio: 288 / 383;
-    margin: 0 0 0.75rem 1.25rem;
     background: #fff;
     border-radius: 0.25rem;
     box-shadow: 0 1px 4px rgb(0 0 0 / 0.18);
@@ -639,15 +695,21 @@
     width: 100%;
     height: 100%;
   }
-  @media (max-width: 30rem) {
+  @container (min-width: 34rem) {
     .portrait {
-      width: 6.5rem;
-      margin-left: 0.9rem;
+      width: 9rem;
+    }
+  }
+  /* On a dark page the white paper is bright enough: an edge in place of the shadow. */
+  @media (prefers-color-scheme: dark) {
+    .portrait {
+      box-shadow: 0 0 0 1px var(--line);
     }
   }
   .lottery h2 {
-    margin-top: 0;
-    font-size: 1.15rem;
+    margin: 0;
+    font-size: 1.25rem;
+    line-height: 1.3;
   }
   .lottery p:last-child {
     margin-bottom: 0;
@@ -660,7 +722,6 @@
     min-height: 2.75rem;
     box-sizing: border-box;
     padding: 0.6rem 0;
-    color: inherit;
     font-weight: 600;
   }
   .folded[open] {
@@ -721,6 +782,24 @@
     opacity: 0.6;
     cursor: default;
   }
+  button.quiet {
+    background: transparent;
+    color: var(--accent);
+    box-shadow: inset 0 0 0 1.5px var(--accent);
+  }
+  button.link {
+    padding-inline: 0;
+    background: none;
+    color: var(--accent);
+    font-weight: 400;
+    text-decoration: underline;
+  }
+  .again {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.25rem;
+    margin: 1.5rem 0 0;
+  }
   .error {
     color: var(--error);
     font-weight: 600;
@@ -746,13 +825,29 @@
   .privacy {
     margin: 0.6rem 0 0;
   }
-  details {
+  /* Like the data cards. */
+  .sources {
     margin-top: 2rem;
+    padding: 0 1rem;
+    border: 1px solid var(--line);
+    border-radius: 0.5rem;
+  }
+  .sources[open] {
+    padding-bottom: 0.75rem;
+  }
+  .sources ul {
+    margin-top: 0;
+    padding-left: 1.2rem;
     font-size: 0.9rem;
   }
   summary {
     cursor: pointer;
-    color: var(--muted);
+  }
+  .sources summary {
+    min-height: 2.75rem;
+    box-sizing: border-box;
+    padding: 0.75rem 0;
+    font-weight: 600;
   }
   a {
     color: var(--accent);
@@ -762,11 +857,6 @@
   }
   /* Fingers need taller targets than a mouse. */
   @media (pointer: coarse) {
-    .sources summary {
-      min-height: 2.75rem;
-      box-sizing: border-box;
-      padding: 0.7rem 0;
-    }
     footer a {
       display: inline-block;
       padding-block: 0.7rem;

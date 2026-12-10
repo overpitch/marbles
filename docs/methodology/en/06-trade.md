@@ -1,7 +1,7 @@
 ## The 100-marble trade {#trade}
 
 After your marble's story, Marbles shows 100 other people born in the same year, drawn from the
-same barrel, and where your marble falls among them on four measures. You can swap your marble
+same jar, and where your marble falls among them on four measures. You can swap your marble
 for one of the 100, picked at random, and see that person's life in full. You can swap once per
 draw. The four measures are shown side by side; Marbles does not combine them into one score.
 

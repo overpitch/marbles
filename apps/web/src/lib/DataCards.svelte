@@ -46,7 +46,7 @@
     margin-top: 2rem;
   }
   h3 {
-    font-size: 1.1rem;
+    font-size: 1.25rem;
     margin-bottom: 0.25rem;
   }
   .intro {
@@ -75,7 +75,8 @@
   }
   dl div {
     display: grid;
-    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    /* The value stays near its label in a wide card, and keeps its share of a narrow one. */
+    grid-template-columns: minmax(0, 14rem) minmax(40%, 1fr);
     gap: 0 1rem;
     padding: 0.4rem 0;
     border-top: 1px solid var(--line);
@@ -98,7 +99,7 @@
     margin: 0.25rem 0 0.5rem;
     padding-left: 0.75rem;
     border-left: 3px solid var(--accent);
-    font-size: 0.85rem;
+    font-size: 0.9rem;
     color: var(--muted);
   }
   .source p {

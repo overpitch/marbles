@@ -10,6 +10,10 @@
       .map((c) => ({ c, f: manifest.fidelity![c.iso3]! }))
       .sort((a, b) => a.c.name.localeCompare(b.c.name, 'en')),
   );
+  /** Names without case or accents, so "cote" finds Côte d'Ivoire. */
+  const plain = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+  let query = $state('');
+  const shown = $derived(rows.filter((r) => plain(r.c.name).includes(plain(query.trim()))));
   const surveyed = $derived(rows.filter((r) => r.f.hand !== null).length);
 
   const grade = (g: FidelityGrade | null) =>
@@ -39,6 +43,13 @@
   <p>{t('methods.fidelity.intro', { build: manifest.build, survey: surveyed })}</p>
   <details>
     <summary>{t('methods.fidelity.summary', { count: rows.length })}</summary>
+    <p class="find">
+      <label for="find-country">{t('methods.fidelity.find')}</label>
+      <input id="find-country" type="search" autocomplete="off" bind:value={query} />
+      <span role="status">
+        {#if query.trim()}{t('methods.fidelity.found', { count: shown.length })}{/if}
+      </span>
+    </p>
     <!-- Scrolls in its own box, so the header row and the country names stay in view; it takes
          keyboard focus so it can be scrolled from there. -->
     <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
@@ -64,7 +75,7 @@
           </tr>
         </thead>
         <tbody>
-          {#each rows as { c, f } (c.iso3)}
+          {#each shown as { c, f } (c.iso3)}
             <tr>
               <th scope="row">{c.name}</th>
               <td>{hand(f)}</td>
@@ -91,6 +102,34 @@
   summary {
     cursor: pointer;
     color: var(--accent);
+  }
+  .find {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem 0.75rem;
+    margin: 0.75rem 0 0;
+    font-size: 0.9rem;
+  }
+  .find label {
+    font-weight: 600;
+  }
+  .find input {
+    font: inherit;
+    /* Phones zoom the page in on a field with smaller type. */
+    font-size: 1rem;
+    box-sizing: border-box;
+    width: 14rem;
+    max-width: 100%;
+    min-height: 2.75rem;
+    padding: 0.4rem 0.7rem;
+    border: 1px solid var(--muted);
+    border-radius: 0.4rem;
+    background: transparent;
+    color: inherit;
+  }
+  .find span {
+    color: var(--muted);
   }
   .scroll {
     max-height: 70vh;

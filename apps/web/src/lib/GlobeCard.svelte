@@ -140,8 +140,17 @@
 {/if}
 
 <style>
+  /* Land stands out from the sea, and the country from the land, in both schemes. */
   figure {
+    --sea: color-mix(in srgb, var(--marble-a) 34%, var(--bg));
+    --land: color-mix(in srgb, var(--fg) 42%, var(--bg));
     margin: 1rem 0 1.25rem;
+  }
+  @media (prefers-color-scheme: dark) {
+    figure {
+      --sea: color-mix(in srgb, var(--marble-a) 16%, var(--bg));
+      --land: color-mix(in srgb, var(--fg) 42%, var(--bg));
+    }
   }
   svg {
     display: block;
@@ -151,11 +160,11 @@
     height: auto;
   }
   .sea {
-    fill: color-mix(in srgb, var(--marble-a) 30%, var(--bg));
+    fill: var(--sea);
     stroke: var(--line);
   }
   .land {
-    fill: color-mix(in srgb, var(--fg) 30%, var(--bg));
+    fill: var(--land);
     stroke: var(--bg);
     stroke-width: 0.4;
   }

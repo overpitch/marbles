@@ -1,6 +1,6 @@
 # Marbles
 
-Every person born in the same year as you is a marble in one barrel. Marbles lets you draw one
+Every person born in the same year as you is a marble in one jar. Marbles lets you draw one
 and see the life it carried, as far as the data can tell it. The idea comes from Warren Buffett's
 "ovarian lottery".
 

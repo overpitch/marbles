@@ -1379,3 +1379,30 @@ An earlier entry's "Not yet": women of childbearing age taken as spread evenly o
   2.03 to 2.31 (surveys 1.99 to 3.24). Living adults within their country: 9.8% in the poorest
   tenth, 10.2% in the richest (unchanged). Review samples: 29 stories, 0 failing checks.
 - **Not yet:** DHS wealth fifths are of assets, the scale's of income or consumption per person.
+
+### What more surveys would add (2026-12-10)
+
+Share of the world's births (WPP 2024) that fall in a country and birth year a survey would
+cover, counting each survey from 15 years before it to 2026, as the birth hands do:
+
+| Births in                  | 8 MICS prepared | All MICS6 with birth histories | DHS | DHS and MICS6 |
+| -------------------------- | --------------- | ------------------------------ | --- | ------------- |
+| 1962                       | 0%              | 0%                             | 0%  | 0%            |
+| 1975                       | 0%              | 0%                             | 20% | 20%           |
+| 1985                       | 0%              | 0%                             | 60% | 60%           |
+| 1995                       | 0%              | 0%                             | 67% | 67%           |
+| 2005–2026                  | 3%              | 23%                            | 73% | 75%           |
+| 1950–2026, all birth years | 1%              | 8%                             | 48% | 48%           |
+
+- **Read from:** the DHS API's list of surveys (325 standard surveys, 87 countries, the first in
+  1985) and the World Bank microdata catalog's file lists for MICS from 2017 on (32 more
+  countries have a birth-history file). An upper bound: some DHS countries are restricted, and
+  no file beyond the eight has been read.
+- **MICS next, by births covered (2005–2026):** Nigeria 2021 5.0%, Pakistan 2017–2019 4.8%
+  (four provincial surveys, which the hands step would need to combine), DR Congo 2017 2.6%,
+  Bangladesh 2019 2.4%; then Afghanistan, Madagascar, Ghana, Uzbekistan, Chad, Malawi, Nepal
+  and Zimbabwe, 4.4% together.
+- **Nothing here covers births before 1970.** For those the published tables stay.
+- **MICS tables still wait** for the note to UNICEF ([data-terms.md](data-terms.md)).
+- **Causes of death:** WHO's Global Health Estimates (by country, sex and age, 2000–2021) may
+  stand in for GBD if the IHME account does not come; its terms are not yet checked.
