@@ -271,7 +271,12 @@
             })}
           {/if}
         </p>
-        <p id="birth-year-privacy" class="hint">{t('form.privacy')}</p>
+        <p class="hint privacy">
+          <!-- Read out with the field; the rest is there to read on. -->
+          <span id="birth-year-privacy">{t('form.privacy')}</span>
+          {#if !started}{t('form.privacyHost')}{/if}
+          <a href="{resolve('/methodology')}#privacy">{t('form.privacyLink')}</a>
+        </p>
         {#if error}
           <p id="birth-year-error" class="error" role="alert">{error}</p>
         {/if}
@@ -525,6 +530,10 @@
       grid-template-rows: auto auto 1fr;
       column-gap: clamp(2rem, 3vw, 3rem);
     }
+    /* Its own height, also when the form's column is taller. */
+    main .lottery {
+      align-self: start;
+    }
     /* Centred in the row, so its middle lines up with the jar's and Buffett's test. */
     .start {
       align-self: center;
@@ -732,7 +741,7 @@
   }
   /* The promise about the birth year sits where the user decides whether to enter it. */
   #birth-year-hint,
-  #birth-year-privacy {
+  .privacy {
     margin: 0.6rem 0 0;
   }
   details {

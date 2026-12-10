@@ -58,7 +58,9 @@ test('a draw shows a story with context numbers, accessibly and privately', asyn
   await expectAccessible(page);
 
   // The form says nothing is stored, and nothing is.
-  await expect(page.locator('form')).toContainText('Marbles does not store your birth year');
+  await expect(page.locator('form')).toContainText(
+    'Marbles does not store the birth year you enter',
+  );
   expect(await page.context().storageState()).toEqual({ cookies: [], origins: [] });
   expect(await page.evaluate(() => localStorage.length + sessionStorage.length)).toBe(0);
 
