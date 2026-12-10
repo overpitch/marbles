@@ -149,8 +149,8 @@ and sex for 2000, 2010, 2015 and 2019–2023, one Excel file per year of about 1
   permission**. WHO can also end the licence and ask for copies to be destroyed.
 - **data.who.int** is different: CC BY 4.0 unless marked otherwise. The full tables by cause, age
   and sex were not found there.
-- **The estimates are partly IHME's.** For most causes in countries without good death
-  registration, they use IHME's GBD 2023 results, so a request to WHO has to ask about those too.
+- **The estimates are partly IHME's.** For many causes of death from age 5 in countries without
+  good death registration, they use IHME's GBD 2023 results, so a request to WHO has to ask about those too.
 
 ## IHME GBD
 
