@@ -161,7 +161,12 @@ pnpm data:package 2026.0-m5   # → dist/data-2026.0-m5.tar.gz, then `gh release
 ```
 
 The `deploy.yml` workflow builds the site against the release named by the repository variable
-`DATA_BUILD` and deploys it to GitHub Pages.
+`DATA_BUILD` and deploys it to GitHub Pages, at <https://overpitch.github.io/marbles/>. It never
+runs on a push; start it by hand:
+
+```bash
+gh workflow run deploy.yml
+```
 
 ## License
 

@@ -2,11 +2,10 @@ name: Deploy to GitHub Pages
 
 # Data builds run locally (they need registered microdata) and are published as GitHub Releases
 # named data-<build>. This workflow builds the site against the release named by the repository
-# variable DATA_BUILD and deploys it.
+# variable DATA_BUILD and deploys it. It runs only when started by hand (gh workflow run
+# deploy.yml), never on a push.
 
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 permissions:
