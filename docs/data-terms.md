@@ -8,27 +8,29 @@ Marbles publishes data in two ways: the **shards** the website loads, and the sa
 
 ## Summary
 
-| Source                                     | Terms                                                   | In shards and releases?                       | Status                  |
-| ------------------------------------------ | ------------------------------------------------------- | --------------------------------------------- | ----------------------- |
-| UN WPP 2024                                | CC BY 3.0 IGO                                           | Yes, with citation                            | Clear                   |
-| World Bank PIP (line-up, percentiles)      | CC BY 4.0                                               | Yes, with citation                            | Clear                   |
-| World Inequality Database                  | CC BY 4.0                                               | Yes, with citation                            | Clear                   |
-| Maddison Project Database 2023             | CC BY 4.0                                               | Yes, with citation                            | Clear                   |
-| Natural Earth admin-0 (1:50m)              | Public domain                                           | Yes: simplified outlines for the globe card   | Clear                   |
-| geoBoundaries ADM1                         | Per country; 1,468 of 3,282 units share-alike (ODbL/SA) | No: replaced by Natural Earth admin-1 (O4)    | Not used                |
-| Natural Earth admin-1 (1:10m)              | Public domain                                           | Yes: admin-1 ids for survey places            | Clear                   |
-| UN WUP 2025 (urban shares, national def.)  | CC BY 3.0 IGO                                           | Yes, with citation                            | Clear                   |
-| World Bank Global Bilateral Migration      | CC BY 4.0                                               | Yes: shares abroad 1960-1980, with citation   | Clear                   |
-| DHS Program STATcompiler (published rates) | DHS Program terms of use: free, with citation           | Yes, with citation                            | Clear                   |
-| Broadbent et al. 2026 (article)            | CC BY 4.0                                               | One published estimate, cited                 | Clear                   |
-| UNICEF MICS (registered microdata)         | Per-survey access conditions, below                     | Yes: disclosed shares only, cited per survey  | Clear, with obligations |
-| DHS Program (registered microdata)         | No redistribution of micro-level data in any tool       | Disclosed shares only                         | Files not yet received  |
-| World Bank GDIM income database (2025)     | CC BY 4.0                                               | One correlation per country, cited            | Clear                   |
-| World Bank GDIM 2023                       | CC BY 4.0                                               | One correlation per country and decade, cited | Clear                   |
-| Wittgenstein Centre WIC2023 (Zenodo)       | CC BY 4.0                                               | Yes, with citation                            | Clear                   |
-| IHME GBD                                   | Non-commercial, CC BY-NC style                          | Not yet used                                  | To review (M8)          |
-| National statistics offices' census files  | Per office                                              | Not yet used                                  | Case by case            |
-| Photograph of Warren Buffett (Commons)     | Public domain (U.S. government work)                    | Yes: basis of the splash portrait             | Clear                   |
+| Source                                     | Terms                                                   | In shards and releases?                       | Status                   |
+| ------------------------------------------ | ------------------------------------------------------- | --------------------------------------------- | ------------------------ |
+| UN WPP 2024                                | CC BY 3.0 IGO                                           | Yes, with citation                            | Clear                    |
+| World Bank PIP (line-up, percentiles)      | CC BY 4.0                                               | Yes, with citation                            | Clear                    |
+| World Inequality Database                  | CC BY 4.0                                               | Yes, with citation                            | Clear                    |
+| Maddison Project Database 2023             | CC BY 4.0                                               | Yes, with citation                            | Clear                    |
+| Natural Earth admin-0 (1:50m)              | Public domain                                           | Yes: simplified outlines for the globe card   | Clear                    |
+| geoBoundaries ADM1                         | Per country; 1,468 of 3,282 units share-alike (ODbL/SA) | No: replaced by Natural Earth admin-1 (O4)    | Not used                 |
+| Natural Earth admin-1 (1:10m)              | Public domain                                           | Yes: admin-1 ids for survey places            | Clear                    |
+| UN WUP 2025 (urban shares, national def.)  | CC BY 3.0 IGO                                           | Yes, with citation                            | Clear                    |
+| World Bank Global Bilateral Migration      | CC BY 4.0                                               | Yes: shares abroad 1960-1980, with citation   | Clear                    |
+| DHS Program STATcompiler (published rates) | DHS Program terms of use: free, with citation           | Yes, with citation                            | Clear                    |
+| Broadbent et al. 2026 (article)            | CC BY 4.0                                               | One published estimate, cited                 | Clear                    |
+| UNICEF MICS (registered microdata)         | Per-survey access conditions, below                     | Yes: disclosed shares only, cited per survey  | Clear, with obligations  |
+| DHS Program (registered microdata)         | No redistribution of micro-level data in any tool       | Disclosed shares only                         | Files not yet received   |
+| World Bank GDIM income database (2025)     | CC BY 4.0                                               | One correlation per country, cited            | Clear                    |
+| World Bank GDIM 2023                       | CC BY 4.0                                               | One correlation per country and decade, cited | Clear                    |
+| Wittgenstein Centre WIC2023 (Zenodo)       | CC BY 4.0                                               | Yes, with citation                            | Clear                    |
+| IHME GBD                                   | Non-commercial user agreement; limits redistribution    | Not yet used                                  | Full text to read        |
+| WHO Global Health Estimates (who.int)      | WHO dataset terms: no altering without written consent  | Not used                                      | Needs WHO's permission   |
+| Human Mortality Database, causes of death  | CC BY 4.0 for the HMD's own series                      | Not yet used                                  | Clear; free registration |
+| National statistics offices' census files  | Per office                                              | Not yet used                                  | Case by case             |
+| Photograph of Warren Buffett (Commons)     | Public domain (U.S. government work)                    | Yes: basis of the splash portrait             | Clear                    |
 
 ## UNICEF MICS
 
@@ -134,11 +136,36 @@ net of residence: shards carry those four fitted numbers and their margins, not 
 tables. The calibration report also quotes the published rates for the surveys it compares
 with.
 
+## WHO Global Health Estimates
+
+Read 2026-12-10. The current edition is GHE 2023 (published 2026): deaths by country, cause, age
+and sex for 2000, 2010, 2015 and 2019–2023, one Excel file per year of about 10 MB, with no login.
+
+- **Files on who.int** fall under WHO's terms for data compilations
+  (https://www.who.int/about/policies/publishing/data-policy/terms-and-conditions). They allow
+  copying, distributing and including the data "in other products for public health purposes", but
+  any change beyond matching a publication's style needs WHO's prior written authorization. The
+  shares Marbles would publish are such a change, so the files are **not usable without
+  permission**. WHO can also end the licence and ask for copies to be destroyed.
+- **data.who.int** is different: CC BY 4.0 unless marked otherwise. The full tables by cause, age
+  and sex were not found there.
+- **The estimates are partly IHME's.** For most causes in countries without good death
+  registration, they use IHME's GBD 2023 results, so a request to WHO has to ask about those too.
+
 ## IHME GBD
 
-To review before causes of death are added (M8). Expected: non-commercial use with attribution
-(compatible with Marbles, which has no ads or paid tier), and a matching licence on
-GBD-derived tables.
+Not settled. IHME's website refuses automated reading, so its agreement has not been read in full
+here. A search on 2026-12-10 returned two statements that do not agree: the download pages say
+non-commercial users may share, modify and build on the data, while the non-commercial user
+agreement (May 2020) limits copying and redistribution without written consent. Read the current
+agreement in a browser before downloading; do not assume CC BY-NC.
+
+## Human Mortality Database: causes of death
+
+Read 2026-12-10 (https://www.mortality.org/Data/UserAgreement). The series the HMD team constructs
+are CC BY 4.0, with citation; the input data stay under each national provider's terms and are not
+to be republished. Downloads need a free account. The cause-of-death series covers a limited set of
+countries with good death registration, so it cannot serve most of the world's births.
 
 ## Photograph of Warren Buffett (Wikimedia Commons)
 

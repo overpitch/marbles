@@ -1403,5 +1403,6 @@ cover, counting each survey from 15 years before it to 2026, as the birth hands 
   and Zimbabwe, 4.4% together.
 - **Nothing here covers births before 1970.** For those the published tables stay.
 - **MICS tables still wait** for the note to UNICEF ([data-terms.md](data-terms.md)).
-- **Causes of death:** WHO's Global Health Estimates (by country, sex and age, 2000–2021) may
-  stand in for GBD if the IHME account does not come; its terms are not yet checked.
+- **Causes of death:** WHO's Global Health Estimates (by country, sex and age, 2000–2023)
+  cannot stand in for GBD without WHO's written permission, and GBD's own terms are less open than
+  assumed (checked 2026-12-10, [data-terms.md](data-terms.md)).
