@@ -1,9 +1,10 @@
 ## Limitations of this build {#limitations}
 
-- The region within the country is drawn only where a survey covers the birth year (8 countries
-  so far). Everywhere else, town or country and the parents' schooling come from national shares
-  and correlations, the same ones for every birth year, fitted to surveys of women and men aged
-  15 to 49 rather than parents, and assumed for countries richer than any surveyed country.
+- The region within the country is not drawn: that needs a household survey covering the birth,
+  and no birth in this build is drawn from one yet. Town or country and the parents' schooling come from national
+  shares and correlations. The correlations are the same for every birth year, fitted to surveys
+  of women and men aged 15 to 49 rather than parents, and assumed for countries richer than any
+  surveyed country.
 - Survival depends on the household's wealth at every age, and under 5 also on rural or urban
   home (and, where a survey covers the birth, the mother's schooling). The countryside's extra
   risk is read from DHS surveys, so countries never surveyed, including all high-income

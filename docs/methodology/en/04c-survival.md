@@ -70,7 +70,7 @@ Where a drawn person's family circumstances come from a household survey (see
 Under age 5, Marbles then uses a model fitted to the surveys' birth histories: the chance of
 dying in the first year, and at ages 1 to 4, by household wealth fifth, rural or urban home and
 the mother's schooling, each counted while holding the others fixed. The model pools the
-births of the ten years before each survey across all the surveys in this build, with each
+births of the ten years before each survey across all the surveys prepared so far, with each
 survey's own overall level of child deaths. From age 5 the wealth gap above applies.
 
 ### Keeping the life tables right {#survival-calibration}

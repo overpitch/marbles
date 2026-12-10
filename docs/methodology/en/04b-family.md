@@ -7,11 +7,14 @@ Together these are the drawn person's **birth hand**. They come from household s
 survey covers the country and birth year, and from published tables everywhere else (see
 [Where no survey covers the birth](#family-tables)).
 
+**In this build every birth hand comes from the published tables.** The method for household
+surveys, described first, is ready for eight countries but not in use yet.
+
 ### Where the figures come from {#birth-hand-sources}
 
-They come from household surveys: in this build, UNICEF's Multiple Indicator Cluster Surveys
-(MICS), run with each country's statistics office. A survey asks women aged 15 to 49 about every
-child they have given birth to, and lists everyone living in each household with their schooling.
+For the eight countries they come from UNICEF's Multiple Indicator Cluster Surveys (MICS), run
+with each country's statistics office. A survey asks women aged 15 to 49 about every child they
+have given birth to, and lists everyone living in each household with their schooling.
 From these answers Marbles builds tables of shares, in this order:
 
 1. **Place:** the share of births in each of the survey's regions, rural and urban.
@@ -38,7 +41,7 @@ school levels are grouped into these four. "Urban" follows each country's own de
 A survey's birth histories reliably cover the 15 years before it, and each mother's place,
 household and schooling are taken as she reported them at the interview. So a survey's tables
 are used for births from 15 years before the survey up to today. Earlier births, and countries
-without a survey in this build, use published tables (next section).
+without a survey, use published tables. These are the surveys prepared so far:
 
 | Country      | Survey    | Births covered | Places in the survey                  |
 | ------------ | --------- | -------------- | ------------------------------------- |

@@ -50,7 +50,7 @@ The drawn person's place among their cohort's families is:
 - elsewhere, the mother's and the father's places among the year's mothers and fathers, drawn
   from published tables (see [Where no survey covers the birth](#family-tables)), averaged.
 
-The surveys in this build cover births from 2003 at the earliest, so no one they cover has
+The surveys prepared so far cover births from 2003 at the earliest, so no one they cover has
 reached 25 yet: for now, every drawn person's schooling follows the parents' schooling drawn from
 the published tables.
 

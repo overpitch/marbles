@@ -8,7 +8,7 @@
   "app.lottery.source": "From Buffett's question-and-answer session with business students at the University of Florida, 1998.",
   "app.lottery.noConnection": "Warren Buffett has no connection with Marbles.",
   "app.lottery.marbles": "Marbles lets you try it. Draw your marble and see the life it carried. Then look at 100 others born the same year, and decide whether to swap yours for one of them, picked at random.",
-  "app.earlyBuild": "Early build: the country of birth, sex, the household's place on the world's income scale, survival (which depends on that household), moves to other countries, schooling, children and income as an adult are simulated everywhere. For a few countries so far, the region and the parents' schooling are drawn from household surveys too. More will follow.",
+  "app.earlyBuild": "Early build: the country of birth, sex, the household's place on the world's income scale, whether it was in a town or a rural area, the parents' schooling, survival (which depends on that household), moves to other countries, schooling, children and income as an adult are simulated everywhere. The region within the country is not simulated yet.",
   "form.label": "Your birth year",
   "form.hint": "Supported years: {min}–{max}",
   "form.submit": "Draw a marble",
