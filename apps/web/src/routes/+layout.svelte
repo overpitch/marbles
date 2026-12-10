@@ -1,13 +1,8 @@
 <script lang="ts">
   import type { LayoutProps } from './$types';
-  import { t } from '#lib/i18n.ts';
 
   let { children }: LayoutProps = $props();
 </script>
-
-<svelte:head>
-  <title>{t('app.title')}</title>
-</svelte:head>
 
 {@render children()}
 

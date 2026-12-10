@@ -1,6 +1,8 @@
 {
   "app.title": "Marbles",
   "app.tagline": "Every person born in the same year as you is a marble in one barrel.",
+  "share.description": "Draw one marble: a person born in the same year as you, somewhere in the world, and see the life it carried.",
+  "share.imageAlt": "A glass jar of marbles beside the words: Marbles. Every person born in the same year as you is a marble in one barrel.",
   "app.intro": "Enter the year you were born. You will draw one marble: one person born that same year, somewhere in the world. Then you will see the life that marble carried, as far as the data can tell it.",
   "app.lottery.heading": "Buffett's test",
   "app.lottery.body1": "In a talk to students in 1998, Warren Buffett asked them to imagine this. A day before you are born, a genie lets you design the world you will live in and set its rules. There is one catch. You do not know who you will be. You will draw one ball from a barrel holding a ball for every person alive, 5.8 billion of them then, and that ball decides whether you are born rich or poor, male or female, healthy or not, and where.",
@@ -147,6 +149,7 @@
   "trade.after.reached5": "The marble you gave up {mine, select, yes {reached 5} no {did not reach 5} other {is not yet 5}}.",
   "trade.used": "You have used your swap. To try again, draw a new marble.",
   "methods.title": "How Marbles works",
+  "methods.description": "How Marbles draws a person born in your birth year and simulates their life: the data sources, the margins of error and the limits.",
   "methods.back": "← Back to Marbles",
   "methods.contents": "Contents",
   "methods.sources": "Sources",

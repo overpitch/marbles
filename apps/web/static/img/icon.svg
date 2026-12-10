@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <radialGradient id="b" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#fff"/><stop offset=".25" stop-color="#8fb3d9"/><stop offset="1" stop-color="#2f5d8a"/></radialGradient>
+    <radialGradient id="o" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#fff"/><stop offset=".25" stop-color="#f2b880"/><stop offset="1" stop-color="#b5611f"/></radialGradient>
+    <radialGradient id="g" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#fff"/><stop offset=".25" stop-color="#9fd3a8"/><stop offset="1" stop-color="#2f7a43"/></radialGradient>
+    <radialGradient id="r" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#fff"/><stop offset=".25" stop-color="#e79a9a"/><stop offset="1" stop-color="#a33a3a"/></radialGradient>
+    <radialGradient id="y" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#fff"/><stop offset=".25" stop-color="#f0db7a"/><stop offset="1" stop-color="#a88a12"/></radialGradient>
+  </defs>
+  <path d="M19 5H45V11C45 15 58 16 58 26V51C58 57.5 54 61 48 61H16C10 61 6 57.5 6 51V26C6 16 19 15 19 11Z" fill="#eef3f7" stroke="#6b6962" stroke-width="4" stroke-linejoin="round"/>
+  <circle cx="17.5" cy="50" r="8" fill="url(#g)"/>
+  <circle cx="32" cy="50.5" r="8" fill="url(#o)"/>
+  <circle cx="46.5" cy="50" r="8" fill="url(#r)"/>
+  <circle cx="24.5" cy="37" r="8" fill="url(#y)"/>
+  <circle cx="39.5" cy="37" r="8" fill="url(#g)"/>
+  <circle cx="32" cy="23.5" r="8.5" fill="url(#b)"/>
+</svg>

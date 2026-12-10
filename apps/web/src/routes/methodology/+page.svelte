@@ -3,6 +3,7 @@
   import { resolve } from '$app/paths';
   import type { CoreCountry, Manifest } from '@marbles/engine';
   import FidelityTable from '#lib/FidelityTable.svelte';
+  import PageHead from '#lib/PageHead.svelte';
   import { getData } from '#lib/data.ts';
   import { t } from '#lib/i18n.ts';
   import type { PageProps } from './$types';
@@ -29,9 +30,11 @@
   });
 </script>
 
-<svelte:head>
-  <title>{t('methods.title')} · {t('app.title')}</title>
-</svelte:head>
+<PageHead
+  title="{t('methods.title')} · {t('app.title')}"
+  description={t('methods.description')}
+  path="methodology"
+/>
 
 {#snippet contentsList()}
   <ul>

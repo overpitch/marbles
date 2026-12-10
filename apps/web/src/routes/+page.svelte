@@ -27,6 +27,7 @@
   import DataCards from '#lib/DataCards.svelte';
   import GlobeCard from '#lib/GlobeCard.svelte';
   import MarbleJar from '#lib/MarbleJar.svelte';
+  import PageHead from '#lib/PageHead.svelte';
   import Story from '#lib/Story.svelte';
   import TradePanel from '#lib/TradePanel.svelte';
   import { t } from '#lib/i18n.ts';
@@ -188,6 +189,7 @@
   }
 </script>
 
+<PageHead title={t('app.title')} description={t('share.description')} path="" />
 <svelte:head>
   <!-- Fetched in parallel with the scripts: the draw button waits for the manifest, every draw
        needs core.json. -->

@@ -270,6 +270,33 @@ test('the country table keeps its header row and country names in view', async (
   expect(offsets).toEqual({ scrolled: [true, true], top: 1, left: 1 });
 });
 
+test('shared links have a preview, and the tab an icon', async ({ page, request }) => {
+  const site = 'https://overpitch.github.io/marbles/';
+  const descriptions = new Set<string>();
+  for (const path of ['', 'methodology']) {
+    await page.goto(`/${path}`);
+    const meta = async (key: string) =>
+      (await page
+        .locator(`meta[property="${key}"], meta[name="${key}"]`)
+        .getAttribute('content')) ?? '';
+    expect(await meta('og:title')).toBe(await page.title());
+    expect(await meta('og:description')).toBe(await meta('description'));
+    descriptions.add(await meta('description'));
+    expect(await meta('og:url')).toBe(site + path);
+    // The picture and the icons are files of this site.
+    const image = await meta('og:image');
+    expect(image.startsWith(site)).toBe(true);
+    const icons = await page
+      .locator('link[rel="icon"], link[rel="apple-touch-icon"]')
+      .evaluateAll((links) => links.map((l) => (l as HTMLLinkElement).href));
+    expect(icons).toHaveLength(3);
+    for (const url of [`/${image.slice(site.length)}`, ...icons]) {
+      expect((await request.get(url)).status(), url).toBe(200);
+    }
+  }
+  expect(descriptions.size).toBe(2);
+});
+
 test('the number details link reaches the methodology section', async ({ page }) => {
   await page.goto('/');
   await drawFor(page, '1985');
