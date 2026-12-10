@@ -1394,8 +1394,7 @@ cover, counting each survey from 15 years before it to 2026, as the birth hands 
 | 2005–2026                  | 3%              | 23%                            | 73% | 75%           |
 | 1950–2026, all birth years | 1%              | 8%                             | 48% | 48%           |
 
-- **Read from:** the DHS API's list of surveys (325 standard surveys, 87 countries, the first in
-  1985) and the World Bank microdata catalog's file lists for MICS from 2017 on (32 more
+- **Read from:** the DHS API's list of surveys (325 standard surveys, 87 countries, the first in 1985) and the World Bank microdata catalog's file lists for MICS from 2017 on (32 more
   countries have a birth-history file). An upper bound: some DHS countries are restricted, and
   no file beyond the eight has been read.
 - **MICS next, by births covered (2005–2026):** Nigeria 2021 5.0%, Pakistan 2017–2019 4.8%
